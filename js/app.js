@@ -950,7 +950,7 @@ const App = {
               <span>📂 Files & Media</span>
             </button>
             <button class="lesson-tab-btn ${this.activeLessonTab === 'quiz' ? 'active' : ''}" onclick="App.switchTab('quiz')">
-              <span>📝 Quiz & TXT Export</span>
+              <span>📝 Quiz</span>
             </button>
             ${isTeacher ? `
               <button class="lesson-tab-btn ${this.activeLessonTab === 'teacher_notes' ? 'active' : ''}" onclick="App.switchTab('teacher_notes')">
@@ -1100,16 +1100,6 @@ const App = {
             >
               <span>⛶ Fullscreen</span>
             </button>
-            ${meta.pdfUrl ? `
-              <a href="${meta.pdfUrl}" download class="btn-secondary btn-sm">
-                <span>📥 PDF</span>
-              </a>
-            ` : ''}
-            ${meta.pptxUrl ? `
-              <a href="${meta.pptxUrl}" download class="btn-secondary btn-sm">
-                <span>📥 PPTX</span>
-              </a>
-            ` : ''}
           </div>
         </div>
 
@@ -1328,37 +1318,20 @@ const App = {
         <div class="row">
           <div class="media-file-icon">📕</div>
           <div>
-            <div class="text-strong">Illustrated Student Handbook & Review Sheet</div>
+            <div class="text-strong">Illustrated Student Handbook & Visual Primer</div>
             <div class="text-sm text-muted">
-              ${textData.downloadLabel || 'Download complete illustrated companion handbook with diagrams'}
+              15-page illustrated visual guide available inside the Presentation viewer.
             </div>
           </div>
         </div>
         <div class="row row-wrap gap-sm">
           <button
             type="button"
-            class="btn-secondary btn-sm"
-            onclick="App.openModule(App.currentModule.id, 'presentation', 'pdf')"
-          >
-            <span>👁️ View 15-Page PDF</span>
-          </button>
-          <a 
-            href="${textData.downloadUrl}" 
-            download 
-            target="_blank" 
             class="btn-primary-sm"
+            onclick="App.openModule(App.currentModule.id, 'presentation', 'deck')"
           >
-            <span>📥 Download PDF</span>
-          </a>
-          ${textData.reviewDocUrl ? `
-            <a 
-              href="${textData.reviewDocUrl}" 
-              download 
-              class="btn-secondary btn-sm"
-            >
-              <span>📝 Review Quiz (.DOCX)</span>
-            </a>
-          ` : ''}
+            <span>👁️ View 15-Page Slides</span>
+          </button>
         </div>
       </div>
     ` : '';
@@ -1399,18 +1372,15 @@ const App = {
 
         ${hasVideo ? `
           <div class="video-player-wrapper">
-            <video controls preload="metadata">
+            <video controls controlsList="nodownload" disablePictureInPicture oncontextmenu="return false;" preload="metadata">
               <source src="${videoData.videoUrl}" type="video/mp4">
               Your browser does not support the video tag.
             </video>
           </div>
           <div class="panel-muted row-between">
             <div class="text-sm text-muted">
-              ✅ High Quality Video Walkthrough • Step-by-Step Pace for Beginners
+              ✅ High Quality Video Walkthrough • In-App Viewing Only
             </div>
-            <a href="${videoData.videoUrl}" download class="btn-secondary btn-sm">
-              <span>📥 Download MP4 Video</span>
-            </a>
           </div>
         ` : `
           <div class="video-frame-container">
@@ -1516,11 +1486,8 @@ const App = {
                   class="btn-primary-sm"
                   onclick="App.openModule('${mod.id}', '${item.previewTab || 'presentation'}', '${item.previewMode || 'deck'}')"
                 >
-                  <span>👁️ Preview</span>
+                  <span>👁️ Preview in App</span>
                 </button>
-                <a href="${item.file}" download class="btn-secondary">
-                  <span>📥 Download</span>
-                </a>
               </div>
             </div>
           `).join('')}
@@ -1544,9 +1511,6 @@ const App = {
                 >
                   <span>🧑‍🏫 Open Script</span>
                 </button>
-                <a href="${teacherDoc.file}" download class="btn-secondary">
-                  <span>📥 Download .DOCX</span>
-                </a>
               </div>
             </div>
           ` : ''}
@@ -1598,17 +1562,10 @@ const App = {
               <span class="badge badge-teacher">${exclusiveDoc.badge}</span>
             </div>
             <p>
-              Original instructor document (${exclusiveDoc.size}) — hidden from student accounts.
+              Instructor-exclusive teaching script (${exclusiveDoc.size}) — hidden from student accounts.
             </p>
           </div>
         </div>
-        <a 
-          href="${exclusiveDoc.file}" 
-          download 
-          class="btn-primary-sm is-teacher"
-        >
-          <span>📥 Download Teaching Script (.DOCX)</span>
-        </a>
       </div>
     ` : '';
 
@@ -1723,12 +1680,46 @@ const App = {
     this.renderAdminDashboard();
   },
 
+  getAdminCourseFiles() {
+    if (!this.isAdminAuthenticated || typeof MODULES_DATA === 'undefined') return [];
+    const files = [];
+    MODULES_DATA.forEach(mod => {
+      (mod.studentMaterials || []).forEach(item => {
+        files.push({
+          moduleTitle: mod.title,
+          title: item.title,
+          badge: item.badge || 'FILE',
+          icon: item.icon || '📄',
+          description: item.description || '',
+          size: item.size || '—',
+          file: item.file,
+          isTeacherOnly: false
+        });
+      });
+      if (mod.teacherNotes && mod.teacherNotes.teacherExclusiveDoc) {
+        const doc = mod.teacherNotes.teacherExclusiveDoc;
+        files.push({
+          moduleTitle: mod.title,
+          title: doc.title,
+          badge: doc.badge || 'TEACHER SCRIPT',
+          icon: '🔒',
+          description: 'Instructor-exclusive lesson plan & verbatim teaching script.',
+          size: doc.size || '—',
+          file: doc.file,
+          isTeacherOnly: true
+        });
+      }
+    });
+    return files;
+  },
+
   renderAdminDashboard(container = document.getElementById('app-main-content')) {
-    if (!container) return;
+    if (!container || !this.isAdminAuthenticated) return;
 
     const logs = StorageService.getAllMetrics();
     const teachers = StorageService.getTeacherAccounts();
     const students = StorageService.getRegisteredStudents();
+    const courseFiles = this.getAdminCourseFiles();
 
     let tabContentHtml = '';
 
@@ -1738,6 +1729,8 @@ const App = {
       tabContentHtml = this.renderAdminTeachersTab(teachers);
     } else if (this.adminActiveTab === 'students') {
       tabContentHtml = this.renderAdminStudentsTab(students);
+    } else if (this.adminActiveTab === 'files') {
+      tabContentHtml = this.renderAdminFilesTab(courseFiles);
     }
 
     container.innerHTML = `
@@ -1750,7 +1743,7 @@ const App = {
               <span>Administrator Center</span>
             </h2>
             <p>
-              Manage evaluation metrics, personalized teacher accounts, and registered student profiles
+              Manage evaluation metrics, personalized teacher accounts, student profiles, and restricted file downloads
             </p>
           </div>
 
@@ -1780,11 +1773,53 @@ const App = {
               <span>👥 Student Accounts</span>
               <span class="badge-count">${students.length}</span>
             </button>
+            <button 
+              type="button" 
+              class="admin-tab-btn ${this.adminActiveTab === 'files' ? 'active' : ''}" 
+              onclick="App.switchAdminTab('files')"
+            >
+              <span>📂 Course Files</span>
+              <span class="badge-count">${courseFiles.length}</span>
+            </button>
           </div>
         </div>
 
         <!-- Dynamic Admin Tab Content -->
         ${tabContentHtml}
+      </div>
+    `;
+  },
+
+  renderAdminFilesTab(files = this.getAdminCourseFiles()) {
+    if (!this.isAdminAuthenticated) return '';
+
+    return `
+      <div class="admin-section-head">
+        <div>
+          <h3>🛡️ Administrator-Only Course File Downloads</h3>
+          <p>
+            Download original presentations, PDFs, review quizzes, videos, and instructor scripts. Direct file downloads are disabled in Student and Teacher views.
+          </p>
+        </div>
+      </div>
+
+      <div class="media-files-grid">
+        ${files.map(item => `
+          <div class="media-file-card ${item.isTeacherOnly ? 'teacher-exclusive-card' : ''}">
+            <div class="media-file-top">
+              <div class="media-file-icon">${item.icon}</div>
+              <span class="media-file-badge">${item.badge}</span>
+            </div>
+            <h3 class="media-file-title">${item.title}</h3>
+            <p class="media-file-desc">${item.description}</p>
+            <div class="media-file-meta">📦 File Size: ${item.size} • ${item.isTeacherOnly ? 'Admin / Teacher Only' : 'Course Material'}</div>
+            <div class="media-file-actions">
+              <a href="${item.file}" download class="btn-primary-sm">
+                <span>📥 Download File</span>
+              </a>
+            </div>
+          </div>
+        `).join('')}
       </div>
     `;
   },

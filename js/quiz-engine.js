@@ -105,7 +105,7 @@ const QuizEngine = {
     html += `
           <div class="quiz-action-bar">
             <div style="font-size: 0.9rem; color: var(--text-muted);">
-              💡 <em>Click "Submit Quiz" to check your score and generate your TXT report.</em>
+              💡 <em>Click "Submit & Save Results" to check your score and record your progress.</em>
             </div>
             <button type="submit" class="submit-quiz-btn">
               <span>Submit & Save Results</span>

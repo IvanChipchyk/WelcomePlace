@@ -123,6 +123,19 @@
 - [x] **Keyboard Typing Studio у повноекранному режимі (`js/typing-trainer.js`, `css/typing-lab.css`, `css/typing-games.css`):** реалізовано темний театральний фон (`#0f172a`), приховано верхній тулбар (`.tc-topbar`), підказку клавіш (`.tc-intro-strip`) та нижню легенду пальців (`.v-keyboard-legend`), залишено чисту сцену набору / аркадної гри (`.tc-stage-card`, `.tc-game-stage`) із тонким індикатором прогресу та кнопкою `#typing-fs-exit-btn`, додано синхронізацію з `fullscreenchange` / `Escape`.
 - [x] **Кеш і верифікація (`index.html`, Node Checks & VM):** версію кешу оновлено до `?v=3.6.0`; перевірено ліміти CSS (`< 900` рядків), синтаксис `js/*.js`, `scratch/test_typing_hands.js` та VM-тест збереження повноекранного стану при переходах у тренажерах.
 
+---
+
+## Чекпойнт 16. Заборона завантаження матеріалів учням/викладачам — файли виключно для Адміністратора
+- [x] **Видалено всі кнопки завантаження з навчальних вкладок (`js/app.js`, `js/quiz-engine.js`):**
+  - Вкладка `🖼️ Presentation`: прибрано кнопки `📥 PDF` та `📥 PPTX`.
+  - Вкладка `📖 Text Guide`: прибрано `📥 Download PDF` і `📝 Review Quiz (.DOCX)`, залишено лише перегляд слайдів у додатку.
+  - Вкладка `🎬 Video`: прибрано `📥 Download MP4 Video`, додано `controlsList="nodownload" disablePictureInPicture oncontextmenu="return false;"`.
+  - Вкладка `📂 Files & Media` та `🧑‍🏫 Teacher Guide`: прибрано всі `<a ... download>` посилання з карток матеріалів і документа викладача.
+  - Вкладка `📝 Quiz`: перейменовано з `📝 Quiz & TXT Export` на `📝 Quiz`.
+- [x] **Додано ексклюзивну вкладку `📂 Course Files` у Центрі Адміністратора (`js/app.js`):** реалізовано `getAdminCourseFiles()` та `renderAdminFilesTab()` із перевіркою `this.isAdminAuthenticated`, де Адміністратор може завантажувати всі навчальні файли (`PPTX`, `PDF`, `DOCX`, `MP4`, `Lesson_Plan_and_Teaching_Script.docx`).
+- [x] **Кеш і верифікація (`index.html`, Node Checks & VM):** версію кешу оновлено до `?v=3.6.1`; пройдено `node --check`, `scratch/test_typing_hands.js` та розширений VM-тест відсутності кнопок завантаження для Student/Teacher і доступності `📂 Course Files` лише для Admin.
+
+
 
 
 
