@@ -110,6 +110,13 @@
   - **🦝 Orchard Defense** (`Урок 10: Home Words`, `Урок 19: 911 & Cities`): захист канадського саду по 3 смугах із системою життів (`❤️`), лічильником цілі, комбо та екраном програшу/перемоги на 5 зірок.
 - [x] **Фільтри карти уроків та верифікація (`index.html`, Node Checks & VM):** додано фільтри карти (`All 20`, `🎮 Games (9)`, `⌨️ Drills (11)`), оновлено версію кешу до `?v=3.5.0`; `css/typing-lab.css` (`676` рядків) і `css/typing-games.css` (`305` рядків) менші за 900 рядків, пройдено `node --check`, `scratch/test_typing_hands.js` (16/16) та розширений VM-інтеграційний тест усіх 4 ігрових рушіїв.
 
+---
+
+## Чекпойнт 14. Збереження повноекранного режиму презентації при перемиканні слайдів
+- [x] **Оновлення слайда без перемальовування кореневого контейнера (`js/app.js`):** винесено оновлення активного слайда у метод `App.updatePresentationSlideUI(slides)` (`#slide-counter-badge`, `#slide-heading`, `#slide-progress-fill`, `#slide-visual-image`, кнопки стрілок/навігації та мініатюри `.slide-visual-thumb`). Методи `nextSlide()`, `prevSlide()`, `goToSlide()` та `renderPresentationSlot()` оновлюють UI всередині вже змонтованого `#presentation-viewer-root`, не видаляючи `document.fullscreenElement` з DOM.
+- [x] **Синхронізація кнопки й підтримка WebKit Safari (`js/app.js`, `css/curriculum.css`, `index.html`):** додано `syncSlideFullscreenBtn()`, обробники `fullscreenchange` / `webkitfullscreenchange`, підтримку `webkitRequestFullscreen` та селектори `:-webkit-full-screen` у `css/curriculum.css`, оновлено версію кешу до `?v=3.5.1` і підтверджено тестом у Node VM.
+
+
 
 
 

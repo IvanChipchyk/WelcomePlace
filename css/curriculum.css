@@ -365,6 +365,25 @@
   margin: auto;
 }
 
+.presentation-card:-webkit-full-screen {
+  background: #0f172a;
+  border-radius: 0;
+  padding: 1.25rem 2rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow-y: auto;
+}
+
+.presentation-card:-webkit-full-screen .presentation-slide-heading {
+  color: #f8fafc;
+}
+
+.presentation-card:-webkit-full-screen .slide-visual-stage {
+  max-height: 76vh;
+  margin: auto;
+}
+
 @media (max-width: 768px) {
   .slide-arrow-overlay {
     width: 38px;

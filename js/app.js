@@ -142,17 +142,39 @@ const App = {
         }
       }
     });
+
+    document.addEventListener('fullscreenchange', () => this.syncSlideFullscreenBtn());
+    document.addEventListener('webkitfullscreenchange', () => this.syncSlideFullscreenBtn());
   },
 
   toggleSlideFullscreen() {
     const el = document.getElementById('presentation-viewer-root');
     if (!el) return;
-    if (!document.fullscreenElement) {
+    const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+    if (!fsEl) {
       if (el.requestFullscreen) {
         el.requestFullscreen().catch(() => {});
+      } else if (el.webkitRequestFullscreen) {
+        el.webkitRequestFullscreen();
       }
-    } else if (document.exitFullscreen) {
-      document.exitFullscreen().catch(() => {});
+    } else {
+      if (document.exitFullscreen) {
+        document.exitFullscreen().catch(() => {});
+      } else if (document.webkitExitFullscreen) {
+        document.webkitExitFullscreen();
+      }
+    }
+  },
+
+  syncSlideFullscreenBtn() {
+    const btn = document.getElementById('slide-fullscreen-btn');
+    if (!btn) return;
+    const root = document.getElementById('presentation-viewer-root');
+    const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+    const isFs = Boolean(fsEl && root && fsEl === root);
+    btn.innerHTML = isFs ? '<span>⤓ Exit Fullscreen</span>' : '<span>⛶ Fullscreen</span>';
+    if (btn.setAttribute) {
+      btn.setAttribute('aria-pressed', isFs ? 'true' : 'false');
     }
   },
 
@@ -1020,11 +1042,20 @@ const App = {
     if (this.currentSlideIndex < 0) this.currentSlideIndex = 0;
     if (this.currentSlideIndex >= slides.length) this.currentSlideIndex = slides.length - 1;
 
+    const currentModId = this.currentModule ? String(this.currentModule.id || '') : '';
+    const existingRoot = document.getElementById('presentation-viewer-root');
+    if (
+      existingRoot &&
+      existingRoot.parentNode === container &&
+      existingRoot.getAttribute &&
+      existingRoot.getAttribute('data-module-id') === currentModId
+    ) {
+      this.updatePresentationSlideUI(slides);
+      return;
+    }
+
     const currentSlide = slides[this.currentSlideIndex] || slides[0];
     const progressPct = Math.round(((this.currentSlideIndex + 1) / slides.length) * 100);
-    const speakPayload = encodeURIComponent(
-      currentSlide.speech || currentSlide.title || ''
-    );
     const isFirst = this.currentSlideIndex === 0;
     const isLast = this.currentSlideIndex === slides.length - 1;
 
@@ -1032,6 +1063,7 @@ const App = {
       <button
         type="button"
         class="slide-visual-thumb ${idx === this.currentSlideIndex ? 'active' : ''}"
+        data-slide-idx="${idx}"
         onclick="App.goToSlide(${idx})"
         title="Slide ${idx + 1}: ${s.title}"
         aria-label="Go to slide ${idx + 1}: ${s.title}"
@@ -1042,18 +1074,19 @@ const App = {
     `).join('');
 
     container.innerHTML = `
-      <div class="presentation-card" id="presentation-viewer-root">
+      <div class="presentation-card" id="presentation-viewer-root" data-module-id="${currentModId}">
         <div class="presentation-toolbar">
           <div class="presentation-heading-group">
-            <span class="slide-counter-badge">Slide ${this.currentSlideIndex + 1} of ${slides.length}</span>
-            <h2 class="presentation-slide-heading">${currentSlide.title}</h2>
+            <span class="slide-counter-badge" id="slide-counter-badge">Slide ${this.currentSlideIndex + 1} of ${slides.length}</span>
+            <h2 class="presentation-slide-heading" id="slide-heading">${currentSlide.title}</h2>
           </div>
 
           <div class="presentation-download-actions">
             <button
               type="button"
               class="slide-audio-btn"
-              onclick="App.playAudioPrompt('${speakPayload}')"
+              id="slide-audio-btn"
+              onclick="App.playCurrentSlideAudio()"
               title="Listen to narration for this slide"
             >
               <span>🔊 Listen</span>
@@ -1061,6 +1094,7 @@ const App = {
             <button
               type="button"
               class="btn-secondary btn-sm"
+              id="slide-fullscreen-btn"
               onclick="App.toggleSlideFullscreen()"
               title="Toggle fullscreen presentation mode"
             >
@@ -1080,13 +1114,14 @@ const App = {
         </div>
 
         <div class="slide-progress-track">
-          <div class="slide-progress-fill" style="width: ${progressPct}%;"></div>
+          <div class="slide-progress-fill" id="slide-progress-fill" style="width: ${progressPct}%;"></div>
         </div>
 
         <div class="slide-visual-stage">
           <button
             type="button"
             class="slide-arrow-overlay prev"
+            id="slide-arrow-prev"
             ${isFirst ? 'disabled' : ''}
             onclick="App.prevSlide()"
             aria-label="Previous slide"
@@ -1099,11 +1134,13 @@ const App = {
             src="${currentSlide.image}"
             alt="Slide ${this.currentSlideIndex + 1}: ${currentSlide.title}"
             class="slide-visual-image"
+            id="slide-visual-image"
           />
 
           <button
             type="button"
             class="slide-arrow-overlay next"
+            id="slide-arrow-next"
             ${isLast ? 'disabled' : ''}
             onclick="App.nextSlide()"
             aria-label="Next slide"
@@ -1117,6 +1154,7 @@ const App = {
           <button
             type="button"
             class="slide-nav-btn"
+            id="slide-nav-prev"
             ${isFirst ? 'disabled' : ''}
             onclick="App.prevSlide()"
           >
@@ -1131,6 +1169,7 @@ const App = {
           <button
             type="button"
             class="slide-nav-btn"
+            id="slide-nav-next"
             ${isLast ? 'disabled' : ''}
             onclick="App.nextSlide()"
           >
@@ -1140,25 +1179,100 @@ const App = {
         </div>
       </div>
     `;
+
+    this.syncSlideFullscreenBtn();
+  },
+
+  updatePresentationSlideUI(slides = []) {
+    if (!slides || !slides.length) return;
+    if (this.currentSlideIndex < 0) this.currentSlideIndex = 0;
+    if (this.currentSlideIndex >= slides.length) this.currentSlideIndex = slides.length - 1;
+
+    const slide = slides[this.currentSlideIndex] || slides[0];
+    const progressPct = Math.round(((this.currentSlideIndex + 1) / slides.length) * 100);
+    const isFirst = this.currentSlideIndex === 0;
+    const isLast = this.currentSlideIndex === slides.length - 1;
+
+    const badge = document.getElementById('slide-counter-badge');
+    if (badge) badge.textContent = `Slide ${this.currentSlideIndex + 1} of ${slides.length}`;
+
+    const heading = document.getElementById('slide-heading');
+    if (heading) heading.textContent = slide.title || '';
+
+    const progressEl = document.getElementById('slide-progress-fill');
+    if (progressEl && progressEl.style) progressEl.style.width = `${progressPct}%`;
+
+    const img = document.getElementById('slide-visual-image');
+    if (img) {
+      img.src = slide.image;
+      img.alt = `Slide ${this.currentSlideIndex + 1}: ${slide.title}`;
+    }
+
+    ['slide-arrow-prev', 'slide-nav-prev'].forEach(id => {
+      const btn = document.getElementById(id);
+      if (btn) btn.disabled = isFirst;
+    });
+
+    ['slide-arrow-next', 'slide-nav-next'].forEach(id => {
+      const btn = document.getElementById(id);
+      if (btn) btn.disabled = isLast;
+    });
+
+    const thumbs = document.querySelectorAll('#presentation-viewer-root .slide-visual-thumb');
+    thumbs.forEach(thumb => {
+      const idx = Number(thumb.getAttribute('data-slide-idx'));
+      const active = idx === this.currentSlideIndex;
+      if (thumb.classList) thumb.classList.toggle('active', active);
+      if (active && typeof thumb.scrollIntoView === 'function') {
+        try {
+          thumb.scrollIntoView({ inline: 'nearest', block: 'nearest' });
+        } catch (e) {}
+      }
+    });
+
+    this.syncSlideFullscreenBtn();
+  },
+
+  playCurrentSlideAudio() {
+    if (!this.currentModule || !Array.isArray(this.currentModule.presentation)) return;
+    const slide = this.currentModule.presentation[this.currentSlideIndex] || {};
+    const payload = encodeURIComponent(slide.speech || slide.title || '');
+    this.playAudioPrompt(payload);
   },
 
   nextSlide() {
     if (this.currentModule && this.currentSlideIndex < this.currentModule.presentation.length - 1) {
       this.currentSlideIndex++;
-      this.renderActiveTabContent();
+      const root = document.getElementById('presentation-viewer-root');
+      if (root) {
+        this.updatePresentationSlideUI(this.currentModule.presentation);
+      } else {
+        this.renderActiveTabContent();
+      }
     }
   },
 
   prevSlide() {
-    if (this.currentSlideIndex > 0) {
+    if (this.currentModule && this.currentSlideIndex > 0) {
       this.currentSlideIndex--;
-      this.renderActiveTabContent();
+      const root = document.getElementById('presentation-viewer-root');
+      if (root) {
+        this.updatePresentationSlideUI(this.currentModule.presentation);
+      } else {
+        this.renderActiveTabContent();
+      }
     }
   },
 
   goToSlide(idx) {
-    this.currentSlideIndex = idx;
-    this.renderActiveTabContent();
+    if (!this.currentModule || !Array.isArray(this.currentModule.presentation)) return;
+    this.currentSlideIndex = Math.max(0, Math.min(idx, this.currentModule.presentation.length - 1));
+    const root = document.getElementById('presentation-viewer-root');
+    if (root) {
+      this.updatePresentationSlideUI(this.currentModule.presentation);
+    } else {
+      this.renderActiveTabContent();
+    }
   },
 
   // Slot 2: Text Reading & Master Visual Cheat Sheet
