@@ -14,7 +14,7 @@
   user-select: none;
 }
 
-.lab-fullscreen-active .tc-game-stage { height: clamp(270px, 34vh, 360px); }
+.lab-fullscreen-active .tc-game-stage { height: clamp(320px, 42vh, 460px); }
 
 .tc-game-hud {
   position: absolute;

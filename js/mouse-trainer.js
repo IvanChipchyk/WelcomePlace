@@ -27,6 +27,7 @@ const MouseTrainer = {
   audioCtx: null,
   isFullscreen: false,
   boundFsKeyHandler: null,
+  boundFsChangeHandler: null,
 
   // Level State
   targetClicksNeeded: 5,
@@ -156,13 +157,25 @@ const MouseTrainer = {
   },
 
   bindFullscreenKeyListener() {
-    if (this.boundFsKeyHandler || typeof window === 'undefined' || !window.addEventListener) return;
-    this.boundFsKeyHandler = (e) => {
-      if (e.key === 'Escape' && this.isFullscreen) {
-        this.exitFullscreen();
-      }
-    };
-    window.addEventListener('keydown', this.boundFsKeyHandler);
+    if (!this.boundFsKeyHandler && typeof window !== 'undefined' && window.addEventListener) {
+      this.boundFsKeyHandler = (e) => {
+        if (e.key === 'Escape' && this.isFullscreen) {
+          this.exitFullscreen();
+        }
+      };
+      window.addEventListener('keydown', this.boundFsKeyHandler);
+    }
+    if (!this.boundFsChangeHandler && typeof document !== 'undefined' && document.addEventListener) {
+      this.boundFsChangeHandler = () => {
+        const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+        if (!fsEl && this.isFullscreen) {
+          this.isFullscreen = false;
+          this.syncFullscreenUI();
+        }
+      };
+      document.addEventListener('fullscreenchange', this.boundFsChangeHandler);
+      document.addEventListener('webkitfullscreenchange', this.boundFsChangeHandler);
+    }
   },
 
   toggleFullscreen() {
@@ -173,22 +186,37 @@ const MouseTrainer = {
   enterFullscreen() {
     this.isFullscreen = true;
     this.syncFullscreenUI();
-    if (typeof document !== 'undefined' && document.documentElement && document.documentElement.requestFullscreen && !document.fullscreenElement) {
-      try {
-        const res = document.documentElement.requestFullscreen();
-        if (res && res.catch) res.catch(() => {});
-      } catch (e) {}
+    if (typeof document !== 'undefined' && document.documentElement) {
+      const el = document.documentElement;
+      const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+      if (!fsEl) {
+        try {
+          if (el.requestFullscreen) {
+            const res = el.requestFullscreen();
+            if (res && res.catch) res.catch(() => {});
+          } else if (el.webkitRequestFullscreen) {
+            el.webkitRequestFullscreen();
+          }
+        } catch (e) {}
+      }
     }
   },
 
   exitFullscreen() {
     this.isFullscreen = false;
     this.syncFullscreenUI();
-    if (typeof document !== 'undefined' && document.fullscreenElement && document.exitFullscreen) {
-      try {
-        const res = document.exitFullscreen();
-        if (res && res.catch) res.catch(() => {});
-      } catch (e) {}
+    if (typeof document !== 'undefined') {
+      const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+      if (fsEl) {
+        try {
+          if (document.exitFullscreen) {
+            const res = document.exitFullscreen();
+            if (res && res.catch) res.catch(() => {});
+          } else if (document.webkitExitFullscreen) {
+            document.webkitExitFullscreen();
+          }
+        } catch (e) {}
+      }
     }
   },
 
@@ -196,6 +224,7 @@ const MouseTrainer = {
     if (typeof document === 'undefined') return;
     const root = document.getElementById('mouse-lab-root');
     const btn = document.getElementById('mouse-fullscreen-btn');
+    const floatBtn = document.getElementById('mouse-fs-exit-btn');
     if (root) root.classList.toggle('lab-fullscreen-active', this.isFullscreen);
     if (document.body && document.body.classList) {
       document.body.classList.toggle('lab-body-fullscreen', this.isFullscreen);
@@ -204,6 +233,9 @@ const MouseTrainer = {
       btn.classList.toggle('is-active', this.isFullscreen);
       btn.innerHTML = this.isFullscreen ? '⤓ Exit Fullscreen' : '⛶ Fullscreen';
       btn.setAttribute('aria-pressed', this.isFullscreen ? 'true' : 'false');
+    }
+    if (floatBtn) {
+      floatBtn.setAttribute('aria-hidden', this.isFullscreen ? 'false' : 'true');
     }
   },
 
@@ -214,6 +246,11 @@ const MouseTrainer = {
     if (this.boundFsKeyHandler && typeof window !== 'undefined' && window.removeEventListener) {
       window.removeEventListener('keydown', this.boundFsKeyHandler);
       this.boundFsKeyHandler = null;
+    }
+    if (this.boundFsChangeHandler && typeof document !== 'undefined' && document.removeEventListener) {
+      document.removeEventListener('fullscreenchange', this.boundFsChangeHandler);
+      document.removeEventListener('webkitfullscreenchange', this.boundFsChangeHandler);
+      this.boundFsChangeHandler = null;
     }
     if (typeof App !== 'undefined') {
       App.activeLab = null;
@@ -567,6 +604,17 @@ const MouseTrainer = {
 
     parent.innerHTML = `
       <div id="mouse-lab-root" class="mouse-lab-master-wrapper ${this.isFullscreen ? 'lab-fullscreen-active' : ''}" style="--skill-color: ${skill.color};">
+        <button
+          type="button"
+          id="mouse-fs-exit-btn"
+          class="lab-fs-floating-exit"
+          aria-hidden="${this.isFullscreen ? 'false' : 'true'}"
+          onclick="MouseTrainer.exitFullscreen()"
+          title="Exit Fullscreen (Esc)"
+        >
+          ⤓ Exit Fullscreen
+        </button>
+
         <!-- Studio Command Header -->
         <div class="lab-header-banner">
           <div class="lab-header-main">

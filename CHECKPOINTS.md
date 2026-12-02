@@ -116,6 +116,14 @@
 - [x] **Оновлення слайда без перемальовування кореневого контейнера (`js/app.js`):** винесено оновлення активного слайда у метод `App.updatePresentationSlideUI(slides)` (`#slide-counter-badge`, `#slide-heading`, `#slide-progress-fill`, `#slide-visual-image`, кнопки стрілок/навігації та мініатюри `.slide-visual-thumb`). Методи `nextSlide()`, `prevSlide()`, `goToSlide()` та `renderPresentationSlot()` оновлюють UI всередині вже змонтованого `#presentation-viewer-root`, не видаляючи `document.fullscreenElement` з DOM.
 - [x] **Синхронізація кнопки й підтримка WebKit Safari (`js/app.js`, `css/curriculum.css`, `index.html`):** додано `syncSlideFullscreenBtn()`, обробники `fullscreenchange` / `webkitfullscreenchange`, підтримку `webkitRequestFullscreen` та селектори `:-webkit-full-screen` у `css/curriculum.css`, оновлено версію кешу до `?v=3.5.1` і підтверджено тестом у Node VM.
 
+---
+
+## Чекпойнт 15. Чистий повноекранний режим без зайвих панелей для тренажерів мишки та клавіатури
+- [x] **Mouse Precision Studio у повноекранному режимі (`js/mouse-trainer.js`, `css/mouse-lab.css`):** реалізовано темний театральний фон (`#0f172a`) як у презентаціях, приховано шапку (`.lab-header-banner`), панель треків (`.mouse-skills-nav-bar`), степпер рівнів (`.mouse-level-pills-bar`) та стрічку лічильників (`.mouse-live-strip`), а сцену (`.mouse-stage-card`) розгорнуто на весь екран із єдиною плаваючою кнопкою `#mouse-fs-exit-btn` (`⤓ Exit Fullscreen`), підтримкою WebKit і збереженням fullscreen при зміні рівня/треку.
+- [x] **Keyboard Typing Studio у повноекранному режимі (`js/typing-trainer.js`, `css/typing-lab.css`, `css/typing-games.css`):** реалізовано темний театральний фон (`#0f172a`), приховано верхній тулбар (`.tc-topbar`), підказку клавіш (`.tc-intro-strip`) та нижню легенду пальців (`.v-keyboard-legend`), залишено чисту сцену набору / аркадної гри (`.tc-stage-card`, `.tc-game-stage`) із тонким індикатором прогресу та кнопкою `#typing-fs-exit-btn`, додано синхронізацію з `fullscreenchange` / `Escape`.
+- [x] **Кеш і верифікація (`index.html`, Node Checks & VM):** версію кешу оновлено до `?v=3.6.0`; перевірено ліміти CSS (`< 900` рядків), синтаксис `js/*.js`, `scratch/test_typing_hands.js` та VM-тест збереження повноекранного стану при переходах у тренажерах.
+
+
 
 
 

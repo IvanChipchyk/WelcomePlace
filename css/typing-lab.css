@@ -20,9 +20,32 @@
   max-width: none;
   height: 100vh;
   margin: 0;
-  padding: 0.95rem 2rem 1.4rem;
+  padding: 1.25rem 2rem;
   overflow-y: auto;
-  background: #f3f6fa;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  background: #0f172a;
+}
+
+.typing-lab-wrapper.lab-fullscreen-active .lab-fs-floating-exit { display: inline-flex; align-items: center; gap: 0.35rem; }
+
+.typing-lab-wrapper.lab-fullscreen-active .tc-topbar,
+.typing-lab-wrapper.lab-fullscreen-active .tc-intro-strip,
+.typing-lab-wrapper.lab-fullscreen-active .v-keyboard-legend {
+  display: none !important;
+}
+
+.typing-lab-wrapper.lab-fullscreen-active .typing-progress-track {
+  max-width: 1280px;
+  margin: 0 auto;
+  background: rgba(148, 163, 184, 0.22);
+}
+
+.typing-lab-wrapper.lab-fullscreen-active .tc-map-shell {
+  max-width: 1280px;
+  width: 100%;
+  margin: auto;
 }
 
 /* ---------- TypingClub Top Toolbar ---------- */
@@ -304,10 +327,13 @@
 }
 
 .lab-fullscreen-active .tc-stage-card {
+  width: 100%;
+  max-width: 1280px;
+  margin: 0 auto;
   flex: 1;
   justify-content: center;
-  padding: 1.35rem 2.2rem;
-  gap: 1.1rem;
+  padding: 1.75rem 2.4rem;
+  gap: 1.35rem;
 }
 
 .tc-intro-strip {

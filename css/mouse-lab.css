@@ -15,9 +15,42 @@ body.lab-body-fullscreen { overflow: hidden; }
   max-width: none;
   height: 100vh;
   margin: 0;
-  padding: 1.15rem 2.25rem 1.75rem;
+  padding: 1.25rem 2rem;
   overflow-y: auto;
-  background: radial-gradient(960px 420px at 12% 0%, rgba(2, 132, 199, 0.1), transparent 65%), radial-gradient(760px 380px at 88% 100%, rgba(30, 58, 138, 0.07), transparent 65%), var(--bg-page);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  background: #0f172a;
+}
+
+.lab-fs-floating-exit {
+  display: none;
+  position: fixed;
+  top: 1rem;
+  right: 1.5rem;
+  z-index: 2150;
+  background: rgba(15, 23, 42, 0.86);
+  color: #f8fafc;
+  border: 1px solid rgba(148, 163, 184, 0.4);
+  border-radius: var(--radius-full);
+  padding: 0.45rem 1rem;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+  transition: var(--transition);
+}
+
+.lab-fs-floating-exit:hover { background: #1e293b; border-color: #38bdf8; }
+
+.mouse-lab-master-wrapper.lab-fullscreen-active .lab-fs-floating-exit { display: inline-flex; align-items: center; gap: 0.35rem; }
+
+.mouse-lab-master-wrapper.lab-fullscreen-active .lab-header-banner,
+.mouse-lab-master-wrapper.lab-fullscreen-active .mouse-skills-nav-bar,
+.mouse-lab-master-wrapper.lab-fullscreen-active .mouse-level-pills-bar,
+.mouse-lab-master-wrapper.lab-fullscreen-active .mouse-live-strip {
+  display: none !important;
 }
 
 /* ---------- Studio Command Header ---------- */
@@ -103,7 +136,14 @@ body.lab-body-fullscreen { overflow: hidden; }
   overflow: hidden;
 }
 
-.lab-fullscreen-active .mouse-stage-card { flex: 1; min-height: clamp(500px, 62vh, 780px); }
+.lab-fullscreen-active .mouse-stage-card {
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+  flex: 1;
+  min-height: calc(100vh - 2.5rem);
+  justify-content: center;
+}
 .mouse-confetti-layer { position: absolute; inset: 0; pointer-events: none; z-index: 60; }
 .mouse-fx-layer { position: absolute; inset: 0; pointer-events: none; z-index: 55; overflow: hidden; }
 .mouse-interactive-viewport { width: 100%; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 10; }
@@ -162,7 +202,7 @@ body.lab-body-fullscreen { overflow: hidden; }
   box-shadow: inset 0 -18px 36px rgba(16, 185, 129, 0.12);
 }
 
-.lab-fullscreen-active .sky-arena { height: clamp(400px, 48vh, 580px); }
+.lab-fullscreen-active .sky-arena { height: clamp(460px, 64vh, 720px); }
 .sky-cloud { position: absolute; font-size: 2.8rem; opacity: 0.72; pointer-events: none; animation: cloudDrift 18s linear infinite; }
 .sky-cloud.c1 { top: 12%; left: -10%; animation-duration: 24s; }
 .sky-cloud.c2 { top: 28%; left: -15%; animation-duration: 32s; animation-delay: -9s; font-size: 3.4rem; }
@@ -191,7 +231,7 @@ body.lab-body-fullscreen { overflow: hidden; }
 @keyframes balloonFloat { from { transform: translateY(0); } to { transform: translateY(-12px); } }
 
 .coin-chase-arena { position: relative; width: 100%; height: 350px; background: radial-gradient(circle at 50% 40%, #fefce8 0%, #f8fafc 75%); border: 1.5px dashed var(--border-strong); border-radius: var(--radius-xl); overflow: hidden; }
-.lab-fullscreen-active .coin-chase-arena { height: clamp(390px, 48vh, 570px); }
+.lab-fullscreen-active .coin-chase-arena { height: clamp(460px, 64vh, 720px); }
 
 .giant-gold-coin {
   position: absolute;
@@ -219,7 +259,7 @@ body.lab-body-fullscreen { overflow: hidden; }
 
 /* Constellation Sequence */
 .constellation-arena { position: relative; width: 100%; height: 350px; border-radius: var(--radius-xl); background: radial-gradient(circle at 30% 25%, #1e3a8a, #0f172a 75%); border: 1px solid #334155; overflow: hidden; box-shadow: inset 0 0 40px rgba(2, 132, 199, 0.25); }
-.lab-fullscreen-active .constellation-arena { height: clamp(390px, 48vh, 560px); }
+.lab-fullscreen-active .constellation-arena { height: clamp(460px, 64vh, 720px); }
 .constellation-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .constellation-line { stroke: #38bdf8; stroke-width: 3.5; stroke-linecap: round; stroke-dasharray: 400; stroke-dashoffset: 0; filter: drop-shadow(0 0 6px #38bdf8); }
 .sequence-num-btn.star-node { position: absolute; width: 68px; height: 68px; margin-left: -34px; margin-top: -34px; border-radius: 50%; background: rgba(255, 255, 255, 0.96); border: 3px solid #38bdf8; font-family: var(--font-display); font-size: 1.7rem; font-weight: 800; color: var(--navy-900); cursor: pointer; box-shadow: 0 0 20px rgba(56, 189, 248, 0.55); transition: var(--transition); }
@@ -372,7 +412,7 @@ body.lab-body-fullscreen { overflow: hidden; }
 .scroll-progress-rail { width: 100%; height: 5px; background: var(--surface-sunken); border-radius: var(--radius-full); overflow: hidden; margin-bottom: 0.55rem; }
 .scroll-progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--brand-cyan), var(--success)); transition: width 0.1s linear; }
 .scroll-trail-box { width: 100%; height: 320px; overflow-y: auto; background: var(--bg-card); border: 2px solid var(--border-strong); border-radius: var(--radius-lg); padding: 1.4rem; box-shadow: inset 0 2px 6px rgba(15, 23, 42, 0.05); text-align: left; }
-.lab-fullscreen-active .scroll-trail-box { height: clamp(350px, 46vh, 520px); }
+.lab-fullscreen-active .scroll-trail-box { height: clamp(460px, 62vh, 680px); }
 .trail-item, .receipt-item { padding: 0.92rem; border-bottom: 1px solid var(--border-light); font-size: 1rem; font-weight: 600; color: var(--text-main); }
 .trail-secret-spot { margin: 2.2rem 0; padding: 1.6rem; background: var(--maple-50); border: 2px dashed var(--maple-600); border-radius: var(--radius-lg); text-align: center; cursor: pointer; transition: var(--transition); }
 .trail-secret-spot:hover { transform: scale(1.02); border-color: var(--maple-700); }

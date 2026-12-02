@@ -26,6 +26,7 @@ const TypingTrainer = {
   isFinished: false,
   isFullscreen: false,
   boundKeyHandler: null,
+  boundFsChangeHandler: null,
   autoAdvanceTimer: null,
   autoAdvanceInterval: null,
   containerEl: null,
@@ -396,6 +397,11 @@ const TypingTrainer = {
       window.removeEventListener('keydown', this.boundKeyHandler);
       this.boundKeyHandler = null;
     }
+    if (this.boundFsChangeHandler && typeof document !== 'undefined' && document.removeEventListener) {
+      document.removeEventListener('fullscreenchange', this.boundFsChangeHandler);
+      document.removeEventListener('webkitfullscreenchange', this.boundFsChangeHandler);
+      this.boundFsChangeHandler = null;
+    }
   },
 
   cleanupTimers() {
@@ -463,22 +469,37 @@ const TypingTrainer = {
   enterFullscreen() {
     this.isFullscreen = true;
     this.syncFullscreenUI();
-    if (typeof document !== 'undefined' && document.documentElement && document.documentElement.requestFullscreen && !document.fullscreenElement) {
-      try {
-        const res = document.documentElement.requestFullscreen();
-        if (res && res.catch) res.catch(() => {});
-      } catch (e) {}
+    if (typeof document !== 'undefined' && document.documentElement) {
+      const el = document.documentElement;
+      const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+      if (!fsEl) {
+        try {
+          if (el.requestFullscreen) {
+            const res = el.requestFullscreen();
+            if (res && res.catch) res.catch(() => {});
+          } else if (el.webkitRequestFullscreen) {
+            el.webkitRequestFullscreen();
+          }
+        } catch (e) {}
+      }
     }
   },
 
   exitFullscreen() {
     this.isFullscreen = false;
     this.syncFullscreenUI();
-    if (typeof document !== 'undefined' && document.fullscreenElement && document.exitFullscreen) {
-      try {
-        const res = document.exitFullscreen();
-        if (res && res.catch) res.catch(() => {});
-      } catch (e) {}
+    if (typeof document !== 'undefined') {
+      const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+      if (fsEl) {
+        try {
+          if (document.exitFullscreen) {
+            const res = document.exitFullscreen();
+            if (res && res.catch) res.catch(() => {});
+          } else if (document.webkitExitFullscreen) {
+            document.webkitExitFullscreen();
+          }
+        } catch (e) {}
+      }
     }
   },
 
@@ -486,6 +507,7 @@ const TypingTrainer = {
     if (typeof document === 'undefined') return;
     const root = document.getElementById('typing-lab-root');
     const btn = document.getElementById('typing-fullscreen-btn');
+    const floatBtn = document.getElementById('typing-fs-exit-btn');
     if (root) root.classList.toggle('lab-fullscreen-active', this.isFullscreen);
     if (document.body && document.body.classList) {
       document.body.classList.toggle('lab-body-fullscreen', this.isFullscreen);
@@ -494,6 +516,9 @@ const TypingTrainer = {
       btn.classList.toggle('is-active', this.isFullscreen);
       btn.innerHTML = this.isFullscreen ? '⤓ Exit Fullscreen' : '⛶ Fullscreen';
       btn.setAttribute('aria-pressed', this.isFullscreen ? 'true' : 'false');
+    }
+    if (floatBtn) {
+      floatBtn.setAttribute('aria-hidden', this.isFullscreen ? 'false' : 'true');
     }
   },
 
@@ -760,6 +785,17 @@ const TypingTrainer = {
   setupListeners() {
     this.boundKeyHandler = (e) => this.handleKeyDown(e);
     window.addEventListener('keydown', this.boundKeyHandler);
+    if (typeof document !== 'undefined' && document.addEventListener) {
+      this.boundFsChangeHandler = () => {
+        const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+        if (!fsEl && this.isFullscreen) {
+          this.isFullscreen = false;
+          this.syncFullscreenUI();
+        }
+      };
+      document.addEventListener('fullscreenchange', this.boundFsChangeHandler);
+      document.addEventListener('webkitfullscreenchange', this.boundFsChangeHandler);
+    }
   },
 
   handleKeyDown(e) {
@@ -1091,6 +1127,17 @@ const TypingTrainer = {
 
     parent.innerHTML = `
       <div id="typing-lab-root" class="typing-lab-wrapper ${this.isFullscreen ? 'lab-fullscreen-active' : ''}">
+        <button
+          type="button"
+          id="typing-fs-exit-btn"
+          class="lab-fs-floating-exit"
+          aria-hidden="${this.isFullscreen ? 'false' : 'true'}"
+          onclick="TypingTrainer.exitFullscreen()"
+          title="Exit Fullscreen (Esc)"
+        >
+          ⤓ Exit Fullscreen
+        </button>
+
         <!-- TypingClub Clean Top Toolbar -->
         <div class="tc-topbar">
           <div class="tc-topbar-left">
