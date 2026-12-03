@@ -21,6 +21,9 @@ const App = {
   adminMetricFilterType: 'ALL',
   adminMetricFilterStatus: 'ALL',
   adminMetricSearchQuery: '',
+  adminMetricViewMode: 'auto', // 'auto' | 'grouped' | 'timeline'
+  adminExpandedMetricKeys: new Set(),
+  adminExpandAllMetrics: false,
 
   isTeacherAuthenticated() {
     return this.currentRole === 'teacher' && Boolean(StorageService.getActiveTeacher());
@@ -1876,87 +1879,107 @@ const App = {
       : 0;
     const passedCount = filteredLogs.filter(item => (item.scorePercent || 0) >= 70).length;
 
-    let rowsHtml = '';
-    if (filteredLogs.length === 0) {
-      rowsHtml = `
-        <tr>
-          <td colspan="7">
-            <div class="empty-state">
-              <span class="empty-icon">🔍</span>
-              <strong class="text-strong">No evaluation records match the active filters.</strong>
-              <p class="text-sm text-muted mt-4">
-                Try resetting the student or activity filters above.
-              </p>
-            </div>
-          </td>
-        </tr>
-      `;
-    } else {
-      filteredLogs.forEach((log) => {
-        const isPassed = (log.scorePercent || 0) >= 70;
-        const statusBadge = isPassed 
-          ? `<span class="status-pill passed">PASSED</span>`
-          : `<span class="status-pill review">REVIEW</span>`;
+    const allStudentLogs = this.adminMetricFilterStudent !== 'ALL'
+      ? allLogs.filter(l => (l.studentName || '').toLowerCase() === this.adminMetricFilterStudent.toLowerCase())
+      : allLogs;
 
-        const dateStr = new Date(log.timestamp).toLocaleString('en-CA', {
-          dateStyle: 'short',
-          timeStyle: 'short'
-        });
+    let recordsSectionHtml = '';
+    if (typeof AdminMetricsView !== 'undefined') {
+      recordsSectionHtml = AdminMetricsView.renderRecordsSection({
+        filteredLogs,
+        allStudentLogs,
+        studentFilter: this.adminMetricFilterStudent,
+        statusFilter: this.adminMetricFilterStatus,
+        viewMode: this.adminMetricViewMode,
+        expandAll: this.adminExpandAllMetrics,
+        expandedKeys: this.adminExpandedMetricKeys,
+        avatarByStudent
+      });
+    }
 
-        const resolvedAvatarId = avatarByStudent.get((log.studentName || '').trim().toLowerCase()) || log.avatarId || 'avatar_hijab_teal';
-        const studentAvatarSvg = typeof AvatarsService !== 'undefined'
-          ? AvatarsService.getSvgHtml(resolvedAvatarId, 28)
-          : '';
-
-        rowsHtml += `
-          <tr onclick="if(event.target.tagName !== 'BUTTON') App.inspectMetric('${log.id}')">
-            <td>
-              <div class="row gap-sm">
-                ${studentAvatarSvg}
-                <div>
-                  <strong class="student-tag">${log.studentName}</strong>
-                </div>
-              </div>
-            </td>
-            <td>
-              <strong>${log.moduleTitle}</strong>
-              <div class="cell-sub">${log.moduleCode || log.moduleId || 'Evaluation'}</div>
-            </td>
-            <td>${dateStr}</td>
-            <td>
-              <span class="${isPassed ? 'score-pass' : 'score-fail'}">${log.scorePercent}%</span>
-              <span class="cell-sub">(${log.correctCount}/${log.totalQuestions})</span>
-            </td>
-            <td>${Math.floor((log.durationSeconds || 0) / 60)}m ${(log.durationSeconds || 0) % 60}s</td>
-            <td>${statusBadge}</td>
-            <td>
-              <div class="cell-actions">
-                <button 
-                  class="btn-secondary btn-sm" 
-                  onclick="event.stopPropagation(); App.inspectMetric('${log.id}')"
-                  title="View detailed questions and answers on screen"
-                >
-                  👁️ Inspect
-                </button>
-                <button 
-                  class="btn-secondary btn-sm" 
-                  onclick="event.stopPropagation(); App.downloadSingleTxt('${log.id}')"
-                  title="Download .txt report for this attempt"
-                >
-                  📄 .TXT
-                </button>
-                <button 
-                  class="btn-danger btn-sm" 
-                  onclick="event.stopPropagation(); App.deleteMetric('${log.id}')"
-                  title="Delete this evaluation record"
-                >
-                  🗑️
-                </button>
+    let fallbackRowsHtml = '';
+    if (!recordsSectionHtml) {
+      if (filteredLogs.length === 0) {
+        fallbackRowsHtml = `
+          <tr>
+            <td colspan="7">
+              <div class="empty-state">
+                <span class="empty-icon">🔍</span>
+                <strong class="text-strong">No evaluation records match the active filters.</strong>
+                <p class="text-sm text-muted mt-4">
+                  Try resetting the student or activity filters above.
+                </p>
               </div>
             </td>
           </tr>
         `;
-      });
+      } else {
+        filteredLogs.forEach((log) => {
+          const isPassed = (log.scorePercent || 0) >= 70;
+          const statusBadge = isPassed
+            ? `<span class="status-pill passed">PASSED</span>`
+            : `<span class="status-pill review">REVIEW</span>`;
+
+          const dateStr = new Date(log.timestamp).toLocaleString('en-CA', {
+            dateStyle: 'short',
+            timeStyle: 'short'
+          });
+
+          const resolvedAvatarId = avatarByStudent.get((log.studentName || '').trim().toLowerCase()) || log.avatarId || 'avatar_hijab_teal';
+          const studentAvatarSvg = typeof AvatarsService !== 'undefined'
+            ? AvatarsService.getSvgHtml(resolvedAvatarId, 28)
+            : '';
+
+          fallbackRowsHtml += `
+            <tr onclick="if(event.target.tagName !== 'BUTTON') App.inspectMetric('${log.id}')">
+              <td>
+                <div class="row gap-sm">
+                  ${studentAvatarSvg}
+                  <div>
+                    <strong class="student-tag">${log.studentName}</strong>
+                  </div>
+                </div>
+              </td>
+              <td>
+                <strong>${log.moduleTitle}</strong>
+                <div class="cell-sub">${log.moduleCode || log.moduleId || 'Evaluation'}</div>
+              </td>
+              <td>${dateStr}</td>
+              <td>
+                <span class="${isPassed ? 'score-pass' : 'score-fail'}">${log.scorePercent}%</span>
+                <span class="cell-sub">(${log.correctCount}/${log.totalQuestions})</span>
+              </td>
+              <td>${Math.floor((log.durationSeconds || 0) / 60)}m ${(log.durationSeconds || 0) % 60}s</td>
+              <td>${statusBadge}</td>
+              <td>
+                <div class="cell-actions">
+                  <button
+                    class="btn-secondary btn-sm"
+                    onclick="event.stopPropagation(); App.inspectMetric('${log.id}')"
+                    title="View detailed questions and answers on screen"
+                  >
+                    👁️ Inspect
+                  </button>
+                  <button
+                    class="btn-secondary btn-sm"
+                    onclick="event.stopPropagation(); App.downloadSingleTxt('${log.id}')"
+                    title="Download .txt report for this attempt"
+                  >
+                    📄 .TXT
+                  </button>
+                  <button
+                    class="btn-danger btn-sm"
+                    onclick="event.stopPropagation(); App.deleteMetric('${log.id}')"
+                    title="Delete this evaluation record"
+                  >
+                    🗑️
+                  </button>
+                </div>
+              </td>
+            </tr>
+          `;
+        });
+      }
     }
 
     return `
@@ -2097,39 +2120,41 @@ const App = {
         </div>
       </div>
 
-      <!-- Metrics Table Card -->
-      <div class="table-card">
-        <div class="table-card-head">
-          <div>
-            <h3>Student Evaluation Records</h3>
-            <span>Click any row or 'Inspect' to view detailed answers on screen</span>
+      <!-- Student Progress Overview & Metrics Table -->
+      ${recordsSectionHtml || `
+        <div class="table-card">
+          <div class="table-card-head">
+            <div>
+              <h3>Student Evaluation Records</h3>
+              <span>Click any row or 'Inspect' to view detailed answers on screen</span>
+            </div>
+            ${this.adminMetricFilterStudent !== 'ALL' ? `
+              <span class="badge badge-info">
+                Filtered by: ${this.adminMetricFilterStudent}
+              </span>
+            ` : ''}
           </div>
-          ${this.adminMetricFilterStudent !== 'ALL' ? `
-            <span class="badge badge-info">
-              Filtered by: ${this.adminMetricFilterStudent}
-            </span>
-          ` : ''}
-        </div>
 
-        <div class="table-scroll">
-          <table class="metrics-table">
-            <thead>
-              <tr>
-                <th>Student Profile</th>
-                <th>Module / Lab</th>
-                <th>Date & Time</th>
-                <th>Score</th>
-                <th>Duration</th>
-                <th>Status</th>
-                <th>Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${rowsHtml}
-            </tbody>
-          </table>
+          <div class="table-scroll">
+            <table class="metrics-table">
+              <thead>
+                <tr>
+                  <th>Student Profile</th>
+                  <th>Module / Lab</th>
+                  <th>Date & Time</th>
+                  <th>Score</th>
+                  <th>Duration</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${fallbackRowsHtml}
+              </tbody>
+            </table>
+          </div>
         </div>
-      </div>
+      `}
     `;
   },
 
@@ -2828,19 +2853,74 @@ const App = {
   viewStudentMetrics(encodedNick) {
     const studentName = decodeURIComponent(encodedNick);
     this.adminActiveTab = 'metrics';
+    StorageService.setAdminActiveTab('metrics');
     this.adminMetricFilterStudent = studentName;
+    this.adminMetricViewMode = 'auto';
+    this.adminExpandedMetricKeys.clear();
+    this.adminExpandAllMetrics = false;
     this.renderAdminDashboard();
   },
 
   setMetricFilter(filterKey, value) {
-    if (filterKey === 'student') this.adminMetricFilterStudent = value;
-    else if (filterKey === 'type') this.adminMetricFilterType = value;
-    else if (filterKey === 'status') this.adminMetricFilterStatus = value;
+    if (filterKey === 'student') {
+      this.adminMetricFilterStudent = value;
+      this.adminMetricViewMode = 'auto';
+    } else if (filterKey === 'type') {
+      this.adminMetricFilterType = value;
+    } else if (filterKey === 'status') {
+      this.adminMetricFilterStatus = value;
+    }
+    this.adminExpandedMetricKeys.clear();
+    this.adminExpandAllMetrics = false;
     this.renderAdminDashboard();
   },
 
   setMetricSearch(query) {
     this.adminMetricSearchQuery = (query || '').trim();
+    this.adminExpandedMetricKeys.clear();
+    this.adminExpandAllMetrics = false;
+    this.renderAdminDashboard();
+  },
+
+  setMetricViewMode(mode) {
+    this.adminMetricViewMode = (mode === 'grouped' || mode === 'timeline') ? mode : 'auto';
+    this.adminExpandedMetricKeys.clear();
+    this.adminExpandAllMetrics = false;
+    this.renderAdminDashboard();
+  },
+
+  toggleMetricExpand(safeKey) {
+    const detailRow = document.getElementById(`am-detail-row-${safeKey}`);
+    const mainRow = document.getElementById(`am-main-row-${safeKey}`);
+    const toggleBtn = document.getElementById(`am-expand-btn-${safeKey}`);
+
+    const currentlyOpen = this.adminExpandAllMetrics || this.adminExpandedMetricKeys.has(safeKey);
+    const nextOpen = !currentlyOpen;
+
+    if (this.adminExpandAllMetrics && !nextOpen) {
+      this.adminExpandAllMetrics = false;
+    }
+    if (nextOpen) {
+      this.adminExpandedMetricKeys.add(safeKey);
+    } else {
+      this.adminExpandedMetricKeys.delete(safeKey);
+    }
+
+    if (detailRow) detailRow.classList.toggle('is-open', nextOpen);
+    if (mainRow) mainRow.classList.toggle('is-open', nextOpen);
+    if (toggleBtn) toggleBtn.textContent = nextOpen ? '▴ Hide' : '▾ Details';
+  },
+
+  toggleExpandAllMetrics() {
+    this.adminExpandAllMetrics = !this.adminExpandAllMetrics;
+    this.adminExpandedMetricKeys.clear();
+    this.renderAdminDashboard();
+  },
+
+  filterMetricsByLesson(query) {
+    this.adminMetricSearchQuery = String(query || '').trim();
+    this.adminExpandedMetricKeys.clear();
+    this.adminExpandAllMetrics = false;
     this.renderAdminDashboard();
   }
 };
