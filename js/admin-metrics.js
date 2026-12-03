@@ -368,7 +368,8 @@ const AdminMetricsView = {
         { icon: '⌨️', tone: '', val: `${totalAttempts}`, label: 'Keyboard Attempts' },
         { icon: '⚡', tone: 'tone-success', val: wpmCnt ? `${avgWpm} / ${bestWpm}` : '—', label: 'Avg / Best WPM' },
         { icon: '🎯', tone: 'tone-success', val: `${avgScore}%`, label: 'Avg Keystroke Accuracy' },
-        { icon: '★', tone: 'tone-warning', val: `${passedLessons.size}/20 • ★${totalStars}`, label: 'Passed Lessons & Stars' }
+        { icon: '★', tone: 'tone-warning', val: `${passedLessons.size}/20 • ★${totalStars}`, label: 'Passed Lessons & Stars' },
+        { icon: '🕒', tone: 'tone-warning', val: this.formatDuration(totalTime), label: 'Total Keyboard Practice' }
       ];
     } else if (activeType === 'practice_mouse') {
       const tracks = this.getMouseTracks();
@@ -395,8 +396,9 @@ const AdminMetricsView = {
       ];
     }
 
+    const gridClass = cards.length === 5 ? 'am-kpi-grid-5' : 'am-kpi-grid-4';
     return `
-      <div class="am-kpi-grid-4">
+      <div class="${gridClass}">
         ${cards.map(c => `
           <div class="stat-metric-card">
             <div class="stat-icon ${c.tone}">${c.icon}</div>
@@ -957,6 +959,7 @@ const AdminMetricsView = {
               <span>Best: <strong>${kb.bestWpm ? `${kb.bestWpm} WPM` : '—'}</strong></span>
               <span>Acc: <strong>${kb.typingLogs.length ? `${kb.avgAcc}%` : '—'}</strong></span>
               <span>Stars: <strong>★ ${kb.totalBestStars}</strong></span>
+              <span>Time: <strong>${this.formatDuration(kb.totalTime)}</strong></span>
             </div>
             <div class="am-lesson-heatmap">${heatmapHtml}</div>
           </div>

@@ -1,0 +1,270 @@
+/* ==========================================================================
+   WelcomePlace Canada — Admin Analytics Charts & Day-to-Day Comparison
+   Modular SVG chart styling for All-Period trends, Single-Day breakdowns,
+   and multi-day side-by-side comparison mode.
+   ========================================================================== */
+
+.am-chart-card {
+  background: var(--surface, #ffffff);
+  border: 1px solid var(--border, #e2e8f0);
+  border-radius: 16px;
+  padding: 1.15rem 1.35rem;
+  margin-bottom: 1.15rem;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+}
+
+.am-chart-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.85rem;
+}
+
+.am-chart-head h3 {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--slate-900, #0f172a);
+}
+
+.am-chart-sub {
+  font-size: 0.8rem;
+  color: var(--slate-500, #64748b);
+  margin-top: 0.15rem;
+}
+
+.am-chart-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  flex-wrap: wrap;
+}
+
+.am-chart-legend {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.65rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--slate-600, #475569);
+}
+
+.am-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.am-legend-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  display: inline-block;
+}
+
+.am-legend-dot.is-time {
+  background: #6366f1;
+}
+
+.am-legend-dot.is-acc {
+  background: #10b981;
+  border-radius: 999px;
+}
+
+.am-legend-dot.is-wpm {
+  background: #f59e0b;
+  border-radius: 999px;
+}
+
+.am-svg-wrap {
+  width: 100%;
+  overflow-x: auto;
+  background: var(--slate-50, #f8fafc);
+  border: 1px solid var(--slate-200, #e2e8f0);
+  border-radius: 12px;
+  padding: 0.5rem 0.65rem;
+}
+
+.am-chart-svg {
+  width: 100%;
+  min-width: 520px;
+  height: auto;
+  display: block;
+}
+
+.am-chart-bar {
+  transition: opacity 0.15s ease;
+  cursor: pointer;
+}
+
+.am-chart-bar:hover {
+  opacity: 0.82;
+}
+
+.am-chart-summary-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.85rem;
+  align-items: center;
+  margin-top: 0.75rem;
+  padding-top: 0.7rem;
+  border-top: 1px solid var(--slate-150, #eaeef4);
+  font-size: 0.8rem;
+  color: var(--slate-600, #475569);
+}
+
+.am-chart-summary-strip strong {
+  color: var(--slate-900, #0f172a);
+}
+
+/* ---------- Day-to-Day Comparison Controls & Delta Cards ---------- */
+.am-compare-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  background: var(--slate-50, #f8fafc);
+  border: 1px solid var(--slate-200, #e2e8f0);
+  border-radius: 12px;
+  padding: 0.8rem 0.95rem;
+  margin-bottom: 0.9rem;
+}
+
+.am-compare-pair-row {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.am-compare-vs {
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: var(--navy-700, #1e40af);
+  background: var(--navy-50, #eef2ff);
+  border: 1px solid var(--navy-100, #e0e7ff);
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+}
+
+.am-day-chips {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+
+.am-day-chip {
+  border: 1px solid var(--slate-300, #cbd5e1);
+  background: #ffffff;
+  color: var(--slate-700, #334155);
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 0.28rem 0.65rem;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+
+.am-day-chip:hover {
+  border-color: var(--navy-600, #2547b8);
+}
+
+.am-day-chip.active {
+  background: var(--navy-700, #1e40af);
+  border-color: var(--navy-700, #1e40af);
+  color: #ffffff;
+}
+
+.am-compare-deltas {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 0.9rem;
+}
+
+.am-delta-card {
+  background: var(--slate-50, #f8fafc);
+  border: 1px solid var(--slate-200, #e2e8f0);
+  border-radius: 11px;
+  padding: 0.7rem 0.85rem;
+}
+
+.am-delta-title {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--slate-500, #64748b);
+  text-transform: uppercase;
+}
+
+.am-delta-values {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.4rem;
+  margin-top: 0.3rem;
+  flex-wrap: wrap;
+}
+
+.am-delta-main {
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: var(--slate-900, #0f172a);
+}
+
+.am-delta-pill {
+  font-size: 0.73rem;
+  font-weight: 800;
+  padding: 0.12rem 0.45rem;
+  border-radius: 999px;
+}
+
+.am-delta-pill.is-up {
+  background: var(--green-50, #ecfdf5);
+  color: var(--green-700, #047857);
+  border: 1px solid var(--green-200, #a7f3d0);
+}
+
+.am-delta-pill.is-down {
+  background: var(--maple-50, #fff1f2);
+  color: var(--maple-700, #be123c);
+  border: 1px solid var(--maple-200, #fecdd3);
+}
+
+.am-delta-pill.is-flat {
+  background: var(--slate-100, #f1f5f9);
+  color: var(--slate-600, #475569);
+  border: 1px solid var(--slate-200, #e2e8f0);
+}
+
+.am-compare-table-wrap {
+  margin-top: 0.9rem;
+}
+
+/* ---------- Responsive & Print ---------- */
+@media (max-width: 900px) {
+  .am-compare-deltas {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .am-compare-deltas {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media print {
+  .am-chart-controls,
+  .am-compare-bar {
+    display: none !important;
+  }
+  .am-chart-card,
+  .am-delta-card {
+    border: 1px solid #cbd5e1 !important;
+    box-shadow: none !important;
+  }
+}

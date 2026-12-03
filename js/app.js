@@ -21,6 +21,10 @@ const App = {
   adminMetricFilterType: 'ALL',
   adminMetricFilterStatus: 'ALL',
   adminMetricSearchQuery: '',
+  adminMetricFilterDate: 'ALL', // 'ALL' | 'day:YYYY-MM-DD' | 'session:YYYY-MM-DD#N'
+  adminMetricCompareMode: false,
+  adminMetricCompareDays: [],
+  adminMetricChartMetric: 'combined', // 'combined' | 'time' | 'accuracy' | 'wpm'
   adminMetricViewMode: 'auto', // 'auto' | 'grouped' | 'timeline'
   adminExpandedMetricKeys: new Set(),
   adminExpandAllMetrics: false,
@@ -1844,11 +1848,25 @@ const App = {
       ...allLogs.map(l => l.studentName).filter(Boolean)
     ])).sort();
 
-    // Filter logs according to active admin filters
-    let filteredLogs = allLogs.filter(log => {
-      if (this.adminMetricFilterStudent !== 'ALL' && (log.studentName || '').toLowerCase() !== this.adminMetricFilterStudent.toLowerCase()) {
-        return false;
+    const studentScopedLogs = this.adminMetricFilterStudent !== 'ALL'
+      ? allLogs.filter(l => (l.studentName || '').toLowerCase() === this.adminMetricFilterStudent.toLowerCase())
+      : allLogs;
+
+    const extractedSessions = typeof AdminChartsView !== 'undefined'
+      ? AdminChartsView.extractSessions(studentScopedLogs)
+      : { days: [], sessionByLogKey: new Map() };
+
+    // Auto-reset stale date/session filter when student changes or logs no longer match
+    if (this.adminMetricFilterDate && this.adminMetricFilterDate !== 'ALL') {
+      const validDayKeys = new Set(extractedSessions.days.map(d => `day:${d.dateKey}`));
+      const validSessionKeys = new Set();
+      extractedSessions.days.forEach(d => d.sessions.forEach(s => validSessionKeys.add(`session:${s.sessionKey}`)));
+      if (!validDayKeys.has(this.adminMetricFilterDate) && !validSessionKeys.has(this.adminMetricFilterDate)) {
+        this.adminMetricFilterDate = 'ALL';
       }
+    }
+
+    const matchesCategoryStatusSearch = (log) => {
       if (this.adminMetricFilterType === 'practice_mouse' && !String(log.moduleId || '').startsWith('lab_mouse') && log.moduleCode !== 'LAB_MOUSE_PRECISION') {
         return false;
       }
@@ -1871,7 +1889,19 @@ const App = {
         if (!matchesName && !matchesMod) return false;
       }
       return true;
-    });
+    };
+
+    const dateScopedLogs = studentScopedLogs.filter((log, idx) => (
+      typeof AdminChartsView === 'undefined'
+        ? true
+        : AdminChartsView.matchesDateFilter(log, this.adminMetricFilterDate, extractedSessions, idx)
+    ));
+
+    // Across ALL days for selected student + category + status + search (feeds All-Period Trend & Comparison)
+    const categoryScopedAllPeriodLogs = studentScopedLogs.filter(matchesCategoryStatusSearch);
+
+    // Filter logs according to all active admin filters (including selected Day / Session)
+    const filteredLogs = dateScopedLogs.filter(matchesCategoryStatusSearch);
 
     const totalAttempts = filteredLogs.length;
     const avgScore = totalAttempts > 0 
@@ -1879,13 +1909,9 @@ const App = {
       : 0;
     const passedCount = filteredLogs.filter(item => (item.scorePercent || 0) >= 70).length;
 
-    const allStudentLogs = this.adminMetricFilterStudent !== 'ALL'
-      ? allLogs.filter(l => (l.studentName || '').toLowerCase() === this.adminMetricFilterStudent.toLowerCase())
-      : allLogs;
-
     const categorySubtabsHtml = typeof AdminMetricsView !== 'undefined'
       ? AdminMetricsView.renderCategorySubtabs({
-        scopedLogs: allStudentLogs,
+        scopedLogs: dateScopedLogs,
         activeType: this.adminMetricFilterType
       })
       : '';
@@ -1921,12 +1947,40 @@ const App = {
         </div>
       `;
 
+    const analyticsChartHtml = typeof AdminChartsView !== 'undefined'
+      ? AdminChartsView.renderAnalyticsSection({
+        scopedLogs: categoryScopedAllPeriodLogs,
+        filteredLogs,
+        activeType: this.adminMetricFilterType,
+        dateFilter: this.adminMetricFilterDate,
+        compareMode: this.adminMetricCompareMode,
+        compareDays: this.adminMetricCompareDays,
+        chartMetric: this.adminMetricChartMetric
+      })
+      : '';
+
+    const canCompareDays = extractedSessions.days.filter(d => d.dateKey !== 'unknown').length >= 2
+      || extractedSessions.days.some(d => d.sessions.length >= 2);
+
+    const daySessionOptionsHtml = extractedSessions.days.map((d) => {
+      const dayVal = `day:${d.dateKey}`;
+      const dayLabel = `${d.label} (${d.attempts} att • ${typeof AdminChartsView !== 'undefined' ? AdminChartsView.formatDuration(d.totalSeconds) : ''})`;
+      let opts = `<option value="${dayVal}" ${this.adminMetricFilterDate === dayVal ? 'selected' : ''}>${dayLabel}</option>`;
+      if (d.sessions.length > 1) {
+        d.sessions.forEach((s) => {
+          const sessVal = `session:${s.sessionKey}`;
+          opts += `<option value="${sessVal}" ${this.adminMetricFilterDate === sessVal ? 'selected' : ''}>↳ ${s.label} (${s.logs.length})</option>`;
+        });
+      }
+      return opts;
+    }).join('');
+
     let recordsSectionHtml = '';
     if (typeof AdminMetricsView !== 'undefined') {
       recordsSectionHtml = AdminMetricsView.renderRecordsSection({
         filteredLogs,
-        allStudentLogs,
-        allLogs,
+        allStudentLogs: dateScopedLogs,
+        allLogs: dateScopedLogs,
         studentsList,
         studentFilter: this.adminMetricFilterStudent,
         activeType: this.adminMetricFilterType,
@@ -2092,6 +2146,30 @@ const App = {
             </select>
           </div>
 
+          <!-- Filter by Day / Class Session -->
+          <div class="filter-group">
+            <label class="filter-label">📅 Day / Session:</label>
+            <select 
+              id="admin-metric-date-select"
+              class="admin-filter-select" 
+              onchange="App.setMetricFilter('date', this.value)"
+            >
+              <option value="ALL" ${this.adminMetricFilterDate === 'ALL' ? 'selected' : ''}>All Time (${extractedSessions.days.length} days)</option>
+              ${daySessionOptionsHtml}
+            </select>
+          </div>
+
+          ${canCompareDays ? `
+            <button
+              type="button"
+              class="btn-secondary btn-sm ${this.adminMetricCompareMode ? 'is-active' : ''}"
+              onclick="App.toggleMetricCompareMode()"
+              title="Compare two or more days side-by-side with chart and deltas"
+            >
+              <span>${this.adminMetricCompareMode ? '✕ Exit Compare' : '⚖️ Compare Days'}</span>
+            </button>
+          ` : ''}
+
           <!-- Filter by Pass Status -->
           <div class="filter-group">
             <label class="filter-label">Status:</label>
@@ -2150,6 +2228,9 @@ const App = {
 
       <!-- Metric Stat Cards -->
       ${kpiCardsHtml}
+
+      <!-- Progress Trend / Single-Day / Day Comparison Chart -->
+      ${analyticsChartHtml}
 
       <!-- Student Progress Overview & Metrics Table -->
       ${recordsSectionHtml || `
@@ -2896,14 +2977,72 @@ const App = {
     if (filterKey === 'student') {
       this.adminMetricFilterStudent = value;
       this.adminMetricViewMode = 'auto';
+      this.adminMetricFilterDate = 'ALL';
+      this.adminMetricCompareMode = false;
+      this.adminMetricCompareDays = [];
     } else if (filterKey === 'type') {
       this.adminMetricFilterType = value;
       this.adminMetricSearchQuery = '';
     } else if (filterKey === 'status') {
       this.adminMetricFilterStatus = value;
+    } else if (filterKey === 'date') {
+      this.adminMetricFilterDate = value || 'ALL';
+      this.adminMetricCompareMode = false;
     }
     this.adminExpandedMetricKeys.clear();
     this.adminExpandAllMetrics = false;
+    this.renderAdminDashboard();
+  },
+
+  toggleMetricCompareMode(forceState) {
+    const next = forceState !== undefined ? Boolean(forceState) : !this.adminMetricCompareMode;
+    this.adminMetricCompareMode = next;
+    if (next && (!Array.isArray(this.adminMetricCompareDays) || this.adminMetricCompareDays.length < 2) && typeof AdminChartsView !== 'undefined') {
+      const allLogs = StorageService.getAllMetrics();
+      const studentLogs = this.adminMetricFilterStudent !== 'ALL'
+        ? allLogs.filter(l => (l.studentName || '').toLowerCase() === this.adminMetricFilterStudent.toLowerCase())
+        : allLogs;
+      const extracted = AdminChartsView.extractSessions(studentLogs);
+      const validDays = extracted.days.filter(d => d.dateKey !== 'unknown');
+      if (validDays.length >= 2) {
+        this.adminMetricCompareDays = [validDays[1].dateKey, validDays[0].dateKey];
+      } else if (validDays.length === 1 && validDays[0].sessions.length >= 2) {
+        const s = validDays[0].sessions;
+        this.adminMetricCompareDays = [s[0].key, s[1].key];
+      }
+    }
+    this.renderAdminDashboard();
+  },
+
+  setMetricComparePair(slotIndex, dayKey) {
+    const next = Array.isArray(this.adminMetricCompareDays) ? this.adminMetricCompareDays.slice() : [];
+    while (next.length < 2) next.push(dayKey);
+    next[slotIndex === 1 ? 1 : 0] = dayKey;
+    // Keep unique order if user selected different days in A/B
+    if (next[0] === next[1]) {
+      const alt = this.adminMetricCompareDays.find(k => k !== dayKey);
+      if (alt) next[slotIndex === 1 ? 0 : 1] = alt;
+    }
+    this.adminMetricCompareDays = Array.from(new Set(next));
+    this.renderAdminDashboard();
+  },
+
+  toggleMetricCompareDay(dayKey) {
+    const cur = Array.isArray(this.adminMetricCompareDays) ? this.adminMetricCompareDays.slice() : [];
+    const idx = cur.indexOf(dayKey);
+    if (idx >= 0) {
+      if (cur.length <= 2) return; // keep at least 2 items for comparison
+      cur.splice(idx, 1);
+    } else if (cur.length < 7) {
+      cur.push(dayKey);
+    }
+    this.adminMetricCompareDays = cur;
+    this.renderAdminDashboard();
+  },
+
+  setMetricChartMetric(metricKey) {
+    const allowed = ['combined', 'time', 'accuracy', 'wpm'];
+    this.adminMetricChartMetric = allowed.includes(metricKey) ? metricKey : 'combined';
     this.renderAdminDashboard();
   },
 
