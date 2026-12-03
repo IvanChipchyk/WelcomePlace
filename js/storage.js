@@ -11,6 +11,7 @@ const STORAGE_KEYS = {
   ACTIVE_TEACHER: 'wp_active_teacher',
   TEACHER_ACCOUNTS: 'wp_teacher_accounts',
   METRICS_LOGS: 'wp_metrics_logs',
+  ADMIN_SESSION: 'wp_admin_session',
   SETTINGS: 'wp_settings'
 };
 
@@ -552,9 +553,57 @@ const StorageService = {
     localStorage.setItem(STORAGE_KEYS.CURRENT_ROLE, role);
   },
 
-  // Admin PIN code
+  // Admin PIN code & persistent session
   getAdminPin() {
     return '9999';
+  },
+
+  getAdminSession() {
+    try {
+      const data = localStorage.getItem(STORAGE_KEYS.ADMIN_SESSION);
+      if (!data) return null;
+      const parsed = JSON.parse(data);
+      if (parsed && parsed.isLoggedIn === true) {
+        return parsed;
+      }
+    } catch (e) { }
+    return null;
+  },
+
+  isAdminLoggedIn() {
+    return Boolean(this.getAdminSession());
+  },
+
+  setAdminSession(isLoggedIn, activeTab) {
+    if (!isLoggedIn) {
+      localStorage.removeItem(STORAGE_KEYS.ADMIN_SESSION);
+      return;
+    }
+    const validTabs = ['metrics', 'teachers', 'students', 'files'];
+    const existing = this.getAdminSession();
+    const chosenTab = validTabs.includes(activeTab)
+      ? activeTab
+      : (existing && validTabs.includes(existing.activeTab) ? existing.activeTab : 'metrics');
+    localStorage.setItem(STORAGE_KEYS.ADMIN_SESSION, JSON.stringify({
+      isLoggedIn: true,
+      activeTab: chosenTab,
+      loggedInAt: (existing && existing.loggedInAt) || new Date().toISOString()
+    }));
+  },
+
+  getAdminActiveTab() {
+    const validTabs = ['metrics', 'teachers', 'students', 'files'];
+    const session = this.getAdminSession();
+    if (session && validTabs.includes(session.activeTab)) {
+      return session.activeTab;
+    }
+    return 'metrics';
+  },
+
+  setAdminActiveTab(tabName) {
+    const validTabs = ['metrics', 'teachers', 'students', 'files'];
+    if (!this.isAdminLoggedIn() || !validTabs.includes(tabName)) return;
+    this.setAdminSession(true, tabName);
   },
 
   // Metrics & Quiz Attempts

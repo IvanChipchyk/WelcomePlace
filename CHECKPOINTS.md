@@ -146,6 +146,15 @@
   - Реалізовано `StorageService.updateStudentAccount()` із перевіркою дублікатів нікнеймів, оновленням кешу `METRICS_LOGS` та активної сесії учня, а також `SqliteService.updateStudent()` для атомарного оновлення `students` і `metrics` у Turso SQLite.
 - [x] **Кеш і верифікація (`index.html`, Node Checks & VM):** оновлено версію кешу до `?v=3.7.0`; пройдено `node --check`, перевірку ліміту CSS (`< 900` рядків), `scratch/test_typing_hands.js` та розширений VM-інтеграційний тест уніфікованих аватарів і редагування профілю учня.
 
+---
+
+## Чекпойнт 18. Збереження сесії Адміністратора після оновлення сторінки
+- [x] **Персистентність авторизації та активної вкладки Адміна (`js/storage.js`, `js/app.js`):**
+  - Додано ключ `wp_admin_session` (`ADMIN_SESSION`) і методи `getAdminSession()`, `isAdminLoggedIn()`, `setAdminSession()`, `getAdminActiveTab()`, `setAdminActiveTab()` у `StorageService`.
+  - У `App.verifyPin()` при успішному вводі PIN сесія та активна вкладка зберігаються в `localStorage`, а в `App.init()` автоматично відновлюються після перезавантаження сторінки (`F5` / Refresh).
+  - При натисканні `Exit Admin` (`exitAdmin()`) або перемиканні ролі на `Student` / `Teacher` сесія Адміна очищується з безпекових міркувань.
+- [x] **Кеш і верифікація (`index.html`, Node Checks & VM):** версію кешу оновлено до `?v=3.7.1`; пройдено `node --check`, перевірку CSS, `scratch/test_typing_hands.js` та VM-тест збереження сесії й вкладки Адміна після перезавантаження сторінки.
+
 
 
 

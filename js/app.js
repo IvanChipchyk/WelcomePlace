@@ -34,7 +34,9 @@ const App = {
 
   async init() {
     this.currentRole = StorageService.getCurrentRole();
-    // Enforce authentication on fresh page load: never auto-enter Admin without PIN or Teacher without session
+    this.isAdminAuthenticated = StorageService.isAdminLoggedIn();
+    this.adminActiveTab = StorageService.getAdminActiveTab();
+    // Enforce authentication on fresh page load: never auto-enter Admin without active session/PIN or Teacher without session
     if (this.currentRole === 'admin' && !this.isAdminAuthenticated) {
       this.currentRole = 'student';
       StorageService.setCurrentRole('student');
@@ -324,6 +326,7 @@ const App = {
     if (targetRole === 'student') {
       if (this.currentRole === 'admin') {
         this.isAdminAuthenticated = false;
+        StorageService.setAdminSession(false);
       }
       this.setRole('student');
       return;
@@ -332,6 +335,7 @@ const App = {
     if (targetRole === 'teacher') {
       if (this.currentRole === 'admin') {
         this.isAdminAuthenticated = false;
+        StorageService.setAdminSession(false);
       }
       const activeTeacher = StorageService.getActiveTeacher();
       if (activeTeacher) {
@@ -444,6 +448,7 @@ const App = {
 
   exitAdmin() {
     this.isAdminAuthenticated = false;
+    StorageService.setAdminSession(false);
     this.setRole('student');
   },
 
@@ -476,6 +481,7 @@ const App = {
     if (this.pendingRoleSwitch === 'admin') {
       if (pin === StorageService.getAdminPin()) {
         this.isAdminAuthenticated = true;
+        StorageService.setAdminSession(true, this.adminActiveTab);
         this.setRole('admin');
         this.closePinModal();
       } else {
@@ -1677,6 +1683,7 @@ const App = {
   // ==========================================
   switchAdminTab(tabName) {
     this.adminActiveTab = tabName;
+    StorageService.setAdminActiveTab(tabName);
     this.renderAdminDashboard();
   },
 
