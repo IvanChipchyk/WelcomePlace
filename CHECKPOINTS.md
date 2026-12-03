@@ -214,7 +214,8 @@
   - Додано таблицю `🏆 Overall Student Summary & Leaderboard` для режиму `All Students` + `All Activities`, яка зводить для кожного учня загальні спроби, пройдені уроки клавіатури (`/20`), треки мишки (`/6`), середній бал, кращий/середній `WPM`, **сумарні зірки (`★ N / 100` — сума найкращих зірок по всіх 20 уроках клавіатури)** та загальний час практики.
   - Усі колонки `Overall Student Summary & Leaderboard` підтримують клікабельне сортування (`App.toggleCohortSort`), а бейдж `★ N / 100` із підказкою також відображається в `Keyboard Typing Summary by Student`.
 - [x] **Прибрано колонку 5-зіркового рейтингу в деталях оцінювань (`js/admin-metrics.js`, `index.html`):** у `Student Evaluation Records` прибрано зайву колонку `★ Rating` із 5 зірок, залишивши лише інлайн-бейдж `★ N/5` для клавіатури, повне сортування по всіх інших колонках і загальну таблицю `🏆 Overall Student Summary & Leaderboard` із `★ N / 100`.
-- [x] **Кеш і верифікація (`index.html`, Node Checks & VM):** версію кешу оновлено до `?v=4.1.2`; пройдено `node --check`, перевірку ліміту CSS (`< 900` рядків), `scratch/test_typing_hands.js` та VM-тест секції 12.
+- [x] **Прибрано дубльований вибір учня та стабілізовано 4-колонкову верстку (`js/admin-charts.js`, `js/admin-metrics.js`, `css/admin-metrics.css`):** у режимі `All Students` прибрано зайвий блок `Select a Student...` (оскільки вже є `Leaderboard` із кнопками `Open →`), а всі 4 підвкладки статистики (`All Activities`, `Keyboard`, `Mouse`, `Quizzes`) уніфіковано під фіксовану 4-карткову сітку однакової висоти (`min-height: 92px`, `.admin-filter-select` `min-width: 150px`), щоб верстка не стрибала при перемиканні.
+- [x] **Кеш і верифікація (`index.html`, Node Checks & VM):** версію кешу оновлено до `?v=4.1.3`; пройдено `node --check`, перевірку ліміту CSS (`< 900` рядків), `scratch/test_typing_hands.js` та оновлений VM-тест.
 
 
 

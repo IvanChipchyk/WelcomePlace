@@ -914,12 +914,7 @@ const AdminChartsView = {
     chartActivity
   }) {
     if (!studentFilter || studentFilter === 'ALL') {
-      return this.renderStudentChartPrompt({
-        studentsList,
-        allLogs: allLogs || scopedLogs,
-        avatarByStudent,
-        activeType
-      });
+      return '';
     }
 
     const allCategoryLogs = Array.isArray(scopedLogs) ? scopedLogs : [];

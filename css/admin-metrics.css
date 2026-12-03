@@ -461,6 +461,32 @@
   margin-bottom: 1.15rem;
 }
 
+.am-kpi-grid-4 .stat-metric-card {
+  min-height: 92px;
+  align-items: center;
+  overflow: hidden;
+}
+
+.am-kpi-grid-4 .stat-metric-card > div:last-child {
+  min-width: 0;
+  flex: 1;
+}
+
+.am-kpi-grid-4 .stat-value {
+  white-space: nowrap;
+  line-height: 1.15;
+}
+
+.am-kpi-grid-4 .stat-label {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.admin-toolbar .admin-filter-select {
+  min-width: 150px;
+}
+
 .am-kpi-grid-5 {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));

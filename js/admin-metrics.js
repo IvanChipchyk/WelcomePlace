@@ -463,27 +463,26 @@ const AdminMetricsView = {
       const totalStars = Array.from(starsBestByLesson.values()).reduce((a, b) => a + b, 0);
 
       cards = [
-        { icon: '⌨️', tone: '', val: `${totalAttempts}`, label: 'Keyboard Attempts' },
+        { icon: '⌨️', tone: '', val: `${passedLessons.size}/20`, label: `Lessons (${totalAttempts} runs • ★${totalStars})` },
         { icon: '⚡', tone: 'tone-success', val: wpmCnt ? `${avgWpm} / ${bestWpm}` : '—', label: 'Avg / Best WPM' },
-        { icon: '🎯', tone: 'tone-success', val: `${avgScore}%`, label: 'Avg Keystroke Accuracy' },
-        { icon: '★', tone: 'tone-warning', val: `${passedLessons.size}/20 • ★${totalStars}`, label: 'Passed Lessons & Stars' },
+        { icon: '🎯', tone: 'tone-success', val: `${avgScore}%`, label: 'Avg Accuracy' },
         { icon: '🕒', tone: 'tone-warning', val: this.formatDuration(totalTime), label: 'Total Keyboard Practice' }
       ];
     } else if (activeType === 'practice_mouse') {
       const tracks = this.getMouseTracks();
       const masteredCount = tracks.filter(tr => logs.some(l => this.matchMouseTrack(l, tr) && (Number(l.scorePercent) || 0) >= 70)).length;
       cards = [
-        { icon: '🖱️', tone: '', val: `${totalAttempts}`, label: 'Mouse Lab Runs' },
-        { icon: '🏆', tone: 'tone-success', val: `${masteredCount}/${tracks.length}`, label: 'Tracks Mastered' },
-        { icon: '📈', tone: 'tone-success', val: `${avgScore}%`, label: 'Average Mouse Score' },
+        { icon: '🖱️', tone: '', val: `${masteredCount}/${tracks.length}`, label: `Tracks (${totalAttempts} runs)` },
+        { icon: '📈', tone: 'tone-success', val: `${avgScore}%`, label: 'Avg Mouse Score' },
+        { icon: '🏆', tone: 'tone-success', val: `${passedCount}`, label: 'Passed Runs (≥70%)' },
         { icon: '🕒', tone: 'tone-warning', val: this.formatDuration(totalTime), label: 'Total Mouse Practice' }
       ];
     } else if (activeType === 'quiz') {
       cards = [
         { icon: '📝', tone: '', val: `${totalAttempts}`, label: 'Quiz Attempts' },
         { icon: '📈', tone: 'tone-success', val: `${avgScore}%`, label: 'Average Quiz Score' },
-        { icon: '🏆', tone: 'tone-success', val: `${passedCount}`, label: 'Quizzes Passed (≥70%)' },
-        { icon: '⚠️', tone: 'tone-warning', val: `${reviewCount}`, label: 'Needs Review (<70%)' }
+        { icon: '🏆', tone: 'tone-success', val: `${passedCount}`, label: `Passed (≥70% • ${reviewCount} review)` },
+        { icon: '🕒', tone: 'tone-warning', val: this.formatDuration(totalTime), label: 'Total Quiz Time' }
       ];
     } else {
       cards = [
@@ -494,9 +493,8 @@ const AdminMetricsView = {
       ];
     }
 
-    const gridClass = cards.length === 5 ? 'am-kpi-grid-5' : 'am-kpi-grid-4';
     return `
-      <div class="${gridClass}">
+      <div class="am-kpi-grid-4">
         ${cards.map(c => `
           <div class="stat-metric-card">
             <div class="stat-icon ${c.tone}">${c.icon}</div>
@@ -1043,7 +1041,7 @@ const AdminMetricsView = {
         <div class="table-card-head">
           <div>
             <h3>🏆 Overall Student Summary &amp; Leaderboard</h3>
-            <span>Cumulative stars across 20 Keyboard lessons (max 100 ★) • Click any header to sort</span>
+            <span>Cumulative stars across 20 Keyboard lessons (max 100 ★) • Click any student or 'Open →' to view their daily chart</span>
           </div>
         </div>
         <div class="table-scroll">
