@@ -5,7 +5,30 @@
  * Grouped-by-Activity vs. Timeline mode, and 1-click inline expandable details.
  */
 
+const MOUSE_TRACKS_FALLBACK = [
+  { id: 'CLICK_PRECISION', title: '1. Click Precision' },
+  { id: 'DOUBLE_CLICK', title: '2. Double Click' },
+  { id: 'RIGHT_CLICK', title: '3. Right Click Menu' },
+  { id: 'DRAG_DROP', title: '4. Drag and Drop' },
+  { id: 'TEXT_SELECT', title: '5. Text Selection' },
+  { id: 'SCROLL_WHEEL', title: '6. Scroll Wheel' }
+];
+
 const AdminMetricsView = {
+  getMouseTracks() {
+    if (typeof MouseTrainer !== 'undefined' && Array.isArray(MouseTrainer.skills) && MouseTrainer.skills.length > 0) {
+      return MouseTrainer.skills.map(s => ({ id: s.id, title: s.title }));
+    }
+    return MOUSE_TRACKS_FALLBACK;
+  },
+
+  matchMouseTrack(log, track) {
+    const modId = String((log && log.moduleId) || '').toLowerCase();
+    const title = String((log && log.moduleTitle) || '').toLowerCase();
+    const idSlug = `lab_mouse_${String(track.id || '').toLowerCase()}`;
+    return modId === idSlug || title.includes(String(track.title || '').toLowerCase());
+  },
+
   escapeHtml(str) {
     return String(str == null ? '' : str)
       .replace(/&/g, '&amp;')
@@ -275,32 +298,131 @@ const AdminMetricsView = {
     return groups;
   },
 
-  renderStudentOverviewCard(studentName, allStudentLogs, avatarSvg, currentStatusFilter) {
-    const esc = this.escapeHtml;
-    const logs = Array.isArray(allStudentLogs) ? allStudentLogs : [];
-    const totalAttempts = logs.length;
-    const totalSeconds = logs.reduce((sum, l) => sum + (Number(l.durationSeconds) || 0), 0);
+  renderCategorySubtabs({ scopedLogs, activeType }) {
+    const logs = Array.isArray(scopedLogs) ? scopedLogs : [];
+    const typingCount = logs.filter(l => this.classifyActivity(l) === 'typing').length;
+    const mouseCount = logs.filter(l => this.classifyActivity(l) === 'mouse').length;
+    const quizCount = logs.filter(l => this.classifyActivity(l) === 'quiz').length;
 
-    let lastActiveStr = 'No activity recorded yet';
-    if (logs.length > 0) {
-      const sorted = [...logs].sort((a, b) => new Date(b.timestamp || 0) - new Date(a.timestamp || 0));
-      lastActiveStr = new Date(sorted[0].timestamp).toLocaleString('en-CA', {
-        dateStyle: 'short',
-        timeStyle: 'short'
+    const tabs = [
+      { key: 'ALL', label: '📊 All Activities', count: logs.length },
+      { key: 'practice_typing', label: '⌨️ Keyboard Stats', count: typingCount },
+      { key: 'practice_mouse', label: '🖱️ Mouse Stats', count: mouseCount },
+      { key: 'quiz', label: '📝 Quizzes', count: quizCount }
+    ];
+
+    return `
+      <div class="am-category-subtabs" role="tablist" aria-label="Statistics Category View">
+        ${tabs.map(t => `
+          <button
+            type="button"
+            class="am-subtab-btn ${activeType === t.key ? 'active' : ''}"
+            onclick="App.setMetricFilter('type', '${t.key}')"
+          >
+            <span>${t.label}</span>
+            <span class="am-subtab-count">${t.count}</span>
+          </button>
+        `).join('')}
+      </div>
+    `;
+  },
+
+  renderKpiCards({ filteredLogs, activeType }) {
+    const logs = Array.isArray(filteredLogs) ? filteredLogs : [];
+    const totalAttempts = logs.length;
+    const avgScore = totalAttempts > 0
+      ? Math.round(logs.reduce((s, l) => s + (Number(l.scorePercent) || 0), 0) / totalAttempts)
+      : 0;
+    const passedCount = logs.filter(l => (Number(l.scorePercent) || 0) >= 70).length;
+    const reviewCount = totalAttempts - passedCount;
+    const totalTime = logs.reduce((s, l) => s + (Number(l.durationSeconds) || 0), 0);
+
+    let cards = [];
+    if (activeType === 'practice_typing') {
+      let wpmSum = 0;
+      let wpmCnt = 0;
+      let bestWpm = 0;
+      let starsBestByLesson = new Map();
+      const passedLessons = new Set();
+
+      logs.forEach((l) => {
+        const meta = this.extractMetricsMeta(l);
+        if (meta.wpm !== null) {
+          wpmSum += meta.wpm;
+          wpmCnt += 1;
+          if (meta.wpm > bestWpm) bestWpm = meta.wpm;
+        }
+        const lessonNum = this.extractTypingLessonNumber(l);
+        if ((Number(l.scorePercent) || 0) >= 70 && lessonNum) passedLessons.add(lessonNum);
+        const key = String(l.moduleTitle || l.moduleId || '').toLowerCase();
+        if (meta.stars !== null) {
+          const prev = starsBestByLesson.get(key) || 0;
+          if (meta.stars > prev) starsBestByLesson.set(key, meta.stars);
+        }
       });
+
+      const avgWpm = wpmCnt ? Math.round(wpmSum / wpmCnt) : 0;
+      const totalStars = Array.from(starsBestByLesson.values()).reduce((a, b) => a + b, 0);
+
+      cards = [
+        { icon: '⌨️', tone: '', val: `${totalAttempts}`, label: 'Keyboard Attempts' },
+        { icon: '⚡', tone: 'tone-success', val: wpmCnt ? `${avgWpm} / ${bestWpm}` : '—', label: 'Avg / Best WPM' },
+        { icon: '🎯', tone: 'tone-success', val: `${avgScore}%`, label: 'Avg Keystroke Accuracy' },
+        { icon: '★', tone: 'tone-warning', val: `${passedLessons.size}/20 • ★${totalStars}`, label: 'Passed Lessons & Stars' }
+      ];
+    } else if (activeType === 'practice_mouse') {
+      const tracks = this.getMouseTracks();
+      const masteredCount = tracks.filter(tr => logs.some(l => this.matchMouseTrack(l, tr) && (Number(l.scorePercent) || 0) >= 70)).length;
+      cards = [
+        { icon: '🖱️', tone: '', val: `${totalAttempts}`, label: 'Mouse Lab Runs' },
+        { icon: '🏆', tone: 'tone-success', val: `${masteredCount}/${tracks.length}`, label: 'Tracks Mastered' },
+        { icon: '📈', tone: 'tone-success', val: `${avgScore}%`, label: 'Average Mouse Score' },
+        { icon: '🕒', tone: 'tone-warning', val: this.formatDuration(totalTime), label: 'Total Mouse Practice' }
+      ];
+    } else if (activeType === 'quiz') {
+      cards = [
+        { icon: '📝', tone: '', val: `${totalAttempts}`, label: 'Quiz Attempts' },
+        { icon: '📈', tone: 'tone-success', val: `${avgScore}%`, label: 'Average Quiz Score' },
+        { icon: '🏆', tone: 'tone-success', val: `${passedCount}`, label: 'Quizzes Passed (≥70%)' },
+        { icon: '⚠️', tone: 'tone-warning', val: `${reviewCount}`, label: 'Needs Review (<70%)' }
+      ];
+    } else {
+      cards = [
+        { icon: '👥', tone: '', val: `${totalAttempts}`, label: 'Displayed Evaluations' },
+        { icon: '📈', tone: 'tone-success', val: `${avgScore}%`, label: 'Average Score' },
+        { icon: '🏆', tone: 'tone-success', val: `${passedCount}`, label: 'Successful Passes (≥70%)' },
+        { icon: '🕒', tone: 'tone-warning', val: this.formatDuration(totalTime), label: 'Total Practice Time' }
+      ];
     }
 
-    // 1. Keyboard Lab stats & 20-lesson heatmap
+    return `
+      <div class="am-kpi-grid-4">
+        ${cards.map(c => `
+          <div class="stat-metric-card">
+            <div class="stat-icon ${c.tone}">${c.icon}</div>
+            <div>
+              <div class="stat-value">${c.val}</div>
+              <div class="stat-label">${c.label}</div>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    `;
+  },
+
+  computeStudentTypingStats(logs) {
     const typingLogs = logs.filter(l => this.classifyActivity(l) === 'typing');
     const heatmapBest = new Map();
     let wpmSum = 0;
     let wpmCount = 0;
     let bestWpm = 0;
     let typingAccSum = 0;
+    let totalTime = 0;
 
     typingLogs.forEach((l) => {
       const score = Number(l.scorePercent) || 0;
       typingAccSum += score;
+      totalTime += Number(l.durationSeconds) || 0;
       const meta = this.extractMetricsMeta(l);
       if (meta.wpm !== null) {
         wpmSum += meta.wpm;
@@ -323,35 +445,429 @@ const AdminMetricsView = {
       }
     });
 
-    let typingPassedLessons = 0;
+    let passedLessons = 0;
     let totalBestStars = 0;
-    let heatmapHtml = '';
     for (let i = 1; i <= 20; i++) {
       const rec = heatmapBest.get(i);
+      if (rec) {
+        if (rec.score >= 70) passedLessons += 1;
+        totalBestStars += rec.stars || 0;
+      }
+    }
+
+    return {
+      typingLogs,
+      heatmapBest,
+      passedLessons,
+      totalBestStars,
+      avgAcc: typingLogs.length ? Math.round(typingAccSum / typingLogs.length) : 0,
+      avgWpm: wpmCount ? Math.round(wpmSum / wpmCount) : 0,
+      bestWpm,
+      wpmCount,
+      totalTime
+    };
+  },
+
+  renderKeyboardFocusPanel({ studentName, allStudentLogs, avatarSvg, statusFilter, searchQuery }) {
+    const esc = this.escapeHtml;
+    const stats = this.computeStudentTypingStats(allStudentLogs);
+    const activeQuery = String(searchQuery || '').trim().toLowerCase();
+
+    let tilesHtml = '';
+    for (let i = 1; i <= 20; i++) {
+      const rec = stats.heatmapBest.get(i);
+      const filterToken = `Keyboard Lab: ${i}.`;
+      const isSelected = activeQuery === filterToken.toLowerCase();
+
+      if (!rec) {
+        tilesHtml += `
+          <div class="am-keyboard-tile" title="Lesson ${i}: Not attempted yet">
+            <span class="am-kt-num">#${i}</span>
+            <span class="am-kt-score">—</span>
+          </div>
+        `;
+      } else {
+        const pass = rec.score >= 70;
+        const tip = `${rec.title} — Best: ${rec.score}%${rec.wpm !== null ? ` • ${rec.wpm} WPM` : ''}${rec.stars ? ` • ${rec.stars}★` : ''}. Click to filter/toggle.`;
+        tilesHtml += `
+          <button
+            type="button"
+            class="am-keyboard-tile ${pass ? 'is-pass' : 'is-review'} ${isSelected ? 'is-selected' : ''}"
+            title="${esc(tip)}"
+            onclick="App.filterMetricsByLesson('${filterToken}')"
+          >
+            <span class="am-kt-num">#${i}</span>
+            <span class="am-kt-score">${rec.score}%</span>
+            <span class="am-kt-wpm">${rec.wpm !== null ? `${rec.wpm}wpm` : '—'}</span>
+          </button>
+        `;
+      }
+    }
+
+    const groupedTyping = this.groupLogsByActivity(stats.typingLogs);
+    const reviewItems = groupedTyping.filter(g => g.latestScore < 70);
+    const isReviewFiltered = statusFilter === 'REVIEW';
+
+    const reviewCalloutHtml = reviewItems.length > 0 ? `
+      <div class="am-review-callout">
+        <div class="am-review-callout-text">
+          <strong>⚠️ Keyboard Lessons to Review (${reviewItems.length}):</strong>
+          ${reviewItems.slice(0, 3).map(g => `${esc(g.latest.moduleTitle)} (${g.latestScore}%)`).join(' • ')}${reviewItems.length > 3 ? ` +${reviewItems.length - 3} more` : ''}
+        </div>
+        <button
+          type="button"
+          class="btn-secondary btn-sm"
+          onclick="App.setMetricFilter('status', '${isReviewFiltered ? 'ALL' : 'REVIEW'}')"
+        >
+          ${isReviewFiltered ? 'Show All Statuses' : `Show Only Review (${reviewItems.length})`}
+        </button>
+      </div>
+    ` : '';
+
+    return `
+      <div class="am-student-overview">
+        <div class="am-overview-head">
+          <div class="am-overview-identity">
+            ${avatarSvg}
+            <div>
+              <h3>⌨️ ${esc(studentName)} — Keyboard Typing Analytics</h3>
+              <div class="am-overview-sub">
+                <span>Passed: <strong>${stats.passedLessons}/20 lessons</strong></span>
+                <span>•</span>
+                <span>Avg: <strong>${stats.wpmCount ? `${stats.avgWpm} WPM` : '—'}</strong></span>
+                <span>•</span>
+                <span>Best: <strong>${stats.bestWpm ? `${stats.bestWpm} WPM` : '—'}</strong></span>
+                <span>•</span>
+                <span>Accuracy: <strong>${stats.typingLogs.length ? `${stats.avgAcc}%` : '—'}</strong></span>
+                <span>•</span>
+                <span>Stars: <strong>★ ${stats.totalBestStars}</strong></span>
+                <span>•</span>
+                <span>Time: <strong>${this.formatDuration(stats.totalTime)}</strong></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="am-overview-actions">
+            <button type="button" class="btn-secondary btn-sm" onclick="App.setMetricFilter('type', 'ALL')">
+              ← All Activities
+            </button>
+            <button type="button" class="btn-secondary btn-sm" onclick="App.setMetricFilter('student', 'ALL')">
+              ✕ All Students
+            </button>
+          </div>
+        </div>
+
+        <div class="am-keyboard-grid-20">${tilesHtml}</div>
+        ${reviewCalloutHtml}
+      </div>
+    `;
+  },
+
+  renderMouseFocusPanel({ studentName, allStudentLogs, avatarSvg, searchQuery }) {
+    const esc = this.escapeHtml;
+    const tracks = this.getMouseTracks();
+    const mouseLogs = allStudentLogs.filter(l => this.classifyActivity(l) === 'mouse');
+    const totalTime = mouseLogs.reduce((s, l) => s + (Number(l.durationSeconds) || 0), 0);
+    const avgScore = mouseLogs.length
+      ? Math.round(mouseLogs.reduce((s, l) => s + (Number(l.scorePercent) || 0), 0) / mouseLogs.length)
+      : 0;
+    const activeQuery = String(searchQuery || '').trim().toLowerCase();
+
+    let masteredCount = 0;
+    const cardsHtml = tracks.map((tr) => {
+      const trLogs = mouseLogs.filter(l => this.matchMouseTrack(l, tr));
+      const bestScore = trLogs.length ? Math.max(...trLogs.map(l => Number(l.scorePercent) || 0)) : 0;
+      const trTime = trLogs.reduce((s, l) => s + (Number(l.durationSeconds) || 0), 0);
+      const isMastered = trLogs.length > 0 && bestScore >= 70;
+      const isReview = trLogs.length > 0 && bestScore < 70;
+      if (isMastered) masteredCount += 1;
+
+      const filterToken = `Mouse Lab: ${tr.title}`;
+      const isSelected = activeQuery === filterToken.toLowerCase();
+      const cls = isMastered ? 'is-mastered' : (isReview ? 'is-review' : '');
+      const statusPill = isMastered
+        ? '<span class="status-pill passed">✓ MASTERED</span>'
+        : (isReview ? '<span class="status-pill review">REVIEW</span>' : '<span class="badge">Not yet</span>');
+
+      if (trLogs.length === 0) {
+        return `
+          <div class="am-mouse-track-card">
+            <div class="am-track-head">
+              <span>${esc(tr.title)}</span>
+              ${statusPill}
+            </div>
+            <div class="am-track-meta">No completed run recorded yet</div>
+          </div>
+        `;
+      }
+
+      return `
+        <button
+          type="button"
+          class="am-mouse-track-card ${cls} ${isSelected ? 'is-selected' : ''}"
+          title="Click to filter/toggle ${esc(tr.title)}"
+          onclick="App.filterMetricsByLesson('${esc(filterToken)}')"
+        >
+          <div class="am-track-head">
+            <span>${esc(tr.title)}</span>
+            ${statusPill}
+          </div>
+          <div class="am-track-meta">
+            <span>Best: <strong>${bestScore}%</strong></span>
+            <span>Runs: <strong>${trLogs.length}</strong></span>
+            <span>Time: <strong>${this.formatDuration(trTime)}</strong></span>
+          </div>
+        </button>
+      `;
+    }).join('');
+
+    return `
+      <div class="am-student-overview">
+        <div class="am-overview-head">
+          <div class="am-overview-identity">
+            ${avatarSvg}
+            <div>
+              <h3>🖱️ ${esc(studentName)} — Mouse Precision Mastery</h3>
+              <div class="am-overview-sub">
+                <span>Tracks: <strong>${masteredCount}/${tracks.length} mastered</strong></span>
+                <span>•</span>
+                <span>Runs: <strong>${mouseLogs.length}</strong></span>
+                <span>•</span>
+                <span>Avg Score: <strong>${mouseLogs.length ? `${avgScore}%` : '—'}</strong></span>
+                <span>•</span>
+                <span>Time: <strong>${this.formatDuration(totalTime)}</strong></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="am-overview-actions">
+            <button type="button" class="btn-secondary btn-sm" onclick="App.setMetricFilter('type', 'ALL')">
+              ← All Activities
+            </button>
+            <button type="button" class="btn-secondary btn-sm" onclick="App.setMetricFilter('student', 'ALL')">
+              ✕ All Students
+            </button>
+          </div>
+        </div>
+
+        <div class="am-mouse-tracks-grid">${cardsHtml}</div>
+      </div>
+    `;
+  },
+
+  renderCohortKeyboardTable({ logs, studentsList, avatarByStudent }) {
+    const esc = this.escapeHtml;
+    const typingLogs = logs.filter(l => this.classifyActivity(l) === 'typing');
+    const names = Array.from(new Set([
+      ...(studentsList || []).map(s => s.nickname),
+      ...typingLogs.map(l => l.studentName).filter(Boolean)
+    ])).sort();
+
+    if (names.length === 0) return '';
+
+    const rowsHtml = names.map((name) => {
+      const sLogs = typingLogs.filter(l => (l.studentName || '').toLowerCase() === name.toLowerCase());
+      const st = this.computeStudentTypingStats(sLogs);
+      const avId = (avatarByStudent && avatarByStudent.get(name.trim().toLowerCase())) || 'avatar_hijab_teal';
+      const avSvg = typeof AvatarsService !== 'undefined' ? AvatarsService.getSvgHtml(avId, 28) : '';
+
+      return `
+        <tr>
+          <td>
+            <button
+              type="button"
+              class="am-student-link-btn"
+              onclick="App.viewStudentCategoryMetrics('${encodeURIComponent(name)}', 'practice_typing')"
+            >
+              ${avSvg}
+              <span>${esc(name)}</span>
+            </button>
+          </td>
+          <td><strong>${st.passedLessons}/20</strong> <span class="cell-sub">(${st.typingLogs.length} runs)</span></td>
+          <td>${st.wpmCount ? `<strong>${st.avgWpm} WPM</strong>` : '—'}</td>
+          <td>${st.bestWpm ? `<strong>${st.bestWpm} WPM</strong>` : '—'}</td>
+          <td>${st.typingLogs.length ? `${st.avgAcc}%` : '—'}</td>
+          <td>★ ${st.totalBestStars}</td>
+          <td>${this.formatDuration(st.totalTime)}</td>
+          <td>
+            <button
+              type="button"
+              class="btn-secondary btn-sm"
+              onclick="App.viewStudentCategoryMetrics('${encodeURIComponent(name)}', 'practice_typing')"
+            >
+              ⌨️ Open →
+            </button>
+          </td>
+        </tr>
+      `;
+    }).join('');
+
+    return `
+      <div class="table-card am-cohort-card">
+        <div class="table-card-head">
+          <div>
+            <h3>⌨️ Keyboard Typing Summary by Student</h3>
+            <span>Click any student to open their 20-lesson Keyboard mastery grid</span>
+          </div>
+        </div>
+        <div class="table-scroll">
+          <table class="metrics-table am-cohort-table">
+            <thead>
+              <tr>
+                <th>Student</th>
+                <th>Lessons Passed</th>
+                <th>Avg WPM</th>
+                <th>Best WPM</th>
+                <th>Avg Accuracy</th>
+                <th>Stars</th>
+                <th>Time</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+        </div>
+      </div>
+    `;
+  },
+
+  renderCohortMouseTable({ logs, studentsList, avatarByStudent }) {
+    const esc = this.escapeHtml;
+    const tracks = this.getMouseTracks();
+    const mouseLogs = logs.filter(l => this.classifyActivity(l) === 'mouse');
+    const names = Array.from(new Set([
+      ...(studentsList || []).map(s => s.nickname),
+      ...mouseLogs.map(l => l.studentName).filter(Boolean)
+    ])).sort();
+
+    if (names.length === 0) return '';
+
+    const rowsHtml = names.map((name) => {
+      const sLogs = mouseLogs.filter(l => (l.studentName || '').toLowerCase() === name.toLowerCase());
+      const masteredFlags = tracks.map(tr => sLogs.some(l => this.matchMouseTrack(l, tr) && (Number(l.scorePercent) || 0) >= 70));
+      const masteredCnt = masteredFlags.filter(Boolean).length;
+      const avgScore = sLogs.length
+        ? Math.round(sLogs.reduce((s, l) => s + (Number(l.scorePercent) || 0), 0) / sLogs.length)
+        : 0;
+      const totalTime = sLogs.reduce((s, l) => s + (Number(l.durationSeconds) || 0), 0);
+      const avId = (avatarByStudent && avatarByStudent.get(name.trim().toLowerCase())) || 'avatar_hijab_teal';
+      const avSvg = typeof AvatarsService !== 'undefined' ? AvatarsService.getSvgHtml(avId, 28) : '';
+
+      const dotsHtml = `<span class="am-mini-track-dots">${masteredFlags.map((ok, i) => `<span class="am-track-dot ${ok ? 'is-pass' : ''}" title="${esc(tracks[i].title)}">${i + 1}</span>`).join('')}</span>`;
+
+      return `
+        <tr>
+          <td>
+            <button
+              type="button"
+              class="am-student-link-btn"
+              onclick="App.viewStudentCategoryMetrics('${encodeURIComponent(name)}', 'practice_mouse')"
+            >
+              ${avSvg}
+              <span>${esc(name)}</span>
+            </button>
+          </td>
+          <td><strong>${masteredCnt}/${tracks.length}</strong> ${dotsHtml}</td>
+          <td>${sLogs.length} run(s)</td>
+          <td>${sLogs.length ? `${avgScore}%` : '—'}</td>
+          <td>${this.formatDuration(totalTime)}</td>
+          <td>
+            <button
+              type="button"
+              class="btn-secondary btn-sm"
+              onclick="App.viewStudentCategoryMetrics('${encodeURIComponent(name)}', 'practice_mouse')"
+            >
+              🖱️ Open →
+            </button>
+          </td>
+        </tr>
+      `;
+    }).join('');
+
+    return `
+      <div class="table-card am-cohort-card">
+        <div class="table-card-head">
+          <div>
+            <h3>🖱️ Mouse Lab Mastery by Student</h3>
+            <span>Click any student to inspect their 6 Mouse Precision tracks</span>
+          </div>
+        </div>
+        <div class="table-scroll">
+          <table class="metrics-table am-cohort-table">
+            <thead>
+              <tr>
+                <th>Student</th>
+                <th>Tracks Mastered</th>
+                <th>Completed Runs</th>
+                <th>Avg Score</th>
+                <th>Time</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+        </div>
+      </div>
+    `;
+  },
+
+  renderStudentOverviewCard(studentName, allStudentLogs, avatarSvg, currentStatusFilter, searchQuery) {
+    const esc = this.escapeHtml;
+    const logs = Array.isArray(allStudentLogs) ? allStudentLogs : [];
+    const totalAttempts = logs.length;
+    const totalSeconds = logs.reduce((sum, l) => sum + (Number(l.durationSeconds) || 0), 0);
+    const activeQuery = String(searchQuery || '').trim().toLowerCase();
+
+    let lastActiveStr = 'No activity recorded yet';
+    if (logs.length > 0) {
+      const sorted = [...logs].sort((a, b) => new Date(b.timestamp || 0) - new Date(a.timestamp || 0));
+      lastActiveStr = new Date(sorted[0].timestamp).toLocaleString('en-CA', {
+        dateStyle: 'short',
+        timeStyle: 'short'
+      });
+    }
+
+    // 1. Keyboard Lab stats & 20-lesson heatmap
+    const kb = this.computeStudentTypingStats(logs);
+    let heatmapHtml = '';
+    for (let i = 1; i <= 20; i++) {
+      const rec = kb.heatmapBest.get(i);
+      const filterToken = `Keyboard Lab: ${i}.`;
+      const isSelected = activeQuery === filterToken.toLowerCase();
       if (!rec) {
         heatmapHtml += `<span class="am-heat-tile is-empty" title="Lesson ${i}: Not attempted yet">${i}</span>`;
       } else {
         const pass = rec.score >= 70;
-        if (pass) typingPassedLessons += 1;
-        totalBestStars += rec.stars || 0;
-        const tip = `${rec.title} — Best: ${rec.score}%${rec.wpm !== null ? ` • ${rec.wpm} WPM` : ''}${rec.stars ? ` • ${rec.stars}★` : ''}. Click to filter.`;
+        const tip = `${rec.title} — Best: ${rec.score}%${rec.wpm !== null ? ` • ${rec.wpm} WPM` : ''}${rec.stars ? ` • ${rec.stars}★` : ''}. Click to filter/toggle.`;
         heatmapHtml += `
           <button
             type="button"
-            class="am-heat-tile ${pass ? 'is-pass' : 'is-review'}"
+            class="am-heat-tile ${pass ? 'is-pass' : 'is-review'} ${isSelected ? 'is-selected' : ''}"
             title="${esc(tip)}"
-            onclick="App.filterMetricsByLesson('${i}.')"
+            onclick="App.filterMetricsByLesson('${filterToken}')"
           >${i}</button>
         `;
       }
     }
 
-    const avgTypingAcc = typingLogs.length ? Math.round(typingAccSum / typingLogs.length) : 0;
-    const avgWpm = wpmCount ? Math.round(wpmSum / wpmCount) : 0;
-
-    // 2. Mouse Lab stats
+    // 2. Mouse Lab stats + 6-track mini strip
+    const tracks = this.getMouseTracks();
     const mouseLogs = logs.filter(l => this.classifyActivity(l) === 'mouse');
-    const uniqueMouseTracks = new Set(mouseLogs.map(l => String(l.moduleId || l.moduleTitle || '').toLowerCase())).size;
+    let uniqueMouseTracks = 0;
+    const mouseMiniHtml = tracks.map((tr, idx) => {
+      const ok = mouseLogs.some(l => this.matchMouseTrack(l, tr) && (Number(l.scorePercent) || 0) >= 70);
+      if (ok) uniqueMouseTracks += 1;
+      const filterToken = `Mouse Lab: ${tr.title}`;
+      const isSelected = activeQuery === filterToken.toLowerCase();
+      return `
+        <button
+          type="button"
+          class="am-heat-tile ${ok ? 'is-pass' : 'is-empty'} ${isSelected ? 'is-selected' : ''}"
+          title="${esc(tr.title)}: ${ok ? 'Mastered (Click to filter)' : 'Not yet completed'}"
+          ${ok ? `onclick="App.filterMetricsByLesson('${esc(filterToken)}')"` : 'disabled'}
+        >${idx + 1}</button>
+      `;
+    }).join('');
     const avgMouseScore = mouseLogs.length
       ? Math.round(mouseLogs.reduce((s, l) => s + (Number(l.scorePercent) || 0), 0) / mouseLogs.length)
       : 0;
@@ -431,13 +947,16 @@ const AdminMetricsView = {
           <div class="am-cat-card">
             <div class="am-cat-top">
               <span class="am-cat-title">⌨️ Keyboard Lab</span>
-              <span class="am-cat-count">${typingPassedLessons}/20 passed</span>
+              <div class="row gap-sm">
+                <span class="am-cat-count">${kb.passedLessons}/20 passed</span>
+                <button type="button" class="am-cat-link-btn" onclick="App.setMetricFilter('type', 'practice_typing')">View →</button>
+              </div>
             </div>
             <div class="am-cat-metrics">
-              <span>Avg: <strong>${wpmCount ? `${avgWpm} WPM` : '—'}</strong></span>
-              <span>Best: <strong>${bestWpm ? `${bestWpm} WPM` : '—'}</strong></span>
-              <span>Acc: <strong>${typingLogs.length ? `${avgTypingAcc}%` : '—'}</strong></span>
-              <span>Stars: <strong>★ ${totalBestStars}</strong></span>
+              <span>Avg: <strong>${kb.wpmCount ? `${kb.avgWpm} WPM` : '—'}</strong></span>
+              <span>Best: <strong>${kb.bestWpm ? `${kb.bestWpm} WPM` : '—'}</strong></span>
+              <span>Acc: <strong>${kb.typingLogs.length ? `${kb.avgAcc}%` : '—'}</strong></span>
+              <span>Stars: <strong>★ ${kb.totalBestStars}</strong></span>
             </div>
             <div class="am-lesson-heatmap">${heatmapHtml}</div>
           </div>
@@ -445,22 +964,26 @@ const AdminMetricsView = {
           <div class="am-cat-card">
             <div class="am-cat-top">
               <span class="am-cat-title">🖱️ Mouse Lab</span>
-              <span class="am-cat-count">${uniqueMouseTracks}/6 tracks</span>
+              <div class="row gap-sm">
+                <span class="am-cat-count">${uniqueMouseTracks}/${tracks.length} tracks</span>
+                <button type="button" class="am-cat-link-btn" onclick="App.setMetricFilter('type', 'practice_mouse')">View →</button>
+              </div>
             </div>
             <div class="am-cat-metrics">
               <span>Completed: <strong>${mouseLogs.length} run(s)</strong></span>
               <span>Avg Score: <strong>${mouseLogs.length ? `${avgMouseScore}%` : '—'}</strong></span>
               <span>Time: <strong>${this.formatDuration(mouseTime)}</strong></span>
             </div>
-            <div class="text-xs text-muted">
-              Tracks mastered are recorded automatically upon finishing all levels in Mouse Precision Studio.
-            </div>
+            <div class="am-mouse-mini-strip">${mouseMiniHtml}</div>
           </div>
 
           <div class="am-cat-card">
             <div class="am-cat-top">
               <span class="am-cat-title">📝 Module Quizzes</span>
-              <span class="am-cat-count">${quizPassed}/${quizLogs.length} passed</span>
+              <div class="row gap-sm">
+                <span class="am-cat-count">${quizPassed}/${quizLogs.length} passed</span>
+                <button type="button" class="am-cat-link-btn" onclick="App.setMetricFilter('type', 'quiz')">View →</button>
+              </div>
             </div>
             <div class="am-cat-metrics">
               <span>Attempts: <strong>${quizLogs.length}</strong></span>
@@ -552,8 +1075,12 @@ const AdminMetricsView = {
   renderRecordsSection({
     filteredLogs,
     allStudentLogs,
+    allLogs,
+    studentsList,
     studentFilter,
+    activeType,
     statusFilter,
+    searchQuery,
     viewMode,
     expandAll,
     expandedKeys,
@@ -565,12 +1092,41 @@ const AdminMetricsView = {
       ? (isSingleStudent ? 'grouped' : 'timeline')
       : viewMode;
 
-    // Overview Card when a single student is selected
+    // Overview / Category Focus / Cohort Summary panel above records table
     let overviewHtml = '';
     if (isSingleStudent) {
       const avId = (avatarByStudent && avatarByStudent.get(studentFilter.trim().toLowerCase())) || 'avatar_hijab_teal';
       const avSvg = typeof AvatarsService !== 'undefined' ? AvatarsService.getSvgHtml(avId, 52) : '';
-      overviewHtml = this.renderStudentOverviewCard(studentFilter, allStudentLogs, avSvg, statusFilter);
+      if (activeType === 'practice_typing') {
+        overviewHtml = this.renderKeyboardFocusPanel({
+          studentName: studentFilter,
+          allStudentLogs,
+          avatarSvg: avSvg,
+          statusFilter,
+          searchQuery
+        });
+      } else if (activeType === 'practice_mouse') {
+        overviewHtml = this.renderMouseFocusPanel({
+          studentName: studentFilter,
+          allStudentLogs,
+          avatarSvg: avSvg,
+          searchQuery
+        });
+      } else {
+        overviewHtml = this.renderStudentOverviewCard(studentFilter, allStudentLogs, avSvg, statusFilter, searchQuery);
+      }
+    } else if (activeType === 'practice_typing') {
+      overviewHtml = this.renderCohortKeyboardTable({
+        logs: allLogs || filteredLogs,
+        studentsList,
+        avatarByStudent
+      });
+    } else if (activeType === 'practice_mouse') {
+      overviewHtml = this.renderCohortMouseTable({
+        logs: allLogs || filteredLogs,
+        studentsList,
+        avatarByStudent
+      });
     }
 
     const colCount = isSingleStudent ? 6 : 7;
@@ -803,13 +1359,20 @@ const AdminMetricsView = {
       });
     }
 
+    const tableTitleByType = {
+      practice_typing: '⌨️ Keyboard Lab Records',
+      practice_mouse: '🖱️ Mouse Lab Records',
+      quiz: '📝 Module Quiz Records',
+      ALL: 'Student Evaluation Records'
+    };
+
     return `
       ${overviewHtml}
 
       <div class="table-card">
         <div class="table-card-head">
           <div>
-            <h3>Student Evaluation Records</h3>
+            <h3>${tableTitleByType[activeType] || 'Student Evaluation Records'}</h3>
             <span>Click any row or '▾ Details' to expand full results right here</span>
           </div>
 

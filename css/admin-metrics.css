@@ -401,15 +401,280 @@
   border-top: 1px dashed var(--slate-200, #e2e8f0);
 }
 
+/* ---------- Category Sub-Tabs & Tailored KPI Grid ---------- */
+.am-category-subtabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+  padding: 0.4rem;
+  background: var(--slate-100, #f1f5f9);
+  border: 1px solid var(--slate-200, #e2e8f0);
+  border-radius: 12px;
+}
+
+.am-subtab-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--slate-600, #475569);
+  font-size: 0.85rem;
+  font-weight: 700;
+  padding: 0.48rem 0.9rem;
+  border-radius: 9px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.am-subtab-btn:hover {
+  background: rgba(255, 255, 255, 0.7);
+  color: var(--slate-900, #0f172a);
+}
+
+.am-subtab-btn.active {
+  background: #ffffff;
+  color: var(--navy-800, #1e3a8a);
+  border-color: var(--navy-100, #e0e7ff);
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+}
+
+.am-subtab-count {
+  font-size: 0.74rem;
+  font-weight: 800;
+  padding: 0.1rem 0.48rem;
+  border-radius: 999px;
+  background: var(--slate-200, #e2e8f0);
+  color: var(--slate-700, #334155);
+}
+
+.am-subtab-btn.active .am-subtab-count {
+  background: var(--navy-50, #eef2ff);
+  color: var(--navy-700, #1e40af);
+}
+
+.am-kpi-grid-4 {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.9rem;
+  margin-bottom: 1.15rem;
+}
+
+.am-cat-link-btn {
+  border: none;
+  background: transparent;
+  color: var(--navy-700, #1e40af);
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 0.15rem 0.35rem;
+  border-radius: 6px;
+}
+
+.am-cat-link-btn:hover {
+  background: var(--navy-50, #eef2ff);
+  text-decoration: underline;
+}
+
+.am-heat-tile.is-selected,
+.am-keyboard-tile.is-selected,
+.am-mouse-track-card.is-selected {
+  box-shadow: 0 0 0 2px var(--navy-600, #2547b8) !important;
+  border-color: var(--navy-600, #2547b8) !important;
+}
+
+/* ---------- Dedicated Keyboard Focus Grid (20 Lessons) ---------- */
+.am-keyboard-grid-20 {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 0.45rem;
+  margin-top: 0.9rem;
+}
+
+.am-keyboard-tile {
+  border: 1px solid var(--slate-200, #e2e8f0);
+  background: var(--slate-50, #f8fafc);
+  border-radius: 10px;
+  padding: 0.45rem 0.35rem;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.15rem;
+  font-size: 0.72rem;
+  color: var(--slate-400, #94a3b8);
+  cursor: default;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.am-keyboard-tile.is-pass {
+  background: var(--green-50, #ecfdf5);
+  border-color: var(--green-200, #a7f3d0);
+  color: var(--green-700, #047857);
+  cursor: pointer;
+}
+
+.am-keyboard-tile.is-review {
+  background: var(--amber-50, #fff7ed);
+  border-color: var(--amber-500, #f59e0b);
+  color: var(--amber-800, #9a3412);
+  cursor: pointer;
+}
+
+.am-keyboard-tile.is-pass:hover,
+.am-keyboard-tile.is-review:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 3px 8px rgba(15, 23, 42, 0.1);
+}
+
+.am-kt-num {
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+
+.am-kt-score {
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.am-kt-wpm {
+  font-size: 0.66rem;
+  opacity: 0.85;
+}
+
+/* ---------- Dedicated Mouse Lab 6-Track Cards & Mini Strip ---------- */
+.am-mouse-mini-strip {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.3rem;
+  margin-top: 0.25rem;
+}
+
+.am-mouse-tracks-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin-top: 0.95rem;
+}
+
+.am-mouse-track-card {
+  border: 1px solid var(--slate-200, #e2e8f0);
+  background: var(--slate-50, #f8fafc);
+  border-radius: 11px;
+  padding: 0.75rem 0.9rem;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  cursor: default;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.am-mouse-track-card.is-mastered {
+  background: var(--green-50, #ecfdf5);
+  border-color: var(--green-200, #a7f3d0);
+  cursor: pointer;
+}
+
+.am-mouse-track-card.is-review {
+  background: var(--amber-50, #fff7ed);
+  border-color: var(--amber-500, #f59e0b);
+  cursor: pointer;
+}
+
+.am-mouse-track-card.is-mastered:hover,
+.am-mouse-track-card.is-review:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 3px 8px rgba(15, 23, 42, 0.1);
+}
+
+.am-track-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: var(--slate-900, #0f172a);
+}
+
+.am-track-meta {
+  font-size: 0.76rem;
+  color: var(--slate-600, #475569);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+
+/* ---------- Cohort Summary Table (All Students in Category View) ---------- */
+.am-cohort-card {
+  margin-bottom: 1.15rem;
+}
+
+.am-mini-track-dots {
+  display: inline-flex;
+  gap: 0.22rem;
+  margin-left: 0.4rem;
+}
+
+.am-track-dot {
+  width: 20px;
+  height: 20px;
+  border-radius: 5px;
+  font-size: 0.68rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--slate-200, #e2e8f0);
+  background: var(--slate-50, #f8fafc);
+  color: var(--slate-400, #94a3b8);
+}
+
+.am-track-dot.is-pass {
+  background: var(--green-50, #ecfdf5);
+  border-color: var(--green-200, #a7f3d0);
+  color: var(--green-700, #047857);
+}
+
+.am-search-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.am-search-clear-btn {
+  position: absolute;
+  right: 8px;
+  border: none;
+  background: var(--slate-200, #e2e8f0);
+  color: var(--slate-700, #334155);
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
 /* ---------- Responsive & Print ---------- */
 @media (max-width: 900px) {
-  .am-category-grid {
+  .am-kpi-grid-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .am-category-grid,
+  .am-mouse-tracks-grid {
     grid-template-columns: 1fr;
   }
   .am-detail-kpi-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .am-lesson-heatmap {
+  .am-lesson-heatmap,
+  .am-keyboard-grid-20 {
     grid-template-columns: repeat(5, minmax(0, 1fr));
   }
   .am-metrics-table .cell-actions {
@@ -419,10 +684,12 @@
 }
 
 @media print {
+  .am-category-subtabs,
   .am-table-controls,
   .am-overview-actions,
   .am-drawer-footer,
-  .am-review-callout button {
+  .am-review-callout button,
+  .am-cat-link-btn {
     display: none !important;
   }
   .am-student-overview,

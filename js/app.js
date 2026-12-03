@@ -1849,13 +1849,13 @@ const App = {
       if (this.adminMetricFilterStudent !== 'ALL' && (log.studentName || '').toLowerCase() !== this.adminMetricFilterStudent.toLowerCase()) {
         return false;
       }
-      if (this.adminMetricFilterType === 'practice_mouse' && log.moduleId !== 'lab_mouse' && log.moduleCode !== 'LAB_MOUSE_PRECISION') {
+      if (this.adminMetricFilterType === 'practice_mouse' && !String(log.moduleId || '').startsWith('lab_mouse') && log.moduleCode !== 'LAB_MOUSE_PRECISION') {
         return false;
       }
       if (this.adminMetricFilterType === 'practice_typing' && !String(log.moduleId || '').startsWith('lab_typing') && log.moduleCode !== 'LAB_KEYBOARD_STAMINA') {
         return false;
       }
-      if (this.adminMetricFilterType === 'quiz' && (log.moduleId === 'lab_mouse' || String(log.moduleId || '').startsWith('lab_typing') || log.moduleCode?.startsWith('LAB_'))) {
+      if (this.adminMetricFilterType === 'quiz' && (String(log.moduleId || '').startsWith('lab_mouse') || String(log.moduleId || '').startsWith('lab_typing') || log.moduleCode?.startsWith('LAB_'))) {
         return false;
       }
       if (this.adminMetricFilterStatus === 'PASSED' && (log.scorePercent || 0) < 70) {
@@ -1883,13 +1883,55 @@ const App = {
       ? allLogs.filter(l => (l.studentName || '').toLowerCase() === this.adminMetricFilterStudent.toLowerCase())
       : allLogs;
 
+    const categorySubtabsHtml = typeof AdminMetricsView !== 'undefined'
+      ? AdminMetricsView.renderCategorySubtabs({
+        scopedLogs: allStudentLogs,
+        activeType: this.adminMetricFilterType
+      })
+      : '';
+
+    const kpiCardsHtml = typeof AdminMetricsView !== 'undefined'
+      ? AdminMetricsView.renderKpiCards({
+        filteredLogs,
+        activeType: this.adminMetricFilterType
+      })
+      : `
+        <div class="admin-stats-row">
+          <div class="stat-metric-card">
+            <div class="stat-icon">👥</div>
+            <div>
+              <div class="stat-value">${totalAttempts}</div>
+              <div class="stat-label">Displayed Evaluations</div>
+            </div>
+          </div>
+          <div class="stat-metric-card">
+            <div class="stat-icon tone-success">📈</div>
+            <div>
+              <div class="stat-value">${avgScore}%</div>
+              <div class="stat-label">Average Cohort Score</div>
+            </div>
+          </div>
+          <div class="stat-metric-card">
+            <div class="stat-icon tone-warning">🏆</div>
+            <div>
+              <div class="stat-value">${passedCount}</div>
+              <div class="stat-label">Successful Passes (≥70%)</div>
+            </div>
+          </div>
+        </div>
+      `;
+
     let recordsSectionHtml = '';
     if (typeof AdminMetricsView !== 'undefined') {
       recordsSectionHtml = AdminMetricsView.renderRecordsSection({
         filteredLogs,
         allStudentLogs,
+        allLogs,
+        studentsList,
         studentFilter: this.adminMetricFilterStudent,
+        activeType: this.adminMetricFilterType,
         statusFilter: this.adminMetricFilterStatus,
+        searchQuery: this.adminMetricSearchQuery,
         viewMode: this.adminMetricViewMode,
         expandAll: this.adminExpandAllMetrics,
         expandedKeys: this.adminExpandedMetricKeys,
@@ -2064,13 +2106,23 @@ const App = {
           </div>
 
           <!-- Search Query Input -->
-          <input 
-            type="text" 
-            class="admin-search-input"
-            placeholder="🔍 Search student or module..." 
-            value="${this.adminMetricSearchQuery || ''}"
-            oninput="App.setMetricSearch(this.value)"
-          />
+          <div class="am-search-wrap">
+            <input 
+              type="text" 
+              class="admin-search-input"
+              placeholder="🔍 Search student or module..." 
+              value="${this.adminMetricSearchQuery || ''}"
+              oninput="App.setMetricSearch(this.value)"
+            />
+            ${this.adminMetricSearchQuery ? `
+              <button
+                type="button"
+                class="am-search-clear-btn"
+                onclick="App.setMetricSearch('')"
+                title="Clear search filter"
+              >✕</button>
+            ` : ''}
+          </div>
         </div>
 
         <!-- Export & Clear Actions -->
@@ -2093,32 +2145,11 @@ const App = {
         </div>
       </div>
 
+      <!-- Category Sub-Tabs (All / Keyboard / Mouse / Quizzes) -->
+      ${categorySubtabsHtml}
+
       <!-- Metric Stat Cards -->
-      <div class="admin-stats-row">
-        <div class="stat-metric-card">
-          <div class="stat-icon">👥</div>
-          <div>
-            <div class="stat-value">${totalAttempts}</div>
-            <div class="stat-label">Displayed Evaluations</div>
-          </div>
-        </div>
-
-        <div class="stat-metric-card">
-          <div class="stat-icon tone-success">📈</div>
-          <div>
-            <div class="stat-value">${avgScore}%</div>
-            <div class="stat-label">Average Cohort Score</div>
-          </div>
-        </div>
-
-        <div class="stat-metric-card">
-          <div class="stat-icon tone-warning">🏆</div>
-          <div>
-            <div class="stat-value">${passedCount}</div>
-            <div class="stat-label">Successful Passes (≥70%)</div>
-          </div>
-        </div>
-      </div>
+      ${kpiCardsHtml}
 
       <!-- Student Progress Overview & Metrics Table -->
       ${recordsSectionHtml || `
@@ -2867,9 +2898,23 @@ const App = {
       this.adminMetricViewMode = 'auto';
     } else if (filterKey === 'type') {
       this.adminMetricFilterType = value;
+      this.adminMetricSearchQuery = '';
     } else if (filterKey === 'status') {
       this.adminMetricFilterStatus = value;
     }
+    this.adminExpandedMetricKeys.clear();
+    this.adminExpandAllMetrics = false;
+    this.renderAdminDashboard();
+  },
+
+  viewStudentCategoryMetrics(encodedNick, typeKey) {
+    const studentName = decodeURIComponent(encodedNick);
+    this.adminActiveTab = 'metrics';
+    StorageService.setAdminActiveTab('metrics');
+    this.adminMetricFilterStudent = studentName;
+    this.adminMetricFilterType = typeKey || 'ALL';
+    this.adminMetricSearchQuery = '';
+    this.adminMetricViewMode = 'auto';
     this.adminExpandedMetricKeys.clear();
     this.adminExpandAllMetrics = false;
     this.renderAdminDashboard();
@@ -2918,7 +2963,12 @@ const App = {
   },
 
   filterMetricsByLesson(query) {
-    this.adminMetricSearchQuery = String(query || '').trim();
+    const next = String(query || '').trim();
+    if ((this.adminMetricSearchQuery || '').toLowerCase() === next.toLowerCase()) {
+      this.adminMetricSearchQuery = '';
+    } else {
+      this.adminMetricSearchQuery = next;
+    }
     this.adminExpandedMetricKeys.clear();
     this.adminExpandAllMetrics = false;
     this.renderAdminDashboard();
