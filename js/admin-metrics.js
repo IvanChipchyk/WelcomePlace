@@ -804,7 +804,7 @@ const AdminMetricsView = {
           <td>${st.wpmCount ? `<strong>${st.avgWpm} WPM</strong>` : '—'}</td>
           <td>${st.bestWpm ? `<strong>${st.bestWpm} WPM</strong>` : '—'}</td>
           <td>${st.typingLogs.length ? `${st.avgAcc}%` : '—'}</td>
-          <td>★ ${st.totalBestStars}</td>
+          <td><span class="am-chip am-chip-stars" title="Sum of best stars across all 20 Keyboard Lab lessons (max 100 ★)">★ ${st.totalBestStars} / 100</span></td>
           <td>${this.formatDuration(st.totalTime)}</td>
           <td>
             <button
@@ -933,6 +933,130 @@ const AdminMetricsView = {
                 ${this.renderSortableTh('Completed Runs', 'runs', sortBy, sortDir, 'App.toggleCohortSort')}
                 ${this.renderSortableTh('Avg Score', 'avgScore', sortBy, sortDir, 'App.toggleCohortSort')}
                 ${this.renderSortableTh('Time', 'time', sortBy, sortDir, 'App.toggleCohortSort')}
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+        </div>
+      </div>
+    `;
+  },
+
+  renderCohortOverallTable({ logs, studentsList, avatarByStudent, sortBy = 'student', sortDir = 'asc' }) {
+    const esc = this.escapeHtml;
+    const allLogs = Array.isArray(logs) ? logs : [];
+    const tracks = this.getMouseTracks();
+    const names = Array.from(new Set([
+      ...(studentsList || []).map(s => s.nickname),
+      ...allLogs.map(l => l.studentName).filter(Boolean)
+    ])).sort();
+
+    if (names.length === 0) return '';
+
+    const dir = sortDir === 'asc' ? 1 : -1;
+    const rowsData = names.map((name) => {
+      const sLogs = allLogs.filter(l => (l.studentName || '').toLowerCase() === name.toLowerCase());
+      const kb = this.computeStudentTypingStats(sLogs);
+      const mouseLogs = sLogs.filter(l => this.classifyActivity(l) === 'mouse');
+      const masteredTracks = tracks.filter(
+        tr => mouseLogs.some(l => this.matchMouseTrack(l, tr) && (Number(l.scorePercent) || 0) >= 70)
+      ).length;
+      const attempts = sLogs.length;
+      const avgScore = attempts > 0
+        ? Math.round(sLogs.reduce((s, l) => s + (Number(l.scorePercent) || 0), 0) / attempts)
+        : 0;
+      const totalTime = sLogs.reduce((s, l) => s + (Number(l.durationSeconds) || 0), 0);
+
+      return {
+        name,
+        attempts,
+        lessons: kb.passedLessons,
+        tracks: masteredTracks,
+        avgScore,
+        bestWpm: kb.bestWpm,
+        avgWpm: kb.avgWpm,
+        wpmCount: kb.wpmCount,
+        stars: kb.totalBestStars,
+        time: totalTime
+      };
+    });
+
+    rowsData.sort((a, b) => {
+      let cmp = 0;
+      if (sortBy === 'attempts') cmp = a.attempts - b.attempts;
+      else if (sortBy === 'lessons') cmp = a.lessons - b.lessons;
+      else if (sortBy === 'tracks') cmp = a.tracks - b.tracks;
+      else if (sortBy === 'avgScore') cmp = a.avgScore - b.avgScore;
+      else if (sortBy === 'bestWpm') cmp = a.bestWpm - b.bestWpm;
+      else if (sortBy === 'stars') cmp = a.stars - b.stars;
+      else if (sortBy === 'time') cmp = a.time - b.time;
+      else cmp = a.name.localeCompare(b.name);
+      if (cmp !== 0) return cmp * dir;
+      return a.name.localeCompare(b.name);
+    });
+
+    const rowsHtml = rowsData.map((r) => {
+      const avId = (avatarByStudent && avatarByStudent.get(r.name.trim().toLowerCase())) || 'avatar_hijab_teal';
+      const avSvg = typeof AvatarsService !== 'undefined' ? AvatarsService.getSvgHtml(avId, 28) : '';
+
+      return `
+        <tr>
+          <td>
+            <button
+              type="button"
+              class="am-student-link-btn"
+              onclick="App.viewStudentCategoryMetrics('${encodeURIComponent(r.name)}', 'ALL')"
+              title="Open individual overview & daily chart for ${esc(r.name)}"
+            >
+              ${avSvg}
+              <span>${esc(r.name)}</span>
+            </button>
+          </td>
+          <td><strong>${r.attempts}</strong></td>
+          <td><strong>${r.lessons}/20</strong></td>
+          <td><strong>${r.tracks}/${tracks.length}</strong></td>
+          <td>${r.attempts ? `<strong>${r.avgScore}%</strong>` : '—'}</td>
+          <td>${r.wpmCount ? `<strong>${r.bestWpm}</strong> <span class="cell-sub">(${r.avgWpm} avg)</span>` : '—'}</td>
+          <td>
+            <span class="am-chip am-chip-stars" title="Sum of best stars across all 20 Keyboard Lab lessons (max 100 ★)">
+              ★ ${r.stars} / 100
+            </span>
+          </td>
+          <td>${this.formatDuration(r.time)}</td>
+          <td>
+            <button
+              type="button"
+              class="btn-secondary btn-sm"
+              onclick="App.viewStudentCategoryMetrics('${encodeURIComponent(r.name)}', 'ALL')"
+            >
+              📊 Open →
+            </button>
+          </td>
+        </tr>
+      `;
+    }).join('');
+
+    return `
+      <div class="table-card am-cohort-card">
+        <div class="table-card-head">
+          <div>
+            <h3>🏆 Overall Student Summary &amp; Leaderboard</h3>
+            <span>Cumulative stars across 20 Keyboard lessons (max 100 ★) • Click any header to sort</span>
+          </div>
+        </div>
+        <div class="table-scroll">
+          <table class="metrics-table am-cohort-table">
+            <thead>
+              <tr>
+                ${this.renderSortableTh('Student', 'student', sortBy, sortDir, 'App.toggleCohortSort')}
+                ${this.renderSortableTh('Attempts', 'attempts', sortBy, sortDir, 'App.toggleCohortSort')}
+                ${this.renderSortableTh('Keyboard /20', 'lessons', sortBy, sortDir, 'App.toggleCohortSort')}
+                ${this.renderSortableTh('Mouse /6', 'tracks', sortBy, sortDir, 'App.toggleCohortSort')}
+                ${this.renderSortableTh('Avg Score', 'avgScore', sortBy, sortDir, 'App.toggleCohortSort')}
+                ${this.renderSortableTh('Best WPM', 'bestWpm', sortBy, sortDir, 'App.toggleCohortSort')}
+                ${this.renderSortableTh('★ Total Stars', 'stars', sortBy, sortDir, 'App.toggleCohortSort')}
+                ${this.renderSortableTh('Total Time', 'time', sortBy, sortDir, 'App.toggleCohortSort')}
                 <th>Action</th>
               </tr>
             </thead>
@@ -1262,6 +1386,14 @@ const AdminMetricsView = {
       });
     } else if (activeType === 'practice_mouse') {
       overviewHtml = this.renderCohortMouseTable({
+        logs: allLogs || filteredLogs,
+        studentsList,
+        avatarByStudent,
+        sortBy: cohortSortBy,
+        sortDir: cohortSortDir
+      });
+    } else if (activeType === 'ALL') {
+      overviewHtml = this.renderCohortOverallTable({
         logs: allLogs || filteredLogs,
         studentsList,
         avatarByStudent,
