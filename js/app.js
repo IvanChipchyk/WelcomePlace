@@ -1826,6 +1826,9 @@ const App = {
 
   renderAdminMetricsTab(allLogs) {
     const studentsList = StorageService.getRegisteredStudents();
+    const avatarByStudent = new Map(
+      studentsList.map(s => [(s.nickname || '').trim().toLowerCase(), s.avatarId])
+    );
     const uniqueStudentNames = Array.from(new Set([
       ...studentsList.map(s => s.nickname),
       ...allLogs.map(l => l.studentName).filter(Boolean)
@@ -1893,8 +1896,9 @@ const App = {
           timeStyle: 'short'
         });
 
+        const resolvedAvatarId = avatarByStudent.get((log.studentName || '').trim().toLowerCase()) || log.avatarId || 'avatar_hijab_teal';
         const studentAvatarSvg = typeof AvatarsService !== 'undefined'
-          ? AvatarsService.getSvgHtml(log.avatarId || 'avatar_hijab_teal', 28)
+          ? AvatarsService.getSvgHtml(resolvedAvatarId, 28)
           : '';
 
         rowsHtml += `
@@ -2285,9 +2289,9 @@ const App = {
                 <button 
                   class="btn-secondary btn-sm" 
                   onclick="App.openEditStudentModal('${encodeURIComponent(s.nickname)}')"
-                  title="Reset password or update student avatar"
+                  title="Edit student account (nickname, password, avatar)"
                 >
-                  🔑 Reset Pass
+                  ✏️ Edit
                 </button>
                 <button 
                   class="btn-danger btn-sm" 
@@ -2568,8 +2572,10 @@ const App = {
 
   submitAdminEditStudent() {
     const origNick = document.getElementById('edit-student-original-nick').value;
+    const newNick = (document.getElementById('edit-student-nick').value || '').trim();
     const pass = document.getElementById('edit-student-pass').value;
     const res = StorageService.updateStudentAccount(origNick, {
+      nickname: newNick,
       password: pass,
       avatarId: this.adminEditStudentAvatarId
     });
@@ -2577,7 +2583,11 @@ const App = {
       alert(res.error);
       return;
     }
+    if (this.adminMetricFilterStudent !== 'ALL' && this.adminMetricFilterStudent.toLowerCase() === origNick.trim().toLowerCase()) {
+      this.adminMetricFilterStudent = res.student.nickname;
+    }
     this.closeEditStudentModal();
+    this.updateRoleUI();
     this.renderAdminDashboard();
   },
 
@@ -2699,7 +2709,8 @@ const App = {
     const dlBtn = document.getElementById('modal-metric-download-btn');
 
     if (avatarSlot && typeof AvatarsService !== 'undefined') {
-      avatarSlot.innerHTML = AvatarsService.getSvgHtml(item.avatarId || 'avatar_hijab_teal', 42);
+      const resolvedAvatarId = StorageService.getStudentAvatarId(item.studentName, item.avatarId);
+      avatarSlot.innerHTML = AvatarsService.getSvgHtml(resolvedAvatarId, 42);
     }
 
     if (titleEl) {

@@ -135,6 +135,18 @@
 - [x] **Додано ексклюзивну вкладку `📂 Course Files` у Центрі Адміністратора (`js/app.js`):** реалізовано `getAdminCourseFiles()` та `renderAdminFilesTab()` із перевіркою `this.isAdminAuthenticated`, де Адміністратор може завантажувати всі навчальні файли (`PPTX`, `PDF`, `DOCX`, `MP4`, `Lesson_Plan_and_Teaching_Script.docx`).
 - [x] **Кеш і верифікація (`index.html`, Node Checks & VM):** версію кешу оновлено до `?v=3.6.1`; пройдено `node --check`, `scratch/test_typing_hands.js` та розширений VM-тест відсутності кнопок завантаження для Student/Teacher і доступності `📂 Course Files` лише для Admin.
 
+---
+
+## Чекпойнт 17. Уніфіковані аватари учнів у всіх вкладках і повне редагування профілю Адміністратором
+- [x] **Єдиний аватар профілю у всіх вкладках Адмінки (`js/storage.js`, `js/app.js`):**
+  - Додано `StorageService.getStudentAvatarId(studentName, fallback)` та збагачення метрик у `StorageService.syncWithSqlite()`, щоб записи оцінювань з Turso SQLite завжди відображали актуальний аватар учня.
+  - Оновлено `App.renderAdminMetricsTab()` та `App.inspectMetric()` для підтягування поточного аватара за ім'ям учня з облікового запису замість дефолтного `avatar_hijab_teal`.
+- [x] **Повне редагування облікових даних учня (`index.html`, `js/app.js`, `js/storage.js`, `js/sqlite-service.js`):**
+  - У таблиці `Student Accounts` кнопку перейменовано з `🔑 Reset Pass` на `✏️ Edit`, а в модальному вікні `#admin-edit-student-modal` відкрито поле редагування нікнейму `#edit-student-nick` разом із паролем та аватаром.
+  - Реалізовано `StorageService.updateStudentAccount()` із перевіркою дублікатів нікнеймів, оновленням кешу `METRICS_LOGS` та активної сесії учня, а також `SqliteService.updateStudent()` для атомарного оновлення `students` і `metrics` у Turso SQLite.
+- [x] **Кеш і верифікація (`index.html`, Node Checks & VM):** оновлено версію кешу до `?v=3.7.0`; пройдено `node --check`, перевірку ліміту CSS (`< 900` рядків), `scratch/test_typing_hands.js` та розширений VM-інтеграційний тест уніфікованих аватарів і редагування профілю учня.
+
+
 
 
 

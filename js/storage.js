@@ -97,7 +97,20 @@ const StorageService = {
     return { success: true, student: newStudent };
   },
 
-  updateStudentAccount(originalNickname, { password, avatarId }) {
+  getStudentAvatarId(studentName, fallbackAvatarId = 'avatar_hijab_teal') {
+    const clean = (studentName || '').trim().toLowerCase();
+    if (clean) {
+      const match = this.getRegisteredStudents().find(
+        s => (s.nickname || '').trim().toLowerCase() === clean
+      );
+      if (match && match.avatarId) {
+        return match.avatarId;
+      }
+    }
+    return fallbackAvatarId || 'avatar_hijab_teal';
+  },
+
+  updateStudentAccount(originalNickname, { nickname, password, avatarId }) {
     const cleanOrig = (originalNickname || '').trim().toLowerCase();
     const list = this.getRegisteredStudents();
     const idx = list.findIndex(s => (s.nickname || '').trim().toLowerCase() === cleanOrig);
@@ -105,22 +118,65 @@ const StorageService = {
       return { success: false, error: 'Student account not found.' };
     }
 
+    const newNick = (nickname !== undefined ? String(nickname) : list[idx].nickname).trim();
+    if (!newNick) {
+      return { success: false, error: 'Please enter a valid student nickname.' };
+    }
+
+    const duplicate = list.some(
+      (s, i) => i !== idx && (s.nickname || '').trim().toLowerCase() === newNick.toLowerCase()
+    );
+    if (duplicate) {
+      return { success: false, error: `A student named "${newNick}" already exists.` };
+    }
+
+    const prevNick = list[idx].nickname;
     const updated = {
       ...list[idx],
-      password: (password || '').trim() || list[idx].password || '123',
+      nickname: newNick,
+      password: (password !== undefined ? String(password).trim() : '') || list[idx].password || '123',
       avatarId: avatarId || list[idx].avatarId || 'avatar_hijab_teal',
       isLoggedIn: false
     };
     list[idx] = updated;
     localStorage.setItem(STORAGE_KEYS.STUDENT_ACCOUNTS, JSON.stringify(list));
 
+    // Keep cached metrics in sync with the updated student profile (nickname & avatar)
+    try {
+      const logs = this.getAllMetrics();
+      let logsChanged = false;
+      const updatedLogs = logs.map(m => {
+        if ((m.studentName || '').trim().toLowerCase() === cleanOrig) {
+          logsChanged = true;
+          return {
+            ...m,
+            studentName: updated.nickname,
+            avatarId: updated.avatarId
+          };
+        }
+        return m;
+      });
+      if (logsChanged) {
+        localStorage.setItem(STORAGE_KEYS.METRICS_LOGS, JSON.stringify(updatedLogs));
+      }
+    } catch (e) { }
+
     const active = this.getActiveStudent();
     if (active && (active.nickname || '').trim().toLowerCase() === cleanOrig) {
-      this.setActiveStudent({ ...active, password: updated.password, avatarId: updated.avatarId });
+      this.setActiveStudent({
+        ...active,
+        nickname: updated.nickname,
+        password: updated.password,
+        avatarId: updated.avatarId
+      });
     }
 
     if (typeof SqliteService !== 'undefined') {
-      SqliteService.saveStudent(updated).catch(() => { });
+      if (typeof SqliteService.updateStudent === 'function') {
+        SqliteService.updateStudent(prevNick, updated).catch(() => { });
+      } else {
+        SqliteService.saveStudent(updated).catch(() => { });
+      }
     }
 
     return { success: true, student: updated };
@@ -249,7 +305,15 @@ const StorageService = {
       }
 
       if (Array.isArray(metrics)) {
-        localStorage.setItem(STORAGE_KEYS.METRICS_LOGS, JSON.stringify(metrics));
+        const studentPool = Array.isArray(students) ? students : this.getRegisteredStudents();
+        const avatarMap = new Map(
+          studentPool.map(s => [(s.nickname || '').trim().toLowerCase(), s.avatarId])
+        );
+        const enrichedMetrics = metrics.map(m => ({
+          ...m,
+          avatarId: avatarMap.get((m.studentName || '').trim().toLowerCase()) || m.avatarId || 'avatar_hijab_teal'
+        }));
+        localStorage.setItem(STORAGE_KEYS.METRICS_LOGS, JSON.stringify(enrichedMetrics));
       }
 
       return true;

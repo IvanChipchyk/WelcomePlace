@@ -8,13 +8,13 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <!-- Modular CSS Architecture (All files < 900 lines, loaded once with cache buster) -->
-  <link rel="stylesheet" href="css/base.css?v=3.6.2">
-  <link rel="stylesheet" href="css/styles.css?v=3.6.2">
-  <link rel="stylesheet" href="css/curriculum.css?v=3.6.2">
-  <link rel="stylesheet" href="css/portals.css?v=3.6.2">
-  <link rel="stylesheet" href="css/mouse-lab.css?v=3.6.2">
-  <link rel="stylesheet" href="css/typing-lab.css?v=3.6.2">
-  <link rel="stylesheet" href="css/typing-games.css?v=3.6.2">
+  <link rel="stylesheet" href="css/base.css?v=3.7.0">
+  <link rel="stylesheet" href="css/styles.css?v=3.7.0">
+  <link rel="stylesheet" href="css/curriculum.css?v=3.7.0">
+  <link rel="stylesheet" href="css/portals.css?v=3.7.0">
+  <link rel="stylesheet" href="css/mouse-lab.css?v=3.7.0">
+  <link rel="stylesheet" href="css/typing-lab.css?v=3.7.0">
+  <link rel="stylesheet" href="css/typing-games.css?v=3.7.0">
 </head>
 <body>
 
@@ -333,29 +333,29 @@
     </div>
   </div>
 
-  <!-- Admin Modal: Edit Student Account (Reset Password / Avatar) -->
+  <!-- Admin Modal: Edit Student Account (Nickname / Password / Avatar) -->
   <div class="modal-overlay" id="admin-edit-student-modal" role="dialog" aria-modal="true">
     <div class="modal-box student-modal-box">
       <div class="student-modal-header">
-        <div class="modal-icon-badge">🔑</div>
-        <h3>Edit Student Profile</h3>
-        <p id="edit-student-subtitle">Reset password or update assigned avatar</p>
+        <div class="modal-icon-badge">✏️</div>
+        <h3>Edit Student Account</h3>
+        <p id="edit-student-subtitle">Update nickname, password, or assigned avatar</p>
       </div>
 
       <form onsubmit="event.preventDefault(); App.submitAdminEditStudent();">
         <input type="hidden" id="edit-student-original-nick" />
         <div class="form-group-wrap">
           <label class="form-field-label">Student Nickname:</label>
-          <input type="text" id="edit-student-nick" class="student-text-input" disabled />
+          <input type="text" id="edit-student-nick" class="student-text-input" placeholder="e.g. Omar" required />
         </div>
 
         <div class="form-group-wrap">
-          <label class="form-field-label">New Student Password:</label>
-          <input type="text" id="edit-student-pass" class="student-text-input" placeholder="Enter new password" required />
+          <label class="form-field-label">Student Password:</label>
+          <input type="text" id="edit-student-pass" class="student-text-input" placeholder="Enter password" required />
         </div>
 
         <div class="form-group-wrap">
-          <label class="form-field-label">Update Avatar:</label>
+          <label class="form-field-label">Student Avatar:</label>
           <div class="avatar-selection-grid" id="admin-edit-student-avatar-grid"></div>
         </div>
 
@@ -467,16 +467,16 @@
   </div>
 
   <!-- Application Scripts (Loaded in dependency order with cache buster) -->
-  <script src="js/sqlite-service.js?v=3.6.2"></script>
-  <script src="js/storage.js?v=3.6.2"></script>
-  <script src="js/avatars.js?v=3.6.2"></script>
-  <script src="js/txt-generator.js?v=3.6.2"></script>
-  <script src="js/modules-data.js?v=3.6.2"></script>
-  <script src="js/quiz-engine.js?v=3.6.2"></script>
-  <script src="js/mouse-trainer.js?v=3.6.2"></script>
-  <script src="js/typing-games.js?v=3.6.2"></script>
-  <script src="js/typing-trainer.js?v=3.6.2"></script>
-  <script src="js/app.js?v=3.6.2"></script>
+  <script src="js/sqlite-service.js?v=3.7.0"></script>
+  <script src="js/storage.js?v=3.7.0"></script>
+  <script src="js/avatars.js?v=3.7.0"></script>
+  <script src="js/txt-generator.js?v=3.7.0"></script>
+  <script src="js/modules-data.js?v=3.7.0"></script>
+  <script src="js/quiz-engine.js?v=3.7.0"></script>
+  <script src="js/mouse-trainer.js?v=3.7.0"></script>
+  <script src="js/typing-games.js?v=3.7.0"></script>
+  <script src="js/typing-trainer.js?v=3.7.0"></script>
+  <script src="js/app.js?v=3.7.0"></script>
 
 </body>
 </html>

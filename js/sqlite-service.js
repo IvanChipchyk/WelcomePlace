@@ -97,6 +97,33 @@ const SqliteService = {
     return !!res;
   },
 
+  async updateStudent(originalNickname, student) {
+    if (!student || !student.nickname) return false;
+    const orig = (originalNickname || student.nickname).trim();
+    const nick = student.nickname.trim();
+    const pass = (student.password || '123').trim();
+    const avatar = student.avatarId || 'avatar_hijab_teal';
+
+    if (orig === nick) {
+      return this.saveStudent({ ...student, nickname: nick, password: pass, avatarId: avatar });
+    }
+
+    const res = await this.execute(
+      'UPDATE students SET nickname = ?, password = ?, avatar_id = ? WHERE LOWER(nickname) = LOWER(?);',
+      [nick, pass, avatar, orig]
+    );
+    if (!res) return false;
+    if (res.affectedRowCount === 0) {
+      await this.saveStudent({ ...student, nickname: nick, password: pass, avatarId: avatar });
+    }
+
+    await this.execute(
+      'UPDATE metrics SET student_name = ? WHERE LOWER(student_name) = LOWER(?);',
+      [nick, orig]
+    );
+    return true;
+  },
+
   async deleteStudent(nickname) {
     if (!nickname) return false;
     const clean = nickname.trim();
