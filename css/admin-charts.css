@@ -244,6 +244,89 @@
   margin-top: 0.9rem;
 }
 
+/* ---------- Per-Student Prompt Card & Activity Picker ---------- */
+.am-student-chart-picker {
+  background: var(--surface, #ffffff);
+  border: 1px solid var(--border, #e2e8f0);
+  border-radius: 16px;
+  padding: 1.05rem 1.3rem;
+  margin-bottom: 1.15rem;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+}
+
+.am-student-chart-picker h3 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--slate-900, #0f172a);
+}
+
+.am-student-pill-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.am-student-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  border: 1px solid var(--slate-200, #e2e8f0);
+  background: var(--slate-50, #f8fafc);
+  color: var(--slate-800, #1e293b);
+  font-size: 0.82rem;
+  font-weight: 700;
+  padding: 0.34rem 0.75rem 0.34rem 0.4rem;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.am-student-pill-btn:hover {
+  background: var(--navy-50, #eef2ff);
+  border-color: var(--navy-600, #2547b8);
+  color: var(--navy-800, #1e3a8a);
+  transform: translateY(-1px);
+}
+
+.am-student-pill-meta {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--slate-500, #64748b);
+  background: #ffffff;
+  border: 1px solid var(--slate-200, #e2e8f0);
+  padding: 0.08rem 0.42rem;
+  border-radius: 999px;
+}
+
+.am-activity-filter-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.75rem;
+}
+
+.am-delta-inline-up {
+  color: var(--green-700, #047857);
+  font-weight: 800;
+}
+
+.am-delta-inline-down {
+  color: var(--maple-700, #be123c);
+  font-weight: 800;
+}
+
+.am-delta-inline-flat {
+  color: var(--slate-500, #64748b);
+  font-weight: 700;
+}
+
+.am-matrix-row {
+  cursor: pointer;
+}
+
 /* ---------- Responsive & Print ---------- */
 @media (max-width: 900px) {
   .am-compare-deltas {

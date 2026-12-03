@@ -25,6 +25,7 @@ const App = {
   adminMetricCompareMode: false,
   adminMetricCompareDays: [],
   adminMetricChartMetric: 'combined', // 'combined' | 'time' | 'accuracy' | 'wpm'
+  adminMetricChartActivity: 'ALL', // 'ALL' or exact moduleTitle/moduleId for per-activity date chart/compare
   adminMetricViewMode: 'auto', // 'auto' | 'grouped' | 'timeline'
   adminExpandedMetricKeys: new Set(),
   adminExpandAllMetrics: false,
@@ -1947,15 +1948,28 @@ const App = {
         </div>
       `;
 
+    if (this.adminMetricChartActivity && this.adminMetricChartActivity !== 'ALL' && typeof AdminChartsView !== 'undefined') {
+      const targetAct = String(this.adminMetricChartActivity).toLowerCase();
+      const hasAct = categoryScopedAllPeriodLogs.some(
+        l => AdminChartsView.getActivityKey(l).toLowerCase() === targetAct
+      );
+      if (!hasAct) this.adminMetricChartActivity = 'ALL';
+    }
+
     const analyticsChartHtml = typeof AdminChartsView !== 'undefined'
       ? AdminChartsView.renderAnalyticsSection({
+        studentFilter: this.adminMetricFilterStudent,
+        studentsList,
+        avatarByStudent,
+        allLogs,
         scopedLogs: categoryScopedAllPeriodLogs,
         filteredLogs,
         activeType: this.adminMetricFilterType,
         dateFilter: this.adminMetricFilterDate,
         compareMode: this.adminMetricCompareMode,
         compareDays: this.adminMetricCompareDays,
-        chartMetric: this.adminMetricChartMetric
+        chartMetric: this.adminMetricChartMetric,
+        chartActivity: this.adminMetricChartActivity
       })
       : '';
 
@@ -2967,6 +2981,7 @@ const App = {
     this.adminActiveTab = 'metrics';
     StorageService.setAdminActiveTab('metrics');
     this.adminMetricFilterStudent = studentName;
+    this.adminMetricChartActivity = 'ALL';
     this.adminMetricViewMode = 'auto';
     this.adminExpandedMetricKeys.clear();
     this.adminExpandAllMetrics = false;
@@ -2980,9 +2995,11 @@ const App = {
       this.adminMetricFilterDate = 'ALL';
       this.adminMetricCompareMode = false;
       this.adminMetricCompareDays = [];
+      this.adminMetricChartActivity = 'ALL';
     } else if (filterKey === 'type') {
       this.adminMetricFilterType = value;
       this.adminMetricSearchQuery = '';
+      this.adminMetricChartActivity = 'ALL';
     } else if (filterKey === 'status') {
       this.adminMetricFilterStatus = value;
     } else if (filterKey === 'date') {
@@ -3046,6 +3063,11 @@ const App = {
     this.renderAdminDashboard();
   },
 
+  setMetricChartActivity(activityKey) {
+    this.adminMetricChartActivity = activityKey || 'ALL';
+    this.renderAdminDashboard();
+  },
+
   viewStudentCategoryMetrics(encodedNick, typeKey) {
     const studentName = decodeURIComponent(encodedNick);
     this.adminActiveTab = 'metrics';
@@ -3053,6 +3075,7 @@ const App = {
     this.adminMetricFilterStudent = studentName;
     this.adminMetricFilterType = typeKey || 'ALL';
     this.adminMetricSearchQuery = '';
+    this.adminMetricChartActivity = 'ALL';
     this.adminMetricViewMode = 'auto';
     this.adminExpandedMetricKeys.clear();
     this.adminExpandAllMetrics = false;
