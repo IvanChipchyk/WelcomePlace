@@ -668,6 +668,72 @@
   justify-content: center;
 }
 
+/* ---------- Sortable Headers & Star Rating Column ---------- */
+.am-sort-btn {
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.3rem;
+  border: none;
+  background: transparent;
+  padding: 0;
+  font: inherit;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 0.14s ease;
+}
+
+.am-sort-btn:hover {
+  color: var(--navy-700, #1e40af);
+}
+
+.am-sort-btn.is-active {
+  color: var(--navy-700, #1e40af);
+}
+
+.am-sort-arrow {
+  font-size: 0.7rem;
+  opacity: 0.45;
+  transition: opacity 0.14s ease;
+}
+
+.am-sort-btn:hover .am-sort-arrow,
+.am-sort-btn.is-active .am-sort-arrow {
+  opacity: 1;
+}
+
+.am-stars-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  white-space: nowrap;
+}
+
+.am-stars-icons {
+  letter-spacing: 1px;
+  font-size: 0.92rem;
+  line-height: 1;
+}
+
+.am-star.is-lit {
+  color: #f59e0b;
+}
+
+.am-star.is-dim {
+  color: #cbd5e1;
+}
+
+.am-star-num {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--slate-600, #475569);
+}
+
 /* ---------- Responsive & Print ---------- */
 @media (max-width: 1150px) {
   .am-kpi-grid-5 {

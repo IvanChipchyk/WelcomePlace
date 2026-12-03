@@ -27,6 +27,10 @@ const App = {
   adminMetricChartMetric: 'combined', // 'combined' | 'time' | 'accuracy' | 'wpm'
   adminMetricChartActivity: 'ALL', // 'ALL' or exact moduleTitle/moduleId for per-activity date chart/compare
   adminMetricViewMode: 'auto', // 'auto' | 'grouped' | 'timeline'
+  adminMetricSortBy: 'date', // 'student' | 'module' | 'date' | 'score' | 'stars' | 'duration' | 'status'
+  adminMetricSortDir: 'desc',
+  adminCohortSortBy: 'student',
+  adminCohortSortDir: 'asc',
   adminExpandedMetricKeys: new Set(),
   adminExpandAllMetrics: false,
 
@@ -2003,7 +2007,11 @@ const App = {
         viewMode: this.adminMetricViewMode,
         expandAll: this.adminExpandAllMetrics,
         expandedKeys: this.adminExpandedMetricKeys,
-        avatarByStudent
+        avatarByStudent,
+        sortBy: this.adminMetricSortBy,
+        sortDir: this.adminMetricSortDir,
+        cohortSortBy: this.adminCohortSortBy,
+        cohortSortDir: this.adminCohortSortDir
       });
     }
 
@@ -3093,6 +3101,29 @@ const App = {
     this.adminMetricViewMode = (mode === 'grouped' || mode === 'timeline') ? mode : 'auto';
     this.adminExpandedMetricKeys.clear();
     this.adminExpandAllMetrics = false;
+    this.renderAdminDashboard();
+  },
+
+  toggleMetricSort(colKey) {
+    const key = colKey || 'date';
+    if (this.adminMetricSortBy === key) {
+      this.adminMetricSortDir = this.adminMetricSortDir === 'asc' ? 'desc' : 'asc';
+    } else {
+      this.adminMetricSortBy = key;
+      this.adminMetricSortDir = (key === 'student' || key === 'module') ? 'asc' : 'desc';
+    }
+    this.adminExpandedMetricKeys.clear();
+    this.renderAdminDashboard();
+  },
+
+  toggleCohortSort(colKey) {
+    const key = colKey || 'student';
+    if (this.adminCohortSortBy === key) {
+      this.adminCohortSortDir = this.adminCohortSortDir === 'asc' ? 'desc' : 'asc';
+    } else {
+      this.adminCohortSortBy = key;
+      this.adminCohortSortDir = key === 'student' ? 'asc' : 'desc';
+    }
     this.renderAdminDashboard();
   },
 

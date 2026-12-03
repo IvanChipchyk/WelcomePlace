@@ -103,7 +103,6 @@ const AdminMetricsView = {
         const m = String(starsItem.userAnswer).match(/(\d+)/);
         if (m) {
           stars = Number(m[1]);
-          chips.push(`<span class="am-chip am-chip-stars">★ ${stars}/5</span>`);
         }
       }
       if (streakItem && streakItem.userAnswer != null) {
@@ -145,6 +144,104 @@ const AdminMetricsView = {
       missedCount,
       chipsHtml: chips.length ? `<div class="am-chips-row">${chips.join('')}</div>` : ''
     };
+  },
+
+  computeRowStars(log, meta) {
+    const resolvedMeta = meta || this.extractMetricsMeta(log);
+    if (resolvedMeta && resolvedMeta.stars !== null) {
+      return Math.max(1, Math.min(5, Math.round(resolvedMeta.stars)));
+    }
+    const score = Number(log && log.scorePercent) || 0;
+    if (score >= 98) return 5;
+    if (score >= 90) return 4;
+    if (score >= 80) return 3;
+    if (score >= 70) return 2;
+    return 1;
+  },
+
+  renderStarRatingHtml(stars, category, scorePercent, wpm) {
+    const clamped = Math.max(1, Math.min(5, Number(stars) || 1));
+    let starsHtml = '';
+    for (let i = 1; i <= 5; i++) {
+      starsHtml += `<span class="am-star ${i <= clamped ? 'is-lit' : 'is-dim'}">★</span>`;
+    }
+    const reasonTip = category === 'typing'
+      ? `Typing Mastery Rating (${clamped}/5 stars): combines accuracy (${scorePercent || 0}%)${wpm !== null ? ` & speed (${wpm} WPM)` : ''} vs lesson goal`
+      : `Mastery Rating (${clamped}/5 stars) based on ${scorePercent || 0}% score (5★≥98%, 4★≥90%, 3★≥80%, 2★≥70%, 1★<70%)`;
+
+    return `
+      <div class="am-stars-cell" title="${this.escapeHtml(reasonTip)}">
+        <span class="am-stars-icons" aria-label="${clamped} out of 5 stars">${starsHtml}</span>
+        <span class="am-star-num">${clamped}/5</span>
+      </div>
+    `;
+  },
+
+  renderSortableTh(label, colKey, activeSortBy, activeSortDir, fnName = 'App.toggleMetricSort') {
+    const isActive = activeSortBy === colKey;
+    const arrow = isActive ? (activeSortDir === 'asc' ? '▲' : '▼') : '⇅';
+    return `
+      <th>
+        <button
+          type="button"
+          class="am-sort-btn ${isActive ? 'is-active' : ''}"
+          onclick="${fnName}('${colKey}')"
+          title="Sort by ${this.escapeHtml(label)}"
+        >
+          <span>${this.escapeHtml(label)}</span>
+          <span class="am-sort-arrow">${arrow}</span>
+        </button>
+      </th>
+    `;
+  },
+
+  sortRecords(items, sortBy = 'date', sortDir = 'desc', isGrouped = false) {
+    const dir = sortDir === 'asc' ? 1 : -1;
+    const list = Array.isArray(items) ? items.slice() : [];
+    const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
+
+    const extract = (entry) => {
+      const log = isGrouped ? entry.latest : entry;
+      const score = isGrouped ? entry.latestScore : (Number(log.scorePercent) || 0);
+      const stars = isGrouped
+        ? (entry.bestStars !== null ? Math.max(1, Math.min(5, entry.bestStars)) : this.computeRowStars(log))
+        : this.computeRowStars(log);
+      const duration = isGrouped ? entry.totalDuration : (Number(log.durationSeconds) || 0);
+      const ts = new Date((log && log.timestamp) || 0).getTime() || 0;
+      const student = String((log && log.studentName) || '');
+      const moduleTitle = String((log && log.moduleTitle) || (log && log.moduleId) || '');
+      const status = score >= 70 ? 1 : 0;
+      return { student, moduleTitle, ts, score, stars, duration, status };
+    };
+
+    list.sort((a, b) => {
+      const va = extract(a);
+      const vb = extract(b);
+      let cmp = 0;
+
+      if (sortBy === 'student') {
+        cmp = collator.compare(va.student, vb.student);
+      } else if (sortBy === 'module') {
+        cmp = collator.compare(va.moduleTitle, vb.moduleTitle);
+      } else if (sortBy === 'score') {
+        cmp = va.score - vb.score;
+      } else if (sortBy === 'stars') {
+        cmp = va.stars - vb.stars;
+        if (cmp === 0) cmp = va.score - vb.score;
+      } else if (sortBy === 'duration') {
+        cmp = va.duration - vb.duration;
+      } else if (sortBy === 'status') {
+        cmp = va.status - vb.status;
+        if (cmp === 0) cmp = va.score - vb.score;
+      } else {
+        cmp = va.ts - vb.ts;
+      }
+
+      if (cmp !== 0) return cmp * dir;
+      return (vb.ts - va.ts);
+    });
+
+    return list;
   },
 
   renderInlineDetailsHtml(log, includeFooter = true) {
@@ -657,7 +754,7 @@ const AdminMetricsView = {
     `;
   },
 
-  renderCohortKeyboardTable({ logs, studentsList, avatarByStudent }) {
+  renderCohortKeyboardTable({ logs, studentsList, avatarByStudent, sortBy = 'student', sortDir = 'asc' }) {
     const esc = this.escapeHtml;
     const typingLogs = logs.filter(l => this.classifyActivity(l) === 'typing');
     const names = Array.from(new Set([
@@ -667,9 +764,27 @@ const AdminMetricsView = {
 
     if (names.length === 0) return '';
 
-    const rowsHtml = names.map((name) => {
+    const dir = sortDir === 'asc' ? 1 : -1;
+    const rowsData = names.map((name) => {
       const sLogs = typingLogs.filter(l => (l.studentName || '').toLowerCase() === name.toLowerCase());
       const st = this.computeStudentTypingStats(sLogs);
+      return { name, st };
+    });
+
+    rowsData.sort((a, b) => {
+      let cmp = 0;
+      if (sortBy === 'lessons') cmp = a.st.passedLessons - b.st.passedLessons;
+      else if (sortBy === 'avgWpm') cmp = a.st.avgWpm - b.st.avgWpm;
+      else if (sortBy === 'bestWpm') cmp = a.st.bestWpm - b.st.bestWpm;
+      else if (sortBy === 'avgAcc') cmp = a.st.avgAcc - b.st.avgAcc;
+      else if (sortBy === 'stars') cmp = a.st.totalBestStars - b.st.totalBestStars;
+      else if (sortBy === 'time') cmp = a.st.totalTime - b.st.totalTime;
+      else cmp = a.name.localeCompare(b.name);
+      if (cmp !== 0) return cmp * dir;
+      return a.name.localeCompare(b.name);
+    });
+
+    const rowsHtml = rowsData.map(({ name, st }) => {
       const avId = (avatarByStudent && avatarByStudent.get(name.trim().toLowerCase())) || 'avatar_hijab_teal';
       const avSvg = typeof AvatarsService !== 'undefined' ? AvatarsService.getSvgHtml(avId, 28) : '';
 
@@ -709,20 +824,20 @@ const AdminMetricsView = {
         <div class="table-card-head">
           <div>
             <h3>⌨️ Keyboard Typing Summary by Student</h3>
-            <span>Click any student to open their 20-lesson Keyboard mastery grid</span>
+            <span>Click column headers to sort or click a student to open their 20-lesson grid</span>
           </div>
         </div>
         <div class="table-scroll">
           <table class="metrics-table am-cohort-table">
             <thead>
               <tr>
-                <th>Student</th>
-                <th>Lessons Passed</th>
-                <th>Avg WPM</th>
-                <th>Best WPM</th>
-                <th>Avg Accuracy</th>
-                <th>Stars</th>
-                <th>Time</th>
+                ${this.renderSortableTh('Student', 'student', sortBy, sortDir, 'App.toggleCohortSort')}
+                ${this.renderSortableTh('Lessons Passed', 'lessons', sortBy, sortDir, 'App.toggleCohortSort')}
+                ${this.renderSortableTh('Avg WPM', 'avgWpm', sortBy, sortDir, 'App.toggleCohortSort')}
+                ${this.renderSortableTh('Best WPM', 'bestWpm', sortBy, sortDir, 'App.toggleCohortSort')}
+                ${this.renderSortableTh('Avg Accuracy', 'avgAcc', sortBy, sortDir, 'App.toggleCohortSort')}
+                ${this.renderSortableTh('Stars', 'stars', sortBy, sortDir, 'App.toggleCohortSort')}
+                ${this.renderSortableTh('Time', 'time', sortBy, sortDir, 'App.toggleCohortSort')}
                 <th>Action</th>
               </tr>
             </thead>
@@ -733,7 +848,7 @@ const AdminMetricsView = {
     `;
   },
 
-  renderCohortMouseTable({ logs, studentsList, avatarByStudent }) {
+  renderCohortMouseTable({ logs, studentsList, avatarByStudent, sortBy = 'student', sortDir = 'asc' }) {
     const esc = this.escapeHtml;
     const tracks = this.getMouseTracks();
     const mouseLogs = logs.filter(l => this.classifyActivity(l) === 'mouse');
@@ -744,7 +859,8 @@ const AdminMetricsView = {
 
     if (names.length === 0) return '';
 
-    const rowsHtml = names.map((name) => {
+    const dir = sortDir === 'asc' ? 1 : -1;
+    const rowsData = names.map((name) => {
       const sLogs = mouseLogs.filter(l => (l.studentName || '').toLowerCase() === name.toLowerCase());
       const masteredFlags = tracks.map(tr => sLogs.some(l => this.matchMouseTrack(l, tr) && (Number(l.scorePercent) || 0) >= 70));
       const masteredCnt = masteredFlags.filter(Boolean).length;
@@ -752,9 +868,23 @@ const AdminMetricsView = {
         ? Math.round(sLogs.reduce((s, l) => s + (Number(l.scorePercent) || 0), 0) / sLogs.length)
         : 0;
       const totalTime = sLogs.reduce((s, l) => s + (Number(l.durationSeconds) || 0), 0);
+      return { name, sLogs, masteredFlags, masteredCnt, avgScore, totalTime };
+    });
+
+    rowsData.sort((a, b) => {
+      let cmp = 0;
+      if (sortBy === 'tracks') cmp = a.masteredCnt - b.masteredCnt;
+      else if (sortBy === 'runs') cmp = a.sLogs.length - b.sLogs.length;
+      else if (sortBy === 'avgScore') cmp = a.avgScore - b.avgScore;
+      else if (sortBy === 'time') cmp = a.totalTime - b.totalTime;
+      else cmp = a.name.localeCompare(b.name);
+      if (cmp !== 0) return cmp * dir;
+      return a.name.localeCompare(b.name);
+    });
+
+    const rowsHtml = rowsData.map(({ name, sLogs, masteredFlags, masteredCnt, avgScore, totalTime }) => {
       const avId = (avatarByStudent && avatarByStudent.get(name.trim().toLowerCase())) || 'avatar_hijab_teal';
       const avSvg = typeof AvatarsService !== 'undefined' ? AvatarsService.getSvgHtml(avId, 28) : '';
-
       const dotsHtml = `<span class="am-mini-track-dots">${masteredFlags.map((ok, i) => `<span class="am-track-dot ${ok ? 'is-pass' : ''}" title="${esc(tracks[i].title)}">${i + 1}</span>`).join('')}</span>`;
 
       return `
@@ -791,18 +921,18 @@ const AdminMetricsView = {
         <div class="table-card-head">
           <div>
             <h3>🖱️ Mouse Lab Mastery by Student</h3>
-            <span>Click any student to inspect their 6 Mouse Precision tracks</span>
+            <span>Click column headers to sort or click a student to inspect their 6 tracks</span>
           </div>
         </div>
         <div class="table-scroll">
           <table class="metrics-table am-cohort-table">
             <thead>
               <tr>
-                <th>Student</th>
-                <th>Tracks Mastered</th>
-                <th>Completed Runs</th>
-                <th>Avg Score</th>
-                <th>Time</th>
+                ${this.renderSortableTh('Student', 'student', sortBy, sortDir, 'App.toggleCohortSort')}
+                ${this.renderSortableTh('Tracks Mastered', 'tracks', sortBy, sortDir, 'App.toggleCohortSort')}
+                ${this.renderSortableTh('Completed Runs', 'runs', sortBy, sortDir, 'App.toggleCohortSort')}
+                ${this.renderSortableTh('Avg Score', 'avgScore', sortBy, sortDir, 'App.toggleCohortSort')}
+                ${this.renderSortableTh('Time', 'time', sortBy, sortDir, 'App.toggleCohortSort')}
                 <th>Action</th>
               </tr>
             </thead>
@@ -1087,7 +1217,11 @@ const AdminMetricsView = {
     viewMode,
     expandAll,
     expandedKeys,
-    avatarByStudent
+    avatarByStudent,
+    sortBy = 'date',
+    sortDir = 'desc',
+    cohortSortBy = 'student',
+    cohortSortDir = 'asc'
   }) {
     const esc = this.escapeHtml;
     const isSingleStudent = studentFilter && studentFilter !== 'ALL';
@@ -1122,17 +1256,21 @@ const AdminMetricsView = {
       overviewHtml = this.renderCohortKeyboardTable({
         logs: allLogs || filteredLogs,
         studentsList,
-        avatarByStudent
+        avatarByStudent,
+        sortBy: cohortSortBy,
+        sortDir: cohortSortDir
       });
     } else if (activeType === 'practice_mouse') {
       overviewHtml = this.renderCohortMouseTable({
         logs: allLogs || filteredLogs,
         studentsList,
-        avatarByStudent
+        avatarByStudent,
+        sortBy: cohortSortBy,
+        sortDir: cohortSortDir
       });
     }
 
-    const colCount = isSingleStudent ? 6 : 7;
+    const colCount = isSingleStudent ? 7 : 8;
     let rowsHtml = '';
     let visibleKeys = [];
 
@@ -1151,7 +1289,7 @@ const AdminMetricsView = {
         </tr>
       `;
     } else if (effectiveMode === 'grouped') {
-      const groups = this.groupLogsByActivity(filteredLogs);
+      const groups = this.sortRecords(this.groupLogsByActivity(filteredLogs), sortBy, sortDir, true);
       groups.forEach((g) => {
         const log = g.latest;
         const safeKey = g.safeKey;
@@ -1168,6 +1306,11 @@ const AdminMetricsView = {
         });
 
         const meta = this.extractMetricsMeta(log);
+        const rowStars = g.bestStars !== null
+          ? Math.max(1, Math.min(5, g.bestStars))
+          : this.computeRowStars(log, meta);
+        const starsHtml = this.renderStarRatingHtml(rowStars, meta.category, g.latestScore, meta.wpm);
+
         const extraGroupChips = [];
         if (g.attemptCount > 1) {
           extraGroupChips.push(`<span class="am-chip am-chip-attempts">${g.attemptCount} attempts</span>`);
@@ -1223,6 +1366,7 @@ const AdminMetricsView = {
               <span class="${isPassed ? 'score-pass' : 'score-fail'}">${g.latestScore}%</span>
               ${bestNoteHtml}
             </td>
+            <td>${starsHtml}</td>
             <td>${this.formatDuration(g.totalDuration)}</td>
             <td>${statusBadge}</td>
             <td>
@@ -1265,7 +1409,8 @@ const AdminMetricsView = {
         `;
       });
     } else {
-      filteredLogs.forEach((log) => {
+      const sortedLogs = this.sortRecords(filteredLogs, sortBy, sortDir, false);
+      sortedLogs.forEach((log) => {
         const safeKey = `row_${this.toSafeDomKey(log.id)}`;
         visibleKeys.push(safeKey);
         const isOpen = Boolean(expandAll || (expandedKeys && expandedKeys.has(safeKey)));
@@ -1281,6 +1426,8 @@ const AdminMetricsView = {
         });
 
         const meta = this.extractMetricsMeta(log);
+        const rowStars = this.computeRowStars(log, meta);
+        const starsHtml = this.renderStarRatingHtml(rowStars, meta.category, score, meta.wpm);
         const resolvedAvatarId = (avatarByStudent && avatarByStudent.get((log.studentName || '').trim().toLowerCase()))
           || log.avatarId
           || 'avatar_hijab_teal';
@@ -1319,6 +1466,7 @@ const AdminMetricsView = {
               <span class="${isPassed ? 'score-pass' : 'score-fail'}">${score}%</span>
               <span class="cell-sub">(${esc(log.correctCount || 0)}/${esc(log.totalQuestions || 0)})</span>
             </td>
+            <td>${starsHtml}</td>
             <td>${this.formatDuration(log.durationSeconds)}</td>
             <td>${statusBadge}</td>
             <td>
@@ -1376,7 +1524,7 @@ const AdminMetricsView = {
         <div class="table-card-head">
           <div>
             <h3>${tableTitleByType[activeType] || 'Student Evaluation Records'}</h3>
-            <span>Click any row or '▾ Details' to expand full results right here</span>
+            <span>Click any column header to sort • Click any row or '▾ Details' to expand full results</span>
           </div>
 
           <div class="am-table-controls">
@@ -1414,12 +1562,13 @@ const AdminMetricsView = {
           <table class="metrics-table am-metrics-table">
             <thead>
               <tr>
-                ${isSingleStudent ? '' : '<th>Student Profile</th>'}
-                <th>Module / Lab &amp; Summary</th>
-                <th>${effectiveMode === 'grouped' ? 'Last Active' : 'Date & Time'}</th>
-                <th>${effectiveMode === 'grouped' ? 'Latest / Best' : 'Score'}</th>
-                <th>${effectiveMode === 'grouped' ? 'Total Time' : 'Duration'}</th>
-                <th>Status</th>
+                ${isSingleStudent ? '' : this.renderSortableTh('Student Profile', 'student', sortBy, sortDir)}
+                ${this.renderSortableTh('Module / Lab & Summary', 'module', sortBy, sortDir)}
+                ${this.renderSortableTh(effectiveMode === 'grouped' ? 'Last Active' : 'Date & Time', 'date', sortBy, sortDir)}
+                ${this.renderSortableTh(effectiveMode === 'grouped' ? 'Latest / Best' : 'Score', 'score', sortBy, sortDir)}
+                ${this.renderSortableTh('★ Rating', 'stars', sortBy, sortDir)}
+                ${this.renderSortableTh(effectiveMode === 'grouped' ? 'Total Time' : 'Duration', 'duration', sortBy, sortDir)}
+                ${this.renderSortableTh('Status', 'status', sortBy, sortDir)}
                 <th>Actions</th>
               </tr>
             </thead>
