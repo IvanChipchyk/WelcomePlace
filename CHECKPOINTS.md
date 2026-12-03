@@ -213,7 +213,8 @@
 - [x] **Загальний рейтинг учнів у вкладці `All Activities` (`js/admin-metrics.js`):**
   - Додано таблицю `🏆 Overall Student Summary & Leaderboard` для режиму `All Students` + `All Activities`, яка зводить для кожного учня загальні спроби, пройдені уроки клавіатури (`/20`), треки мишки (`/6`), середній бал, кращий/середній `WPM`, **сумарні зірки (`★ N / 100` — сума найкращих зірок по всіх 20 уроках клавіатури)** та загальний час практики.
   - Усі колонки `Overall Student Summary & Leaderboard` підтримують клікабельне сортування (`App.toggleCohortSort`), а бейдж `★ N / 100` із підказкою також відображається в `Keyboard Typing Summary by Student`.
-- [x] **Кеш і верифікація (`index.html`, Node Checks & VM):** версію кешу оновлено до `?v=4.1.1`; пройдено `node --check`, перевірку ліміту CSS (`< 900` рядків), `scratch/test_typing_hands.js` та розширений VM-тест секції 12 для `Leaderboard` і сортування по сумарних зірках.
+- [x] **Прибрано колонку 5-зіркового рейтингу в деталях оцінювань (`js/admin-metrics.js`, `index.html`):** у `Student Evaluation Records` прибрано зайву колонку `★ Rating` із 5 зірок, залишивши лише інлайн-бейдж `★ N/5` для клавіатури, повне сортування по всіх інших колонках і загальну таблицю `🏆 Overall Student Summary & Leaderboard` із `★ N / 100`.
+- [x] **Кеш і верифікація (`index.html`, Node Checks & VM):** версію кешу оновлено до `?v=4.1.2`; пройдено `node --check`, перевірку ліміту CSS (`< 900` рядків), `scratch/test_typing_hands.js` та VM-тест секції 12.
 
 
 

@@ -103,6 +103,7 @@ const AdminMetricsView = {
         const m = String(starsItem.userAnswer).match(/(\d+)/);
         if (m) {
           stars = Number(m[1]);
+          chips.push(`<span class="am-chip am-chip-stars">★ ${stars}/5</span>`);
         }
       }
       if (streakItem && streakItem.userAnswer != null) {
@@ -1402,7 +1403,7 @@ const AdminMetricsView = {
       });
     }
 
-    const colCount = isSingleStudent ? 7 : 8;
+    const colCount = isSingleStudent ? 6 : 7;
     let rowsHtml = '';
     let visibleKeys = [];
 
@@ -1438,10 +1439,6 @@ const AdminMetricsView = {
         });
 
         const meta = this.extractMetricsMeta(log);
-        const rowStars = g.bestStars !== null
-          ? Math.max(1, Math.min(5, g.bestStars))
-          : this.computeRowStars(log, meta);
-        const starsHtml = this.renderStarRatingHtml(rowStars, meta.category, g.latestScore, meta.wpm);
 
         const extraGroupChips = [];
         if (g.attemptCount > 1) {
@@ -1498,7 +1495,6 @@ const AdminMetricsView = {
               <span class="${isPassed ? 'score-pass' : 'score-fail'}">${g.latestScore}%</span>
               ${bestNoteHtml}
             </td>
-            <td>${starsHtml}</td>
             <td>${this.formatDuration(g.totalDuration)}</td>
             <td>${statusBadge}</td>
             <td>
@@ -1558,8 +1554,6 @@ const AdminMetricsView = {
         });
 
         const meta = this.extractMetricsMeta(log);
-        const rowStars = this.computeRowStars(log, meta);
-        const starsHtml = this.renderStarRatingHtml(rowStars, meta.category, score, meta.wpm);
         const resolvedAvatarId = (avatarByStudent && avatarByStudent.get((log.studentName || '').trim().toLowerCase()))
           || log.avatarId
           || 'avatar_hijab_teal';
@@ -1598,7 +1592,6 @@ const AdminMetricsView = {
               <span class="${isPassed ? 'score-pass' : 'score-fail'}">${score}%</span>
               <span class="cell-sub">(${esc(log.correctCount || 0)}/${esc(log.totalQuestions || 0)})</span>
             </td>
-            <td>${starsHtml}</td>
             <td>${this.formatDuration(log.durationSeconds)}</td>
             <td>${statusBadge}</td>
             <td>
@@ -1698,7 +1691,6 @@ const AdminMetricsView = {
                 ${this.renderSortableTh('Module / Lab & Summary', 'module', sortBy, sortDir)}
                 ${this.renderSortableTh(effectiveMode === 'grouped' ? 'Last Active' : 'Date & Time', 'date', sortBy, sortDir)}
                 ${this.renderSortableTh(effectiveMode === 'grouped' ? 'Latest / Best' : 'Score', 'score', sortBy, sortDir)}
-                ${this.renderSortableTh('★ Rating', 'stars', sortBy, sortDir)}
                 ${this.renderSortableTh(effectiveMode === 'grouped' ? 'Total Time' : 'Duration', 'duration', sortBy, sortDir)}
                 ${this.renderSortableTh('Status', 'status', sortBy, sortDir)}
                 <th>Actions</th>
