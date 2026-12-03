@@ -456,7 +456,7 @@ const App = {
     if (!modal) return;
 
     title.textContent = '🛡️ Administrator Access';
-    hint.innerHTML = 'Enter 4-digit Admin Master PIN (Default demo PIN: <strong>9999</strong>)';
+    hint.innerHTML = 'Enter 4-digit Administrator Master PIN';
 
     pinInput.value = '';
     modal.classList.add('open');
@@ -479,7 +479,7 @@ const App = {
         this.setRole('admin');
         this.closePinModal();
       } else {
-        alert('Incorrect Administrator PIN. (Hint: 9999)');
+        alert('Incorrect Administrator PIN. Please try again.');
         pinInput.value = '';
         pinInput.focus();
       }
