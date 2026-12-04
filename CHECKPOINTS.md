@@ -218,6 +218,16 @@
 - [x] **Прибрано дубль `Student Evaluation Records` у загальному списку (`js/admin-metrics.js`):** у режимі `All Students` таблиця `Student Evaluation Records` більше не дублює `Overall Student Summary & Leaderboard` / зведені таблиці категорій (також додано `📝 Module Quizzes Summary by Student` для вкладки квізів), а відкривається виключно всередині сторінки конкретного учня після вибору чи натискання `Open →`.
 - [x] **Кеш і верифікація (`index.html`, Node Checks & VM):** версію кешу оновлено до `?v=4.1.4`; пройдено `node --check`, перевірку ліміту CSS (`< 900` рядків), `scratch/test_typing_hands.js` та оновлений VM-тест.
 
+---
+
+## Чекпойнт 25. PDF-грамота досягнень учня (`All-Time` та `Day / Session`) із збереженням детальних `.TXT`-звітів
+- [x] **Генератор друкованих A4-сертифікатів (`js/pdf-certificate.js`):**
+  - Створено модуль `window.PdfCertificateGenerator` (`buildStudentSummary`, `generateCertificateHtml`, `printStudentCertificate`), який формує готовий до збереження у PDF 1-сторінковий горизонтальний шаблон **A4 Landscape («Грамота / Certificate of Achievement / Excellence»)** із темно-синьою та золотою рамкою, кутовими філігранями, водяним знаком канадського кленового листа, золотою печаткою, аватаром учня, датою видачі, іменем викладача та 4 зведеними картками успішності (`Keyboard Literacy`, `Mouse Mastery`, `Overall Accuracy`, `Total Practice`).
+  - Підтримує два режими періоду: **All-Time Program Achievement** (за весь період) та **Daily / Session Report** (за вибраний у фільтрі день або навчальну сесію), залишаючи повні технічні логи та питання в існуючих експортах `.TXT`.
+- [x] **Кнопки генерації грамоти в кабінеті викладача/адміністратора (`js/admin-metrics.js`, `js/app.js`):**
+  - Додано метод `App.exportStudentCertificatePdf(encodedNick, periodMode)` та кнопки **`🏅 Certificate (.PDF)` / `🏅 Day Certificate PDF` / `🏅 PDF`** у верхній панелі фільтрів, картці огляду учня, панелях фокусу `Keyboard` / `Mouse`, у таблиці `🏆 Overall Student Summary & Leaderboard` і в списку `Student Accounts`.
+- [x] **Кеш і верифікація (`index.html`, Node Checks & VM):** версію кешу оновлено до `?v=4.2.0`; пройдено `node --check`, перевірку ліміту CSS (`< 900` рядків), `scratch/test_typing_hands.js` та VM-тест секції 13 для All-Time і денного сертифікатів.
+
 
 
 

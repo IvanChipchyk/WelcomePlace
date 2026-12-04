@@ -2011,7 +2011,8 @@ const App = {
         sortBy: this.adminMetricSortBy,
         sortDir: this.adminMetricSortDir,
         cohortSortBy: this.adminCohortSortBy,
-        cohortSortDir: this.adminCohortSortDir
+        cohortSortDir: this.adminCohortSortDir,
+        dateFilter: this.adminMetricFilterDate
       });
     }
 
@@ -2235,6 +2236,13 @@ const App = {
             >
               <span>📥 All Metrics: ${this.adminMetricFilterStudent} (.TXT)</span>
             </button>
+            <button
+              class="btn-secondary btn-sm"
+              onclick="App.exportStudentCertificatePdf('${encodeURIComponent(this.adminMetricFilterStudent)}', 'ACTIVE')"
+              title="Generate printable 1-page Certificate PDF for ${this.adminMetricFilterStudent}"
+            >
+              <span>🏅 ${this.adminMetricFilterDate && this.adminMetricFilterDate !== 'ALL' ? 'Day Certificate' : 'Certificate'} (.PDF)</span>
+            </button>
           ` : ''}
           <button class="btn-secondary btn-sm" onclick="App.exportMasterAuditTxt()">
             <span>📥 Export Master .TXT (${allLogs.length})</span>
@@ -2451,6 +2459,13 @@ const App = {
                   title="Download complete lifetime metrics report for ${s.nickname} (.txt)"
                 >
                   📥 All-Time .TXT
+                </button>
+                <button 
+                  class="btn-secondary btn-sm" 
+                  onclick="App.exportStudentCertificatePdf('${encodeURIComponent(s.nickname)}', 'ALL')"
+                  title="Generate All-Time 1-page Certificate PDF for ${s.nickname}"
+                >
+                  🏅 PDF
                 </button>
                 <button 
                   class="btn-secondary btn-sm" 
@@ -2982,6 +2997,26 @@ const App = {
     const reportTxt = TxtReportGenerator.generateStudentLifetimeReport(studentName, records);
     const fileName = TxtReportGenerator.generateStudentLifetimeFileName(studentName);
     TxtReportGenerator.downloadFile(fileName, reportTxt);
+  },
+
+  exportStudentCertificatePdf(encodedNick, periodMode = 'ACTIVE') {
+    const studentName = decodeURIComponent(encodedNick);
+    const records = StorageService.getMetricsForStudent(studentName);
+    if (!records || records.length === 0) {
+      alert(`No evaluation records found yet for student "${studentName}".`);
+      return null;
+    }
+    if (typeof PdfCertificateGenerator === 'undefined') {
+      alert('PDF Certificate generator is unavailable. Please refresh the page.');
+      return null;
+    }
+    const activeDateFilter = periodMode === 'ALL' ? 'ALL' : (this.adminMetricFilterDate || 'ALL');
+    const summary = PdfCertificateGenerator.buildStudentSummary(studentName, records, activeDateFilter);
+    if (activeDateFilter !== 'ALL' && summary.totalAttempts === 0) {
+      alert(`No evaluation records found for "${studentName}" on the selected day or session.`);
+      return null;
+    }
+    return PdfCertificateGenerator.printStudentCertificate(studentName, records, activeDateFilter);
   },
 
   viewStudentMetrics(encodedNick) {

@@ -566,7 +566,7 @@ const AdminMetricsView = {
     };
   },
 
-  renderKeyboardFocusPanel({ studentName, allStudentLogs, avatarSvg, statusFilter, searchQuery }) {
+  renderKeyboardFocusPanel({ studentName, allStudentLogs, avatarSvg, statusFilter, searchQuery, dateFilter = 'ALL' }) {
     const esc = this.escapeHtml;
     const stats = this.computeStudentTypingStats(allStudentLogs);
     const activeQuery = String(searchQuery || '').trim().toLowerCase();
@@ -646,6 +646,24 @@ const AdminMetricsView = {
           </div>
 
           <div class="am-overview-actions">
+            ${dateFilter && dateFilter !== 'ALL' ? `
+              <button
+                type="button"
+                class="btn-primary-sm"
+                onclick="App.exportStudentCertificatePdf('${encodeURIComponent(studentName)}', 'DAY')"
+                title="Generate 1-page Certificate PDF for selected day/session"
+              >
+                🏅 Day Certificate PDF
+              </button>
+            ` : ''}
+            <button
+              type="button"
+              class="btn-secondary btn-sm"
+              onclick="App.exportStudentCertificatePdf('${encodeURIComponent(studentName)}', 'ALL')"
+              title="Generate All-Time 1-page Certificate PDF"
+            >
+              🏅 Certificate PDF
+            </button>
             <button type="button" class="btn-secondary btn-sm" onclick="App.setMetricFilter('type', 'ALL')">
               ← All Activities
             </button>
@@ -661,7 +679,7 @@ const AdminMetricsView = {
     `;
   },
 
-  renderMouseFocusPanel({ studentName, allStudentLogs, avatarSvg, searchQuery }) {
+  renderMouseFocusPanel({ studentName, allStudentLogs, avatarSvg, searchQuery, dateFilter = 'ALL' }) {
     const esc = this.escapeHtml;
     const tracks = this.getMouseTracks();
     const mouseLogs = allStudentLogs.filter(l => this.classifyActivity(l) === 'mouse');
@@ -739,6 +757,24 @@ const AdminMetricsView = {
           </div>
 
           <div class="am-overview-actions">
+            ${dateFilter && dateFilter !== 'ALL' ? `
+              <button
+                type="button"
+                class="btn-primary-sm"
+                onclick="App.exportStudentCertificatePdf('${encodeURIComponent(studentName)}', 'DAY')"
+                title="Generate 1-page Certificate PDF for selected day/session"
+              >
+                🏅 Day Certificate PDF
+              </button>
+            ` : ''}
+            <button
+              type="button"
+              class="btn-secondary btn-sm"
+              onclick="App.exportStudentCertificatePdf('${encodeURIComponent(studentName)}', 'ALL')"
+              title="Generate All-Time 1-page Certificate PDF"
+            >
+              🏅 Certificate PDF
+            </button>
             <button type="button" class="btn-secondary btn-sm" onclick="App.setMetricFilter('type', 'ALL')">
               ← All Activities
             </button>
@@ -1027,13 +1063,23 @@ const AdminMetricsView = {
           </td>
           <td>${this.formatDuration(r.time)}</td>
           <td>
-            <button
-              type="button"
-              class="btn-secondary btn-sm"
-              onclick="App.viewStudentCategoryMetrics('${encodeURIComponent(r.name)}', 'ALL')"
-            >
-              📊 Open →
-            </button>
+            <div class="row gap-sm">
+              <button
+                type="button"
+                class="btn-secondary btn-sm"
+                onclick="App.viewStudentCategoryMetrics('${encodeURIComponent(r.name)}', 'ALL')"
+              >
+                📊 Open →
+              </button>
+              <button
+                type="button"
+                class="btn-secondary btn-sm"
+                onclick="App.exportStudentCertificatePdf('${encodeURIComponent(r.name)}', 'ACTIVE')"
+                title="Generate 1-page Certificate PDF for ${esc(r.name)}"
+              >
+                🏅 PDF
+              </button>
+            </div>
           </td>
         </tr>
       `;
@@ -1163,7 +1209,7 @@ const AdminMetricsView = {
     `;
   },
 
-  renderStudentOverviewCard(studentName, allStudentLogs, avatarSvg, currentStatusFilter, searchQuery) {
+  renderStudentOverviewCard(studentName, allStudentLogs, avatarSvg, currentStatusFilter, searchQuery, dateFilter = 'ALL') {
     const esc = this.escapeHtml;
     const logs = Array.isArray(allStudentLogs) ? allStudentLogs : [];
     const totalAttempts = logs.length;
@@ -1277,6 +1323,24 @@ const AdminMetricsView = {
               onclick="App.openEditStudentModal('${encodeURIComponent(studentName)}')"
             >
               ✏️ Edit Profile
+            </button>
+            ${dateFilter && dateFilter !== 'ALL' ? `
+              <button
+                type="button"
+                class="btn-primary-sm"
+                onclick="App.exportStudentCertificatePdf('${encodeURIComponent(studentName)}', 'DAY')"
+                title="Generate 1-page Certificate PDF for selected day/session"
+              >
+                🏅 Day Certificate PDF
+              </button>
+            ` : ''}
+            <button
+              type="button"
+              class="btn-secondary btn-sm"
+              onclick="App.exportStudentCertificatePdf('${encodeURIComponent(studentName)}', 'ALL')"
+              title="Generate All-Time 1-page Certificate PDF"
+            >
+              🏅 Certificate PDF
             </button>
             <button
               type="button"
@@ -1441,7 +1505,8 @@ const AdminMetricsView = {
     sortBy = 'date',
     sortDir = 'desc',
     cohortSortBy = 'student',
-    cohortSortDir = 'asc'
+    cohortSortDir = 'asc',
+    dateFilter = 'ALL'
   }) {
     const esc = this.escapeHtml;
     const isSingleStudent = studentFilter && studentFilter !== 'ALL';
@@ -1460,17 +1525,19 @@ const AdminMetricsView = {
           allStudentLogs,
           avatarSvg: avSvg,
           statusFilter,
-          searchQuery
+          searchQuery,
+          dateFilter
         });
       } else if (activeType === 'practice_mouse') {
         overviewHtml = this.renderMouseFocusPanel({
           studentName: studentFilter,
           allStudentLogs,
           avatarSvg: avSvg,
-          searchQuery
+          searchQuery,
+          dateFilter
         });
       } else {
-        overviewHtml = this.renderStudentOverviewCard(studentFilter, allStudentLogs, avSvg, statusFilter, searchQuery);
+        overviewHtml = this.renderStudentOverviewCard(studentFilter, allStudentLogs, avSvg, statusFilter, searchQuery, dateFilter);
       }
     } else if (activeType === 'practice_typing') {
       overviewHtml = this.renderCohortKeyboardTable({
