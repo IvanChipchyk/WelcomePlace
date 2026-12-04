@@ -753,13 +753,14 @@ const AdminMetricsView = {
     `;
   },
 
-  renderCohortKeyboardTable({ logs, studentsList, avatarByStudent, sortBy = 'student', sortDir = 'asc' }) {
+  renderCohortKeyboardTable({ logs, studentsList, avatarByStudent, sortBy = 'student', sortDir = 'asc', searchQuery = '' }) {
     const esc = this.escapeHtml;
     const typingLogs = logs.filter(l => this.classifyActivity(l) === 'typing');
+    const q = String(searchQuery || '').trim().toLowerCase();
     const names = Array.from(new Set([
       ...(studentsList || []).map(s => s.nickname),
       ...typingLogs.map(l => l.studentName).filter(Boolean)
-    ])).sort();
+    ])).filter(n => !q || String(n).toLowerCase().includes(q)).sort();
 
     if (names.length === 0) return '';
 
@@ -847,14 +848,15 @@ const AdminMetricsView = {
     `;
   },
 
-  renderCohortMouseTable({ logs, studentsList, avatarByStudent, sortBy = 'student', sortDir = 'asc' }) {
+  renderCohortMouseTable({ logs, studentsList, avatarByStudent, sortBy = 'student', sortDir = 'asc', searchQuery = '' }) {
     const esc = this.escapeHtml;
     const tracks = this.getMouseTracks();
     const mouseLogs = logs.filter(l => this.classifyActivity(l) === 'mouse');
+    const q = String(searchQuery || '').trim().toLowerCase();
     const names = Array.from(new Set([
       ...(studentsList || []).map(s => s.nickname),
       ...mouseLogs.map(l => l.studentName).filter(Boolean)
-    ])).sort();
+    ])).filter(n => !q || String(n).toLowerCase().includes(q)).sort();
 
     if (names.length === 0) return '';
 
@@ -942,14 +944,15 @@ const AdminMetricsView = {
     `;
   },
 
-  renderCohortOverallTable({ logs, studentsList, avatarByStudent, sortBy = 'student', sortDir = 'asc' }) {
+  renderCohortOverallTable({ logs, studentsList, avatarByStudent, sortBy = 'student', sortDir = 'asc', searchQuery = '' }) {
     const esc = this.escapeHtml;
     const allLogs = Array.isArray(logs) ? logs : [];
     const tracks = this.getMouseTracks();
+    const q = String(searchQuery || '').trim().toLowerCase();
     const names = Array.from(new Set([
       ...(studentsList || []).map(s => s.nickname),
       ...allLogs.map(l => l.studentName).filter(Boolean)
-    ])).sort();
+    ])).filter(n => !q || String(n).toLowerCase().includes(q)).sort();
 
     if (names.length === 0) return '';
 
@@ -1056,6 +1059,100 @@ const AdminMetricsView = {
                 ${this.renderSortableTh('Best WPM', 'bestWpm', sortBy, sortDir, 'App.toggleCohortSort')}
                 ${this.renderSortableTh('★ Total Stars', 'stars', sortBy, sortDir, 'App.toggleCohortSort')}
                 ${this.renderSortableTh('Total Time', 'time', sortBy, sortDir, 'App.toggleCohortSort')}
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+        </div>
+      </div>
+    `;
+  },
+
+  renderCohortQuizzesTable({ logs, studentsList, avatarByStudent, sortBy = 'student', sortDir = 'asc', searchQuery = '' }) {
+    const esc = this.escapeHtml;
+    const quizLogs = (Array.isArray(logs) ? logs : []).filter(l => this.classifyActivity(l) === 'quiz');
+    const q = String(searchQuery || '').trim().toLowerCase();
+    const names = Array.from(new Set([
+      ...(studentsList || []).map(s => s.nickname),
+      ...quizLogs.map(l => l.studentName).filter(Boolean)
+    ])).filter(n => !q || String(n).toLowerCase().includes(q)).sort();
+
+    if (names.length === 0) return '';
+
+    const dir = sortDir === 'asc' ? 1 : -1;
+    const rowsData = names.map((name) => {
+      const sLogs = quizLogs.filter(l => (l.studentName || '').toLowerCase() === name.toLowerCase());
+      const attempts = sLogs.length;
+      const passed = sLogs.filter(l => (Number(l.scorePercent) || 0) >= 70).length;
+      const avgScore = attempts > 0
+        ? Math.round(sLogs.reduce((s, l) => s + (Number(l.scorePercent) || 0), 0) / attempts)
+        : 0;
+      const totalTime = sLogs.reduce((s, l) => s + (Number(l.durationSeconds) || 0), 0);
+      return { name, attempts, passed, avgScore, totalTime };
+    });
+
+    rowsData.sort((a, b) => {
+      let cmp = 0;
+      if (sortBy === 'attempts') cmp = a.attempts - b.attempts;
+      else if (sortBy === 'passed') cmp = a.passed - b.passed;
+      else if (sortBy === 'avgScore') cmp = a.avgScore - b.avgScore;
+      else if (sortBy === 'time') cmp = a.totalTime - b.totalTime;
+      else cmp = a.name.localeCompare(b.name);
+      if (cmp !== 0) return cmp * dir;
+      return a.name.localeCompare(b.name);
+    });
+
+    const rowsHtml = rowsData.map((r) => {
+      const avId = (avatarByStudent && avatarByStudent.get(r.name.trim().toLowerCase())) || 'avatar_hijab_teal';
+      const avSvg = typeof AvatarsService !== 'undefined' ? AvatarsService.getSvgHtml(avId, 28) : '';
+
+      return `
+        <tr>
+          <td>
+            <button
+              type="button"
+              class="am-student-link-btn"
+              onclick="App.viewStudentCategoryMetrics('${encodeURIComponent(r.name)}', 'quiz')"
+            >
+              ${avSvg}
+              <span>${esc(r.name)}</span>
+            </button>
+          </td>
+          <td><strong>${r.attempts}</strong></td>
+          <td><strong>${r.passed}/${r.attempts}</strong></td>
+          <td>${r.attempts ? `<strong>${r.avgScore}%</strong>` : '—'}</td>
+          <td>${this.formatDuration(r.totalTime)}</td>
+          <td>
+            <button
+              type="button"
+              class="btn-secondary btn-sm"
+              onclick="App.viewStudentCategoryMetrics('${encodeURIComponent(r.name)}', 'quiz')"
+            >
+              📝 Open →
+            </button>
+          </td>
+        </tr>
+      `;
+    }).join('');
+
+    return `
+      <div class="table-card am-cohort-card">
+        <div class="table-card-head">
+          <div>
+            <h3>📝 Module Quizzes Summary by Student</h3>
+            <span>Click any student or 'Open →' to inspect individual quiz answers and dates</span>
+          </div>
+        </div>
+        <div class="table-scroll">
+          <table class="metrics-table am-cohort-table">
+            <thead>
+              <tr>
+                ${this.renderSortableTh('Student', 'student', sortBy, sortDir, 'App.toggleCohortSort')}
+                ${this.renderSortableTh('Quiz Attempts', 'attempts', sortBy, sortDir, 'App.toggleCohortSort')}
+                ${this.renderSortableTh('Passed (≥70%)', 'passed', sortBy, sortDir, 'App.toggleCohortSort')}
+                ${this.renderSortableTh('Avg Score', 'avgScore', sortBy, sortDir, 'App.toggleCohortSort')}
+                ${this.renderSortableTh('Time', 'time', sortBy, sortDir, 'App.toggleCohortSort')}
                 <th>Action</th>
               </tr>
             </thead>
@@ -1381,7 +1478,8 @@ const AdminMetricsView = {
         studentsList,
         avatarByStudent,
         sortBy: cohortSortBy,
-        sortDir: cohortSortDir
+        sortDir: cohortSortDir,
+        searchQuery
       });
     } else if (activeType === 'practice_mouse') {
       overviewHtml = this.renderCohortMouseTable({
@@ -1389,7 +1487,17 @@ const AdminMetricsView = {
         studentsList,
         avatarByStudent,
         sortBy: cohortSortBy,
-        sortDir: cohortSortDir
+        sortDir: cohortSortDir,
+        searchQuery
+      });
+    } else if (activeType === 'quiz') {
+      overviewHtml = this.renderCohortQuizzesTable({
+        logs: allLogs || filteredLogs,
+        studentsList,
+        avatarByStudent,
+        sortBy: cohortSortBy,
+        sortDir: cohortSortDir,
+        searchQuery
       });
     } else if (activeType === 'ALL') {
       overviewHtml = this.renderCohortOverallTable({
@@ -1397,8 +1505,23 @@ const AdminMetricsView = {
         studentsList,
         avatarByStudent,
         sortBy: cohortSortBy,
-        sortDir: cohortSortDir
+        sortDir: cohortSortDir,
+        searchQuery
       });
+    }
+
+    if (!isSingleStudent) {
+      return overviewHtml || `
+        <div class="table-card am-cohort-card">
+          <div class="empty-state">
+            <span class="empty-icon">🔍</span>
+            <strong class="text-strong">No student summary records match the active filters.</strong>
+            <p class="text-sm text-muted mt-4">
+              Try resetting your search or selecting a specific student above.
+            </p>
+          </div>
+        </div>
+      `;
     }
 
     const colCount = isSingleStudent ? 6 : 7;
