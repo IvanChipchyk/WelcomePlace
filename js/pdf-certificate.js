@@ -171,12 +171,14 @@
     let typingSummary;
     if (typeof AdminMetricsView !== 'undefined' && typeof AdminMetricsView.computeStudentTypingStats === 'function') {
       const stats = AdminMetricsView.computeStudentTypingStats(typingLogs);
+      const totalLessons = stats.totalLessons || 30;
+      const maxStars = stats.maxStars || (totalLessons * 5);
       typingSummary = {
         attempts: (stats.typingLogs && stats.typingLogs.length) || typingLogs.length,
         passedLessons: stats.passedLessons || 0,
-        totalLessons: 20,
+        totalLessons,
         starsEarned: stats.totalBestStars || 0,
-        maxStars: 100,
+        maxStars,
         avgWpm: stats.avgWpm || 0,
         bestWpm: stats.bestWpm || 0,
         avgAccuracy: stats.avgAcc || 0,
@@ -199,12 +201,16 @@
         }
         tSum += computeScorePercent(log);
       });
+      const fallbackTotalLessons =
+        (typeof TypingTrainer !== 'undefined' && Array.isArray(TypingTrainer.lessons) && TypingTrainer.lessons.length)
+          ? TypingTrainer.lessons.length
+          : 30;
       typingSummary = {
         attempts: typingLogs.length,
         passedLessons: 0,
-        totalLessons: 20,
+        totalLessons: fallbackTotalLessons,
         starsEarned: 0,
-        maxStars: 100,
+        maxStars: fallbackTotalLessons * 5,
         avgWpm: tWpmCount > 0 ? Math.round(tWpmSum / tWpmCount) : 0,
         bestWpm: tBestWpm,
         avgAccuracy: typingLogs.length > 0 ? Math.round(tSum / typingLogs.length) : 0,

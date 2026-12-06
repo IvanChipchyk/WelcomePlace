@@ -66,9 +66,22 @@ const AdminMetricsView = {
     return 'quiz';
   },
 
+  getTypingTotalLessons() {
+    return (typeof TypingTrainer !== 'undefined' && Array.isArray(TypingTrainer.lessons) && TypingTrainer.lessons.length)
+      ? TypingTrainer.lessons.length
+      : 30;
+  },
+
   extractTypingLessonNumber(log) {
-    const modId = String((log && log.moduleId) || '');
-    const idMatch = modId.match(/lab_typing_(\d+)/i);
+    const modId = String((log && log.moduleId) || '').trim();
+    if (modId && typeof TypingTrainer !== 'undefined' && Array.isArray(TypingTrainer.lessons)) {
+      const norm = modId.toLowerCase();
+      const idx = TypingTrainer.lessons.findIndex(
+        l => l && l.id && (`lab_typing_${l.id}`).toLowerCase() === norm
+      );
+      if (idx >= 0) return idx + 1;
+    }
+    const idMatch = modId.match(/^lab_typing_(\d+)$/i);
     if (idMatch) return Number(idMatch[1]);
     const title = String((log && log.moduleTitle) || '');
     const titleMatch = title.match(/Keyboard Lab:\s*(\d+)\./i);
@@ -341,7 +354,10 @@ const AdminMetricsView = {
 
     logs.forEach((log) => {
       const nameKey = String(log.studentName || '').trim().toLowerCase();
-      const actKey = String(log.moduleTitle || log.moduleId || 'evaluation').trim().toLowerCase();
+      const rawModId = String(log.moduleId || '').trim().toLowerCase();
+      const actKey = rawModId.startsWith('lab_typing_tc_')
+        ? rawModId
+        : String(log.moduleTitle || log.moduleId || 'evaluation').trim().toLowerCase();
       const rawKey = `${nameKey}__${actKey}`;
 
       if (!groupsMap.has(rawKey)) {
@@ -443,6 +459,7 @@ const AdminMetricsView = {
       let starsBestByLesson = new Map();
       const passedLessons = new Set();
 
+      const totalLessons = this.getTypingTotalLessons();
       logs.forEach((l) => {
         const meta = this.extractMetricsMeta(l);
         if (meta.wpm !== null) {
@@ -451,8 +468,13 @@ const AdminMetricsView = {
           if (meta.wpm > bestWpm) bestWpm = meta.wpm;
         }
         const lessonNum = this.extractTypingLessonNumber(l);
-        if ((Number(l.scorePercent) || 0) >= 70 && lessonNum) passedLessons.add(lessonNum);
-        const key = String(l.moduleTitle || l.moduleId || '').toLowerCase();
+        const rawMod = String(l.moduleId || '').trim().toLowerCase();
+        const key = rawMod.startsWith('lab_typing_tc_')
+          ? rawMod
+          : String(l.moduleTitle || l.moduleId || '').toLowerCase();
+        if ((Number(l.scorePercent) || 0) >= 70 && (lessonNum || key)) {
+          passedLessons.add(lessonNum || key);
+        }
         if (meta.stars !== null) {
           const prev = starsBestByLesson.get(key) || 0;
           if (meta.stars > prev) starsBestByLesson.set(key, meta.stars);
@@ -463,7 +485,7 @@ const AdminMetricsView = {
       const totalStars = Array.from(starsBestByLesson.values()).reduce((a, b) => a + b, 0);
 
       cards = [
-        { icon: '⌨️', tone: '', val: `${passedLessons.size}/20`, label: `Lessons (${totalAttempts} runs • ★${totalStars})` },
+        { icon: '⌨️', tone: '', val: `${passedLessons.size}/${totalLessons}`, label: `Lessons (${totalAttempts} runs • ★${totalStars})` },
         { icon: '⚡', tone: 'tone-success', val: wpmCnt ? `${avgWpm} / ${bestWpm}` : '—', label: 'Avg / Best WPM' },
         { icon: '🎯', tone: 'tone-success', val: `${avgScore}%`, label: 'Avg Accuracy' },
         { icon: '🕒', tone: 'tone-warning', val: this.formatDuration(totalTime), label: 'Total Keyboard Practice' }
@@ -510,7 +532,10 @@ const AdminMetricsView = {
 
   computeStudentTypingStats(logs) {
     const typingLogs = logs.filter(l => this.classifyActivity(l) === 'typing');
+    const totalLessons = this.getTypingTotalLessons();
+    const maxStars = totalLessons * 5;
     const heatmapBest = new Map();
+    const unmappedBest = new Map();
     let wpmSum = 0;
     let wpmCount = 0;
     let bestWpm = 0;
@@ -529,9 +554,9 @@ const AdminMetricsView = {
       }
 
       const lessonNum = this.extractTypingLessonNumber(l);
-      if (lessonNum && lessonNum >= 1 && lessonNum <= 20) {
+      const stars = meta.stars || 0;
+      if (lessonNum && lessonNum >= 1 && lessonNum <= totalLessons) {
         const prev = heatmapBest.get(lessonNum);
-        const stars = meta.stars || 0;
         if (!prev || score > prev.score || (score === prev.score && stars > prev.stars)) {
           heatmapBest.set(lessonNum, {
             score,
@@ -540,22 +565,34 @@ const AdminMetricsView = {
             title: l.moduleTitle || `Lesson ${lessonNum}`
           });
         }
+      } else {
+        const fbKey = String(l.moduleId || l.moduleTitle || `extra_${unmappedBest.size}`).toLowerCase();
+        const prev = unmappedBest.get(fbKey);
+        if (!prev || score > prev.score || (score === prev.score && stars > prev.stars)) {
+          unmappedBest.set(fbKey, { score, stars });
+        }
       }
     });
 
     let passedLessons = 0;
     let totalBestStars = 0;
-    for (let i = 1; i <= 20; i++) {
+    for (let i = 1; i <= totalLessons; i++) {
       const rec = heatmapBest.get(i);
       if (rec) {
         if (rec.score >= 70) passedLessons += 1;
         totalBestStars += rec.stars || 0;
       }
     }
+    unmappedBest.forEach((rec) => {
+      if (rec.score >= 70) passedLessons += 1;
+      totalBestStars += rec.stars || 0;
+    });
 
     return {
       typingLogs,
       heatmapBest,
+      totalLessons,
+      maxStars,
       passedLessons,
       totalBestStars,
       avgAcc: typingLogs.length ? Math.round(typingAccSum / typingLogs.length) : 0,
@@ -570,17 +607,25 @@ const AdminMetricsView = {
     const esc = this.escapeHtml;
     const stats = this.computeStudentTypingStats(allStudentLogs);
     const activeQuery = String(searchQuery || '').trim().toLowerCase();
+    const lessonsArr = (typeof TypingTrainer !== 'undefined' && Array.isArray(TypingTrainer.lessons))
+      ? TypingTrainer.lessons
+      : [];
 
     let tilesHtml = '';
-    for (let i = 1; i <= 20; i++) {
+    for (let i = 1; i <= stats.totalLessons; i++) {
       const rec = stats.heatmapBest.get(i);
-      const filterToken = `Keyboard Lab: ${i}.`;
+      const lessonDef = lessonsArr[i - 1];
+      const isGameSlot = Boolean(lessonDef && typeof TypingTrainer !== 'undefined' && TypingTrainer.isGameLesson(lessonDef));
+      const filterToken = lessonDef
+        ? lessonDef.title.replace(/^\d+\.\s*/, '')
+        : `Keyboard Lab: ${i}.`;
       const isSelected = activeQuery === filterToken.toLowerCase();
+      const slotLabel = lessonDef ? lessonDef.title : `Lesson ${i}`;
 
       if (!rec) {
         tilesHtml += `
-          <div class="am-keyboard-tile" title="Lesson ${i}: Not attempted yet">
-            <span class="am-kt-num">#${i}</span>
+          <div class="am-keyboard-tile ${isGameSlot ? 'is-game-slot' : ''}" title="${esc(slotLabel)}: Not attempted yet">
+            <span class="am-kt-num">${isGameSlot ? '🎮' : ''}#${i}</span>
             <span class="am-kt-score">—</span>
           </div>
         `;
@@ -590,11 +635,11 @@ const AdminMetricsView = {
         tilesHtml += `
           <button
             type="button"
-            class="am-keyboard-tile ${pass ? 'is-pass' : 'is-review'} ${isSelected ? 'is-selected' : ''}"
+            class="am-keyboard-tile ${isGameSlot ? 'is-game-slot' : ''} ${pass ? 'is-pass' : 'is-review'} ${isSelected ? 'is-selected' : ''}"
             title="${esc(tip)}"
-            onclick="App.filterMetricsByLesson('${filterToken}')"
+            onclick="App.filterMetricsByLesson('${esc(filterToken)}')"
           >
-            <span class="am-kt-num">#${i}</span>
+            <span class="am-kt-num">${isGameSlot ? '🎮' : ''}#${i}</span>
             <span class="am-kt-score">${rec.score}%</span>
             <span class="am-kt-wpm">${rec.wpm !== null ? `${rec.wpm}wpm` : '—'}</span>
           </button>
@@ -630,7 +675,7 @@ const AdminMetricsView = {
             <div>
               <h3>⌨️ ${esc(studentName)} — Keyboard Typing Analytics</h3>
               <div class="am-overview-sub">
-                <span>Passed: <strong>${stats.passedLessons}/20 lessons</strong></span>
+                <span>Passed: <strong>${stats.passedLessons}/${stats.totalLessons} lessons</strong></span>
                 <span>•</span>
                 <span>Avg: <strong>${stats.wpmCount ? `${stats.avgWpm} WPM` : '—'}</strong></span>
                 <span>•</span>
@@ -800,6 +845,8 @@ const AdminMetricsView = {
 
     if (names.length === 0) return '';
 
+    const totalLessons = this.getTypingTotalLessons();
+    const maxStars = totalLessons * 5;
     const dir = sortDir === 'asc' ? 1 : -1;
     const rowsData = names.map((name) => {
       const sLogs = typingLogs.filter(l => (l.studentName || '').toLowerCase() === name.toLowerCase());
@@ -836,11 +883,11 @@ const AdminMetricsView = {
               <span>${esc(name)}</span>
             </button>
           </td>
-          <td><strong>${st.passedLessons}/20</strong> <span class="cell-sub">(${st.typingLogs.length} runs)</span></td>
+          <td><strong>${st.passedLessons}/${totalLessons}</strong> <span class="cell-sub">(${st.typingLogs.length} runs)</span></td>
           <td>${st.wpmCount ? `<strong>${st.avgWpm} WPM</strong>` : '—'}</td>
           <td>${st.bestWpm ? `<strong>${st.bestWpm} WPM</strong>` : '—'}</td>
           <td>${st.typingLogs.length ? `${st.avgAcc}%` : '—'}</td>
-          <td><span class="am-chip am-chip-stars" title="Sum of best stars across all 20 Keyboard Lab lessons (max 100 ★)">★ ${st.totalBestStars} / 100</span></td>
+          <td><span class="am-chip am-chip-stars" title="Sum of best stars across all ${totalLessons} Keyboard Lab lessons (max ${maxStars} ★)">★ ${st.totalBestStars} / ${maxStars}</span></td>
           <td>${this.formatDuration(st.totalTime)}</td>
           <td>
             <button
@@ -860,7 +907,7 @@ const AdminMetricsView = {
         <div class="table-card-head">
           <div>
             <h3>⌨️ Keyboard Typing Summary by Student</h3>
-            <span>Click column headers to sort or click a student to open their 20-lesson grid</span>
+            <span>Click column headers to sort or click a student to open their ${totalLessons}-lesson grid</span>
           </div>
         </div>
         <div class="table-scroll">
@@ -992,6 +1039,8 @@ const AdminMetricsView = {
 
     if (names.length === 0) return '';
 
+    const totalLessons = this.getTypingTotalLessons();
+    const maxStars = totalLessons * 5;
     const dir = sortDir === 'asc' ? 1 : -1;
     const rowsData = names.map((name) => {
       const sLogs = allLogs.filter(l => (l.studentName || '').toLowerCase() === name.toLowerCase());
@@ -1052,13 +1101,13 @@ const AdminMetricsView = {
             </button>
           </td>
           <td><strong>${r.attempts}</strong></td>
-          <td><strong>${r.lessons}/20</strong></td>
+          <td><strong>${r.lessons}/${totalLessons}</strong></td>
           <td><strong>${r.tracks}/${tracks.length}</strong></td>
           <td>${r.attempts ? `<strong>${r.avgScore}%</strong>` : '—'}</td>
           <td>${r.wpmCount ? `<strong>${r.bestWpm}</strong> <span class="cell-sub">(${r.avgWpm} avg)</span>` : '—'}</td>
           <td>
-            <span class="am-chip am-chip-stars" title="Sum of best stars across all 20 Keyboard Lab lessons (max 100 ★)">
-              ★ ${r.stars} / 100
+            <span class="am-chip am-chip-stars" title="Sum of best stars across all ${totalLessons} Keyboard Lab lessons (max ${maxStars} ★)">
+              ★ ${r.stars} / ${maxStars}
             </span>
           </td>
           <td>${this.formatDuration(r.time)}</td>
@@ -1090,7 +1139,7 @@ const AdminMetricsView = {
         <div class="table-card-head">
           <div>
             <h3>🏆 Overall Student Summary &amp; Leaderboard</h3>
-            <span>Cumulative stars across 20 Keyboard lessons (max 100 ★) • Click any student or 'Open →' to view their daily chart</span>
+            <span>Cumulative stars across ${totalLessons} Keyboard lessons (max ${maxStars} ★) • Click any student or 'Open →' to view their daily chart</span>
           </div>
         </div>
         <div class="table-scroll">
@@ -1099,7 +1148,7 @@ const AdminMetricsView = {
               <tr>
                 ${this.renderSortableTh('Student', 'student', sortBy, sortDir, 'App.toggleCohortSort')}
                 ${this.renderSortableTh('Attempts', 'attempts', sortBy, sortDir, 'App.toggleCohortSort')}
-                ${this.renderSortableTh('Keyboard /20', 'lessons', sortBy, sortDir, 'App.toggleCohortSort')}
+                ${this.renderSortableTh(`Keyboard /${totalLessons}`, 'lessons', sortBy, sortDir, 'App.toggleCohortSort')}
                 ${this.renderSortableTh('Mouse /6', 'tracks', sortBy, sortDir, 'App.toggleCohortSort')}
                 ${this.renderSortableTh('Avg Score', 'avgScore', sortBy, sortDir, 'App.toggleCohortSort')}
                 ${this.renderSortableTh('Best WPM', 'bestWpm', sortBy, sortDir, 'App.toggleCohortSort')}
@@ -1225,24 +1274,32 @@ const AdminMetricsView = {
       });
     }
 
-    // 1. Keyboard Lab stats & 20-lesson heatmap
+    // 1. Keyboard Lab stats & lesson heatmap
     const kb = this.computeStudentTypingStats(logs);
+    const lessonsArr = (typeof TypingTrainer !== 'undefined' && Array.isArray(TypingTrainer.lessons))
+      ? TypingTrainer.lessons
+      : [];
     let heatmapHtml = '';
-    for (let i = 1; i <= 20; i++) {
+    for (let i = 1; i <= kb.totalLessons; i++) {
       const rec = kb.heatmapBest.get(i);
-      const filterToken = `Keyboard Lab: ${i}.`;
+      const lessonDef = lessonsArr[i - 1];
+      const isGameSlot = Boolean(lessonDef && typeof TypingTrainer !== 'undefined' && TypingTrainer.isGameLesson(lessonDef));
+      const filterToken = lessonDef
+        ? lessonDef.title.replace(/^\d+\.\s*/, '')
+        : `Keyboard Lab: ${i}.`;
       const isSelected = activeQuery === filterToken.toLowerCase();
+      const slotLabel = lessonDef ? lessonDef.title : `Lesson ${i}`;
       if (!rec) {
-        heatmapHtml += `<span class="am-heat-tile is-empty" title="Lesson ${i}: Not attempted yet">${i}</span>`;
+        heatmapHtml += `<span class="am-heat-tile is-empty ${isGameSlot ? 'is-game-slot' : ''}" title="${esc(slotLabel)}: Not attempted yet">${i}</span>`;
       } else {
         const pass = rec.score >= 70;
         const tip = `${rec.title} — Best: ${rec.score}%${rec.wpm !== null ? ` • ${rec.wpm} WPM` : ''}${rec.stars ? ` • ${rec.stars}★` : ''}. Click to filter/toggle.`;
         heatmapHtml += `
           <button
             type="button"
-            class="am-heat-tile ${pass ? 'is-pass' : 'is-review'} ${isSelected ? 'is-selected' : ''}"
+            class="am-heat-tile ${isGameSlot ? 'is-game-slot' : ''} ${pass ? 'is-pass' : 'is-review'} ${isSelected ? 'is-selected' : ''}"
             title="${esc(tip)}"
-            onclick="App.filterMetricsByLesson('${filterToken}')"
+            onclick="App.filterMetricsByLesson('${esc(filterToken)}')"
           >${i}</button>
         `;
       }
@@ -1364,7 +1421,7 @@ const AdminMetricsView = {
             <div class="am-cat-top">
               <span class="am-cat-title">⌨️ Keyboard Lab</span>
               <div class="row gap-sm">
-                <span class="am-cat-count">${kb.passedLessons}/20 passed</span>
+                <span class="am-cat-count">${kb.passedLessons}/${kb.totalLessons} passed</span>
                 <button type="button" class="am-cat-link-btn" onclick="App.setMetricFilter('type', 'practice_typing')">View →</button>
               </div>
             </div>

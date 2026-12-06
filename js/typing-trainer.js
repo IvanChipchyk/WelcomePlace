@@ -1,7 +1,7 @@
 /**
  * WelcomePlace - TypingClub-Style Interactive Keyboard Typing Studio
  * Combines TypingClub's clean UI, natural anatomical Bezier SVG hands,
- * progressive Typing Jungle 20-lesson path, and embedded arcade games starting at Lesson 4.
+ * Level 1 (21 progressive touch-typing drills) and Level 2 (9 arcade games).
  */
 
 const TypingTrainer = {
@@ -9,6 +9,7 @@ const TypingTrainer = {
   targetText: '',
   currentIndex: 0,
   mistakes: 0,
+  mistakeChars: {},
   totalKeystrokes: 0,
   streak: 0,
   bestStreak: 0,
@@ -18,6 +19,7 @@ const TypingTrainer = {
   soundEnabled: true,
   showHands: true,
   showKeyboard: true,
+  fontSizeLevel: 'md', // 'sm' | 'md' | 'lg'
   viewMode: 'practice', // 'practice' | 'map'
   mapFilter: 'all', // 'all' | 'games' | 'practice'
   charStatuses: [],
@@ -32,9 +34,13 @@ const TypingTrainer = {
   containerEl: null,
 
   lessons: [
-    // Unit 1: Home Row Foundations + Early Arcade Games (starting at Lesson 4!)
+    // =========================================================================
+    // LEVEL 1: CORE TOUCH-TYPING COURSE (Lessons 1–21)
+    // =========================================================================
+    // Unit 1: Home Row Foundations (7 lessons)
     {
       id: 'tc_01_fj',
+      level: 1,
       type: 'practice',
       unit: 'Unit 1 • Home Row Foundations',
       title: '1. Meet F & J',
@@ -44,23 +50,25 @@ const TypingTrainer = {
       targetWpm: 15,
       description: 'Rest your index fingers gently on the tactile bumps on F and J',
       fingerFocus: 'Index fingers stay anchored on F and J bumps',
-      text: 'fff jjj fjf jfj ff jj fj jf ff jj fjf jfj'
+      text: 'fff jjj fjf jfj fff jjj fjf jfj ff jj fj jf ff jj fjf jfj fff jjj fjf jfj ff jj fj jf fff jjj jfj fjf ff jj fj jf fff jjj fjf jfj ff jj fj jf ff jj fjf jfj fff jjj fjf'
     },
     {
       id: 'tc_02_fj_space',
+      level: 1,
       type: 'practice',
       unit: 'Unit 1 • Home Row Foundations',
-      title: '2. F, J & Spacebar',
+      title: '2. F, J & Spacebar Rhythm',
       badge: 'Practice',
       keysBadge: 'f  j  ␣',
       keysList: ['F', 'J', 'Space'],
       targetWpm: 18,
-      description: 'Tap the spacebar lightly with your thumb between letter groups',
-      fingerFocus: 'Keep your eyes up and strike Space with your thumb',
-      text: 'f j f j ff jj fj jf fff jjj fjf jfj fj jf'
+      description: 'Tap the spacebar lightly with your thumb between steady letter groups',
+      fingerFocus: 'Keep your eyes up and strike Space smoothly with your thumb',
+      text: 'f j f j ff jj fj jf fff jjj fjf jfj ff jj f j ff jj fjf jfj fff jjj fj jf f j ff jj ffff jjjj fjfj jfjf ff jj fj jf fff jjj fjf jfj fj jf f j ff jj fjf jfj fff jjj'
     },
     {
       id: 'tc_03_dk',
+      level: 1,
       type: 'practice',
       unit: 'Unit 1 • Home Row Foundations',
       title: '3. Add D & K',
@@ -68,15 +76,278 @@ const TypingTrainer = {
       keysBadge: 'd  k',
       keysList: ['D', 'K'],
       targetWpm: 18,
-      description: 'Introduce your middle fingers on D (left) and K (right)',
+      description: 'Introduce your middle fingers on D (left hand) and K (right hand)',
       fingerFocus: 'Left middle taps D, right middle taps K',
-      text: 'ddd kkk dkd kdk dd kk df jk fd kj df jk dk kd'
+      text: 'ddd kkk dkd kdk dd kk df jk fd kj df jk dk kd ddd kkk dkd kdk df jk fd kj ddf kkj fdk jdf ddd kkk dkd kdk dd kk df jk fd kj dk kd fjdk kdjf dd kk df jk fd kj dkd kdk'
     },
     {
-      id: 'tc_04_balloon_fjdk',
-      type: 'game_balloon',
+      id: 'tc_d_fjdk_review',
+      level: 1,
+      type: 'practice',
       unit: 'Unit 1 • Home Row Foundations',
-      title: '4. Balloon Valley: F J D K',
+      title: '4. Home Row Review: F J D K',
+      badge: 'Review',
+      keysBadge: 'f j d k',
+      keysList: ['F', 'J', 'D', 'K'],
+      targetWpm: 20,
+      description: 'Build rhythm and zero-look accuracy across index and middle fingers',
+      fingerFocus: 'Keep fingers curved gently above D, F, J, K',
+      text: 'fjdk kdjf dfjk kjfd fdf jkj dfd kjk ff dd jj kk fd jk df kj fjdk djkf kfjd dfjk fd kj ddff jjkk fj dk fdf jkj dfjk kjfd fjdk kdjf df df jk jk ff jj dd kk fjdk kdjf dfjk'
+    },
+    {
+      id: 'tc_05_sl',
+      level: 1,
+      type: 'practice',
+      unit: 'Unit 1 • Home Row Foundations',
+      title: '5. Add S & L',
+      badge: 'Intro',
+      keysBadge: 's  l',
+      keysList: ['S', 'L'],
+      targetWpm: 20,
+      description: 'Train your ring fingers on S (left) and L (right) and type first words',
+      fingerFocus: 'Left ring taps S, right ring taps L',
+      text: 'sss lll sls lsl ss ll sd kl ds lk sldk klds sad lad dad all fall sad lad dad all fall sldk klds sdf jkl sss lll sad lad dad all fall ask flask salad skill sad lad all fall'
+    },
+    {
+      id: 'tc_07_a_semi',
+      level: 1,
+      type: 'practice',
+      unit: 'Unit 1 • Home Row Foundations',
+      title: '6. Add A & Semicolon (;)',
+      badge: 'Intro',
+      keysBadge: 'a  ;',
+      keysList: ['A', ';'],
+      targetWpm: 22,
+      description: 'Activate your left and right pinky fingers on A and Semicolon (;)',
+      fingerFocus: 'Pinkies rest lightly on A and Semicolon (;)',
+      text: 'aaa ;;; a;a ;a; aa ;; asdf jkl; ;lkj fdsa ask all fall dad sad lad; asdf jkl; ask a lad; all fall sad; flask salad; a dad asks a lass; fdsa jkl; asdf ;lkj ask; all; fall;'
+    },
+    {
+      id: 'tc_09_gh',
+      level: 1,
+      type: 'practice',
+      unit: 'Unit 1 • Home Row Foundations',
+      title: '7. Reach for G & H + Home Mastery',
+      badge: 'Intro',
+      keysBadge: 'g  h',
+      keysList: ['G', 'H'],
+      targetWpm: 22,
+      description: 'Stretch index fingers inward for G and H, then return home to F and J',
+      fingerFocus: 'Left index reaches F -> G, right index reaches J -> H',
+      text: 'fgf jhj fg hj gh hg glad half flag dash sash hash ash gash hall shall glass flash; a glad lad has half a glass; dash half a flag; ask a glad dad; ash hall flash; fgf jhj gh hg glad half'
+    },
+
+    // Unit 2: Top Row Mastery (5 lessons)
+    {
+      id: 'tc_11_ei',
+      level: 1,
+      type: 'practice',
+      unit: 'Unit 2 • Top Row Mastery',
+      title: '8. Top Row E & I',
+      badge: 'Intro',
+      keysBadge: 'e  i',
+      keysList: ['E', 'I'],
+      targetWpm: 23,
+      description: 'Reach straight up with middle fingers from D -> E and K -> I',
+      fingerFocus: 'Left middle reaches D -> E, right middle reaches K -> I',
+      text: 'ded kik de ki ei ie see side life file like desk sail deal feel heal lead idea hide kids; he is glad; she likes a safe side; i see a file desk; she said hi; deal like a kid; ded kik'
+    },
+    {
+      id: 'tc_d_ru',
+      level: 1,
+      type: 'practice',
+      unit: 'Unit 2 • Top Row Mastery',
+      title: '9. Top Row R & U',
+      badge: 'Intro',
+      keysBadge: 'r  u',
+      keysList: ['R', 'U'],
+      targetWpm: 24,
+      description: 'Reach up with your index fingers from F -> R and J -> U',
+      fingerFocus: 'Left index reaches F -> R, right index reaches J -> U',
+      text: 'frf juj fr ju ru ur red fur rug user sure rule fire true jar far dear hear read ride; her dark red rug is near a jar; our full rule is clear; she is sure he heard her; frf juj rule fire'
+    },
+    {
+      id: 'tc_d_ty',
+      level: 1,
+      type: 'practice',
+      unit: 'Unit 2 • Top Row Mastery',
+      title: '10. Top Row T & Y',
+      badge: 'Intro',
+      keysBadge: 't  y',
+      keysList: ['T', 'Y'],
+      targetWpm: 24,
+      description: 'Practice the center top-row stretch with F -> T and J -> Y',
+      fingerFocus: 'Stretch index fingers diagonally to T and Y without moving wrists',
+      text: 'ftf jyj ft jy ty yt try stay they that this year yes day say key sky city duty study; today they try a steady walk; stay safe yesterday; she feels ready to study the early list; ftf jyj'
+    },
+    {
+      id: 'tc_d_wo',
+      level: 1,
+      type: 'practice',
+      unit: 'Unit 2 • Top Row Mastery',
+      title: '11. Top Row W & O',
+      badge: 'Intro',
+      keysBadge: 'w  o',
+      keysList: ['W', 'O'],
+      targetWpm: 25,
+      description: 'Train ring fingers to lift cleanly from S -> W and L -> O',
+      fingerFocus: 'Left ring reaches S -> W, right ring reaches L -> O',
+      text: 'sws lol sw lo wo ow work word wood slow look good door road west east flow grow show; follow our good work today; we look for slow steady flow; two older workers showed you the way; sws lol'
+    },
+    {
+      id: 'tc_13_top_full',
+      level: 1,
+      type: 'practice',
+      unit: 'Unit 2 • Top Row Mastery',
+      title: '12. Top Row Q & P + Upper Review',
+      badge: 'Review',
+      keysBadge: 'q p + top',
+      keysList: ['Q', 'P', 'Top Row'],
+      targetWpm: 25,
+      description: 'Reach pinky fingers to Q and P and tie the entire top & home rows together',
+      fingerFocus: 'Left pinky taps Q, right pinky taps P while keeping elbows relaxed',
+      text: 'aqa ;p; qp pq quit quiet quick quite play help stop step hope paper power port post; please keep quiet for our quick post; people help prepare proper work; your quiet effort pays well; qp pq'
+    },
+
+    // Unit 3: Bottom Row & Full Alphabet (5 lessons)
+    {
+      id: 'tc_d_vm',
+      level: 1,
+      type: 'practice',
+      unit: 'Unit 3 • Bottom Row & Alphabet',
+      title: '13. Bottom Row V & M',
+      badge: 'Intro',
+      keysBadge: 'v  m',
+      keysList: ['V', 'M'],
+      targetWpm: 25,
+      description: 'Curl your index fingers downward from F -> V and J -> M',
+      fingerFocus: 'Left index taps V, right index taps M and returns home',
+      text: 'fvf jmj fv jm vm mv move very view give live have make home time team warm same room; we make time to move from a warm home; every team may save more room; give me a quiet view today; fvf jmj'
+    },
+    {
+      id: 'tc_d_c_comma',
+      level: 1,
+      type: 'practice',
+      unit: 'Unit 3 • Bottom Row & Alphabet',
+      title: '14. Bottom Row C & Comma (,)',
+      badge: 'Intro',
+      keysBadge: 'c  ,',
+      keysList: ['C', ','],
+      targetWpm: 26,
+      description: 'Curl middle fingers gently down from D -> C and K -> Comma (,)',
+      fingerFocus: 'Left middle reaches C, right middle reaches Comma (,)',
+      text: 'dcd k,k dc k, care calm come city code card call case, cold, mild, clear, safe, true; we call the city clinic, get a clear card, check our care list, and come home safely; dcd k,k care, city,'
+    },
+    {
+      id: 'tc_d_bn',
+      level: 1,
+      type: 'practice',
+      unit: 'Unit 3 • Bottom Row & Alphabet',
+      title: '15. Bottom Row B & N',
+      badge: 'Intro',
+      keysBadge: 'b  n',
+      keysList: ['B', 'N'],
+      targetWpm: 26,
+      description: 'Master the center bottom-row reach from F -> B and J -> N',
+      fingerFocus: 'Left index reaches B, right index reaches N cleanly',
+      text: 'fbf jnj fb jn bn nb bank book bus blue best name near need note nice open learn sign; a new bank near the bus line opens soon; been reading a good blue book on a bright morning; fbf jnj bank'
+    },
+    {
+      id: 'tc_15_bottom_row',
+      level: 1,
+      type: 'practice',
+      unit: 'Unit 3 • Bottom Row & Alphabet',
+      title: '16. Bottom Row Z, X & Period (.)',
+      badge: 'Intro',
+      keysBadge: 'z x .',
+      keysList: ['Z', 'X', '.'],
+      targetWpm: 26,
+      description: 'Complete the full alphabet using pinkies and ring fingers for Z, X and Period (.)',
+      fingerFocus: 'Left pinky taps Z, left ring taps X, right ring taps Period (.)',
+      text: 'aza sxs l.l zx .x zero zone zoom size text next box exact exit mix fix. we examine the next size box. take the exact exit near the quiet zone. pack extra coats before the cold winter arrives.'
+    },
+    {
+      id: 'tc_d_slash_alpha',
+      level: 1,
+      type: 'practice',
+      unit: 'Unit 3 • Bottom Row & Alphabet',
+      title: '17. Full Alphabet Fluency & Slash (/)',
+      badge: 'Review',
+      keysBadge: 'a–z  /',
+      keysList: ['Full Alphabet', '/'],
+      targetWpm: 27,
+      description: 'Build smooth all-letter fluency plus forward slash (/) with right pinky',
+      fingerFocus: 'Keep a steady cadence across every letter from A to Z',
+      text: ';/; a/b and/or yes/no day/night. the quick brown fox jumps over the lazy dog. practice daily with calm focus and zero rush. every clear habit helps you type faster, read signs, and write emails/notes.'
+    },
+
+    // Unit 4: Capitals, Numbers & Real-World Canada (4 lessons)
+    {
+      id: 'tc_17_canadian_words',
+      level: 1,
+      type: 'practice',
+      unit: 'Unit 4 • Capitals, Numbers & Canada',
+      title: '18. Everyday Canadian Words',
+      badge: 'Practice',
+      keysBadge: 'a–z flow',
+      keysList: ['All Letters', 'Space'],
+      targetWpm: 27,
+      description: 'Build natural rhythm across high-frequency community words used in Canada',
+      fingerFocus: 'Read one word ahead while your fingers follow muscle memory',
+      text: 'welcome canada hello please thank you library clinic school bus subway safe home grocery pharmacy service bank card winter coat maple leaf neighbor weather address phone email appointment schedule'
+    },
+    {
+      id: 'tc_18_shift_capitals',
+      level: 1,
+      type: 'practice',
+      unit: 'Unit 4 • Capitals, Numbers & Canada',
+      title: '19. Shift Key & Canadian Cities',
+      badge: 'Shift',
+      keysBadge: '⇧ A–Z',
+      keysList: ['Left Shift', 'Right Shift'],
+      targetWpm: 28,
+      description: 'Hold the opposite pinky on Shift to capitalize Canadian cities and languages',
+      fingerFocus: 'Right Shift for left-hand capitals; Left Shift for right-hand capitals',
+      text: 'Canada Ottawa Ontario Toronto Montreal Vancouver Calgary Edmonton Winnipeg Halifax Quebec English French. My new neighbor visits Ottawa and Toronto in May, then flies west to Calgary and Vancouver next fall.'
+    },
+    {
+      id: 'tc_d_numbers_hotlines',
+      level: 1,
+      type: 'practice',
+      unit: 'Unit 4 • Capitals, Numbers & Canada',
+      title: '20. Top Number Row & Hotlines',
+      badge: 'Numbers',
+      keysBadge: '1 2 ... 0',
+      keysList: ['Digits 0-9', 'Shift'],
+      targetWpm: 26,
+      description: 'Reach cleanly to the top number row to type essential Canadian service numbers',
+      fingerFocus: 'Reach straight up to numbers 1-0 and return promptly to the home row',
+      text: '11 22 33 44 55 66 77 88 99 00. Call 911 for police, fire, or medical emergencies. Call 811 for nurse advice, 211 for community help, and 311 for city services. Room 204, Unit 15, Bus 85, Gate 7, Zone 4.'
+    },
+    {
+      id: 'tc_d_canada_paragraphs',
+      level: 1,
+      type: 'practice',
+      unit: 'Unit 4 • Capitals, Numbers & Canada',
+      title: '21. Canadian Sentences & Forms',
+      badge: 'Mastery',
+      keysBadge: '⇧ . , 0–9',
+      keysList: ['Full Mastery', 'Canada'],
+      targetWpm: 30,
+      description: 'Type realistic Canadian sentences combining capitals, punctuation, dates, and postal codes',
+      fingerFocus: 'Maintain upright posture, even tempo, and minimal Backspace corrections',
+      text: 'Welcome to Canada! Please check your transit card before boarding Bus 14 at 8:30. Our public library in Ottawa, ON K1A 0B1 opens at 9:00 on Monday. Send your updated resume and contact form before May 25, and keep practicing every day!'
+    },
+
+    // =========================================================================
+    // LEVEL 2: ARCADE GAMES & SPEED CHALLENGES (Lessons 22–30)
+    // =========================================================================
+    {
+      id: 'tc_04_balloon_fjdk',
+      level: 2,
+      type: 'game_balloon',
+      unit: 'Level 2 • Arcade Games & Speed Challenges',
+      title: '22. Balloon Valley: F J D K',
       badge: '🎮 Game',
       keysBadge: '🎈 f j d k',
       keysList: ['F', 'J', 'D', 'K'],
@@ -88,23 +359,11 @@ const TypingTrainer = {
       text: ''
     },
     {
-      id: 'tc_05_sl',
-      type: 'practice',
-      unit: 'Unit 1 • Home Row Foundations',
-      title: '5. Add S & L',
-      badge: 'Intro',
-      keysBadge: 's  l',
-      keysList: ['S', 'L'],
-      targetWpm: 20,
-      description: 'Train your ring fingers on S (left) and L (right)',
-      fingerFocus: 'Left ring taps S, right ring taps L',
-      text: 'sss lll sls lsl ss ll sd kl ds lk sldk klds'
-    },
-    {
       id: 'tc_06_frog_sdfjkl',
+      level: 2,
       type: 'game_frog',
-      unit: 'Unit 1 • Home Row Foundations',
-      title: '6. Jungle Frog Jump: Home Row',
+      unit: 'Level 2 • Arcade Games & Speed Challenges',
+      title: '23. Jungle Frog Jump: Home Row',
       badge: '🎮 Game',
       keysBadge: '🐸 s d f j k l',
       keysList: ['S', 'D', 'F', 'J', 'K', 'L'],
@@ -116,23 +375,11 @@ const TypingTrainer = {
       text: ''
     },
     {
-      id: 'tc_07_a_semi',
-      type: 'practice',
-      unit: 'Unit 1 • Home Row Foundations',
-      title: '7. Add A & ;',
-      badge: 'Intro',
-      keysBadge: 'a  ;',
-      keysList: ['A', ';'],
-      targetWpm: 22,
-      description: 'Activate your left and right pinky fingers on A and ;',
-      fingerFocus: 'Pinkies rest lightly on A and Semicolon (;)',
-      text: 'aaa ;;; a;a ;a; aa ;; asdf jkl; ;lkj fdsa ask all fall'
-    },
-    {
       id: 'tc_08_falling_home',
+      level: 2,
       type: 'game_falling',
-      unit: 'Unit 1 • Home Row Foundations',
-      title: '8. Falling Meteors: Home Row',
+      unit: 'Level 2 • Arcade Games & Speed Challenges',
+      title: '24. Falling Meteors: Home Row',
       badge: '🎮 Game',
       keysBadge: '☄️ a–;',
       keysList: ['A', 'S', 'D', 'F', 'J', 'K', 'L', ';'],
@@ -144,23 +391,11 @@ const TypingTrainer = {
       text: ''
     },
     {
-      id: 'tc_09_gh',
-      type: 'practice',
-      unit: 'Unit 1 • Home Row Foundations',
-      title: '9. Reach for G & H',
-      badge: 'Intro',
-      keysBadge: 'g  h',
-      keysList: ['G', 'H'],
-      targetWpm: 24,
-      description: 'Stretch index fingers inward for G and H, then return to F and J',
-      fingerFocus: 'Left index reaches F -> G, right index reaches J -> H',
-      text: 'fgf jhj fg hj gh hg glad half flag dash sash hash ash'
-    },
-    {
       id: 'tc_10_defense_home',
+      level: 2,
       type: 'game_defense',
-      unit: 'Unit 1 • Home Row Foundations',
-      title: '10. Orchard Defense: Home Words',
+      unit: 'Level 2 • Arcade Games & Speed Challenges',
+      title: '25. Orchard Defense: Home Words',
       badge: '🎮 Game',
       keysBadge: '🦝 a–; + g h',
       keysList: ['G', 'H', 'Home Row'],
@@ -171,26 +406,12 @@ const TypingTrainer = {
       fingerFocus: 'Lock onto the closest critter first and complete its word',
       text: ''
     },
-
-    // Unit 2: Top Row Reach
-    {
-      id: 'tc_11_ei',
-      type: 'practice',
-      unit: 'Unit 2 • Top Row Reach',
-      title: '11. Top Row E & I',
-      badge: 'Intro',
-      keysBadge: 'e  i',
-      keysList: ['E', 'I'],
-      targetWpm: 25,
-      description: 'Reach straight up with middle fingers from D -> E and K -> I',
-      fingerFocus: 'Left middle reaches E, right middle reaches I',
-      text: 'ded kik de ki ei ie see side life file like desk sail'
-    },
     {
       id: 'tc_12_balloon_top',
+      level: 2,
       type: 'game_balloon',
-      unit: 'Unit 2 • Top Row Reach',
-      title: '12. Sky Words: E I R U',
+      unit: 'Level 2 • Arcade Games & Speed Challenges',
+      title: '26. Sky Words: E I R U',
       badge: '🎮 Game',
       keysBadge: '🎈 e i r u',
       keysList: ['E', 'I', 'R', 'U'],
@@ -202,23 +423,11 @@ const TypingTrainer = {
       text: ''
     },
     {
-      id: 'tc_13_top_full',
-      type: 'practice',
-      unit: 'Unit 2 • Top Row Reach',
-      title: '13. Full Top Row (T Y Q W O P)',
-      badge: 'Intro',
-      keysBadge: 'q w t y o p',
-      keysList: ['Q', 'W', 'T', 'Y', 'O', 'P'],
-      targetWpm: 26,
-      description: 'Coordinate all upper-row letters for smooth everyday words',
-      fingerFocus: 'Outer fingers reach smoothly up for Q, W, O, P',
-      text: 'ftf jyj try stay city work word port power quick quiet help type'
-    },
-    {
       id: 'tc_14_frog_top',
+      level: 2,
       type: 'game_frog',
-      unit: 'Unit 2 • Top Row Reach',
-      title: '14. River Sprint: Top Row',
+      unit: 'Level 2 • Arcade Games & Speed Challenges',
+      title: '27. River Sprint: Top Row',
       badge: '🎮 Game',
       keysBadge: '🐸 top row',
       keysList: ['Top Row', 'Home Row'],
@@ -229,26 +438,12 @@ const TypingTrainer = {
       fingerFocus: 'Keep a steady cadence word after word',
       text: ''
     },
-
-    // Unit 3: Bottom Row Keys
-    {
-      id: 'tc_15_bottom_row',
-      type: 'practice',
-      unit: 'Unit 3 • Bottom Row Keys',
-      title: '15. Bottom Row (Z X C V B N M)',
-      badge: 'Intro',
-      keysBadge: 'z x c v b n m',
-      keysList: ['Z', 'X', 'C', 'V', 'B', 'N', 'M', '.'],
-      targetWpm: 27,
-      description: 'Curl your fingers gently downward to complete the full alphabet',
-      fingerFocus: 'Avoid shifting wrists downward — curl individual fingers cleanly',
-      text: 'can man van cab main calm name bank, zoom exact size box next.'
-    },
     {
       id: 'tc_16_falling_canada',
+      level: 2,
       type: 'game_falling',
-      unit: 'Unit 3 • Bottom Row Keys',
-      title: '16. Meteor Shower: Full Alphabet',
+      unit: 'Level 2 • Arcade Games & Speed Challenges',
+      title: '28. Meteor Shower: Full Alphabet',
       badge: '🎮 Game',
       keysBadge: '☄️ a–z words',
       keysList: ['Full Alphabet'],
@@ -259,41 +454,12 @@ const TypingTrainer = {
       fingerFocus: 'All 10 fingers work together across top, home & bottom rows',
       text: ''
     },
-
-    // Unit 4: Canadian Vocabulary & Shift Capitals
-    {
-      id: 'tc_17_canadian_words',
-      type: 'practice',
-      unit: 'Unit 4 • Everyday Canada & Shift',
-      title: '17. Everyday Canadian Words',
-      badge: 'Practice',
-      keysBadge: 'a–z flow',
-      keysList: ['All Letters', 'Space'],
-      targetWpm: 28,
-      description: 'Build comfortable flow across essential newcomer vocabulary',
-      fingerFocus: 'Look ahead one word while your hands follow muscle memory',
-      text: 'welcome canada hello please thank you library clinic school bus subway safe home'
-    },
-    {
-      id: 'tc_18_shift_capitals',
-      type: 'practice',
-      unit: 'Unit 4 • Everyday Canada & Shift',
-      title: '18. Shift Key & Canadian Cities',
-      badge: 'Shift',
-      keysBadge: '⇧ A–Z',
-      keysList: ['Left Shift', 'Right Shift'],
-      targetWpm: 28,
-      description: 'Hold the opposite pinky on Shift to capitalize Canadian cities',
-      fingerFocus: 'Right Shift for left-hand capitals; Left Shift for right-hand capitals',
-      text: 'Canada Ottawa Ontario Toronto Montreal Vancouver Calgary Edmonton English French'
-    },
-
-    // Unit 5: Numbers, Hotlines & Arcade Boss Challenge
     {
       id: 'tc_19_defense_hotlines',
+      level: 2,
       type: 'game_defense',
-      unit: 'Unit 5 • Numbers & Digital Life',
-      title: '19. City Defenders: 911 & Cities',
+      unit: 'Level 2 • Arcade Games & Speed Challenges',
+      title: '29. City Defenders: 911 & Cities',
       badge: '🎮 Game',
       keysBadge: '🏰 911 / ⇧',
       keysList: ['Numbers', 'Shift'],
@@ -306,9 +472,10 @@ const TypingTrainer = {
     },
     {
       id: 'tc_20_frog_express',
+      level: 2,
       type: 'game_frog',
-      unit: 'Unit 5 • Numbers & Digital Life',
-      title: '20. Trans-Canada Express',
+      unit: 'Level 2 • Arcade Games & Speed Challenges',
+      title: '30. Trans-Canada Express',
       badge: '🏆 Boss',
       keysBadge: '🍁 K1A 0B1',
       keysList: ['Shift', 'Digits', 'Canada'],
@@ -320,6 +487,15 @@ const TypingTrainer = {
       text: ''
     }
   ],
+
+  escapeHtml(value) {
+    return String(value == null ? '' : value)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  },
 
   isGameLesson(lesson) {
     return Boolean(lesson && typeof lesson.type === 'string' && lesson.type.startsWith('game_'));
@@ -337,6 +513,7 @@ const TypingTrainer = {
     this.currentHasError = false;
     this.currentIndex = 0;
     this.mistakes = 0;
+    this.mistakeChars = {};
     this.totalKeystrokes = 0;
     this.streak = 0;
     this.bestStreak = 0;
@@ -420,6 +597,28 @@ const TypingTrainer = {
     if (this.activeLessonIndex < this.lessons.length - 1) {
       this.init(null, this.activeLessonIndex + 1);
     }
+  },
+
+  prevLesson() {
+    this.cleanupTimers();
+    if (this.activeLessonIndex > 0) {
+      this.init(null, this.activeLessonIndex - 1);
+    }
+  },
+
+  cycleFontSize() {
+    const order = ['sm', 'md', 'lg'];
+    const labels = { sm: 'A-', md: 'Aa', lg: 'A+' };
+    const idx = order.indexOf(this.fontSizeLevel);
+    this.fontSizeLevel = order[(idx + 1) % order.length];
+    const promptBox = document.getElementById('typing-prompt-box');
+    if (promptBox) {
+      order.forEach(sz => promptBox.classList.remove(`tc-font-${sz}`));
+      promptBox.classList.add(`tc-font-${this.fontSizeLevel}`);
+    }
+    const fontBtn = document.getElementById('typing-font-btn');
+    if (fontBtn) fontBtn.textContent = labels[this.fontSizeLevel];
+    this.renderPromptText();
   },
 
   openLessonMap() {
@@ -879,6 +1078,9 @@ const TypingTrainer = {
     } else {
       this.currentHasError = true;
       this.mistakes++;
+      if (expectedChar) {
+        this.mistakeChars[expectedChar] = (this.mistakeChars[expectedChar] || 0) + 1;
+      }
       this.streak = 0;
       this.playKeySound(true);
       this.flashWrongKey(e.code);
@@ -972,6 +1174,21 @@ const TypingTrainer = {
       starsShowcase += `<span class="tc-star-icon ${s <= rating.stars ? 'lit' : ''}">★</span>`;
     }
 
+    const topProblemKeys = Object.entries(this.mistakeChars || {})
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 3);
+    const problemKeysHtml = topProblemKeys.length > 0
+      ? `
+        <div class="tc-mistake-tip">
+          🔍 Keys to review:
+          ${topProblemKeys.map(([ch, cnt]) => {
+            const label = ch === ' ' ? 'Space' : this.escapeHtml(ch);
+            return `<span class="tc-keycap-tag">${label} <small>(${cnt}×)</small></span>`;
+          }).join(' ')}
+        </div>
+      `
+      : '';
+
     container.innerHTML = `
       <div class="tc-results-card">
         <div class="tc-stars-showcase" aria-label="${rating.stars} out of 5 stars">
@@ -1007,6 +1224,8 @@ const TypingTrainer = {
           ${gameStats ? `<span class="stat-pill">❤️ Hearts Left: ${gameStats.heartsLeft}</span>` : `<span class="stat-pill">⏱️ Time: ${duration}s</span>`}
         </div>
 
+        ${problemKeysHtml}
+
         <div class="tc-results-actions">
           ${this.activeLessonIndex < this.lessons.length - 1 ? `
             <button type="button" class="btn-primary is-success" onclick="TypingTrainer.nextLesson()">
@@ -1035,59 +1254,100 @@ const TypingTrainer = {
     const totalGames = this.lessons.filter(l => this.isGameLesson(l)).length;
     const totalPractice = this.lessons.length - totalGames;
 
-    const unitNames = [];
-    this.lessons.forEach(l => {
-      if (!unitNames.includes(l.unit)) unitNames.push(l.unit);
-    });
+    const levels = [
+      {
+        num: 1,
+        title: 'Level 1 • Touch Typing Foundations & Mastery',
+        subtitle: `${totalPractice} progressive TypingClub lessons from home row to full Canadian sentences`,
+        isLevel2: false
+      },
+      {
+        num: 2,
+        title: 'Level 2 • Arcade Games & Speed Challenges',
+        subtitle: `${totalGames} interactive typing games unlocked once you build your touch-typing foundation`,
+        isLevel2: true
+      }
+    ];
 
-    const unitsHtml = unitNames.map(unitName => {
-      const unitLessons = this.lessons
+    const renderTilesForItems = (items) => items.map(({ lesson, idx }) => {
+      const p = progressMap[lesson.id];
+      const stars = p ? (p.stars || 0) : 0;
+      const isCurrent = idx === this.activeLessonIndex;
+      const isCompleted = stars > 0;
+      const isPlatinum = Boolean(p && p.accuracy === 100 && stars === 5);
+      const isGame = this.isGameLesson(lesson);
+      return `
+        <button
+          type="button"
+          class="tc-lesson-tile ${isGame ? 'is-game' : ''} ${isCompleted ? 'is-completed' : ''} ${isCurrent ? 'is-current' : ''}"
+          onclick="TypingTrainer.selectLesson(${idx})"
+        >
+          <div class="tc-tile-top">
+            <span class="tc-tile-num">#${String(idx + 1).padStart(2, '0')} ${isPlatinum ? '💎' : (isCompleted ? '✓' : '')}</span>
+            <span class="tc-tile-badge ${isGame ? 'badge-game' : ''}">${lesson.badge}</span>
+          </div>
+          <div class="tc-tile-keys">${this.escapeHtml(lesson.keysBadge)}</div>
+          <div class="tc-tile-title">${this.escapeHtml(lesson.title.replace(/^\d+\.\s*/, ''))}</div>
+          <div class="tc-tile-footer">
+            <span class="tc-tile-stars">${this.renderStarsHtml(stars)}</span>
+            ${p && p.wpm ? `<span class="tc-tile-wpm">${p.wpm} WPM</span>` : `<span class="tc-tile-goal">${lesson.targetWpm} WPM goal</span>`}
+          </div>
+        </button>
+      `;
+    }).join('');
+
+    const levelsHtml = levels.map(lvl => {
+      const levelItems = this.lessons
         .map((lesson, idx) => ({ lesson, idx }))
-        .filter(item => item.lesson.unit === unitName)
+        .filter(item => (item.lesson.level || (this.isGameLesson(item.lesson) ? 2 : 1)) === lvl.num)
         .filter(item => {
           if (this.mapFilter === 'games') return this.isGameLesson(item.lesson);
           if (this.mapFilter === 'practice') return !this.isGameLesson(item.lesson);
           return true;
         });
 
-      if (unitLessons.length === 0) return '';
+      if (levelItems.length === 0) return '';
 
-      const completedInUnit = unitLessons.filter(item => progressMap[item.lesson.id] && progressMap[item.lesson.id].stars > 0).length;
+      const levelCompleted = levelItems.filter(item => progressMap[item.lesson.id] && progressMap[item.lesson.id].stars > 0).length;
+      const levelPct = Math.round((levelCompleted / levelItems.length) * 100);
+
+      const unitNames = [];
+      levelItems.forEach(item => {
+        if (!unitNames.includes(item.lesson.unit)) unitNames.push(item.lesson.unit);
+      });
+
+      const unitsHtml = unitNames.map(unitName => {
+        const unitLessons = levelItems.filter(item => item.lesson.unit === unitName);
+        const completedInUnit = unitLessons.filter(item => progressMap[item.lesson.id] && progressMap[item.lesson.id].stars > 0).length;
+        return `
+          <div class="tc-unit-section">
+            <div class="tc-unit-header">
+              <span>${this.escapeHtml(unitName)}</span>
+              <span class="tc-unit-count">${completedInUnit} / ${unitLessons.length} completed</span>
+            </div>
+            <div class="tc-lessons-grid">
+              ${renderTilesForItems(unitLessons)}
+            </div>
+          </div>
+        `;
+      }).join('');
 
       return `
-        <div class="tc-unit-section">
-          <div class="tc-unit-header">
-            <span>${unitName}</span>
-            <span class="tc-unit-count">${completedInUnit} / ${unitLessons.length} completed</span>
+        <section class="tc-level-group ${lvl.isLevel2 ? 'is-level-2' : ''}">
+          <div class="tc-level-banner ${lvl.isLevel2 ? 'is-level-2' : ''}">
+            <div>
+              <h3 class="tc-level-title">${lvl.title}</h3>
+              <p class="tc-level-sub">${lvl.subtitle}</p>
+            </div>
+            <div class="tc-level-progress-meta">
+              <span><strong>${levelCompleted}/${levelItems.length}</strong> completed (${levelPct}%)</span>
+              <div class="tc-level-progress-bar">
+                <div class="tc-level-progress-fill" style="width: ${levelPct}%;"></div>
+              </div>
+            </div>
           </div>
-          <div class="tc-lessons-grid">
-            ${unitLessons.map(({ lesson, idx }) => {
-              const p = progressMap[lesson.id];
-              const stars = p ? (p.stars || 0) : 0;
-              const isCurrent = idx === this.activeLessonIndex;
-              const isCompleted = stars > 0;
-              const isGame = this.isGameLesson(lesson);
-              return `
-                <button
-                  type="button"
-                  class="tc-lesson-tile ${isGame ? 'is-game' : ''} ${isCompleted ? 'is-completed' : ''} ${isCurrent ? 'is-current' : ''}"
-                  onclick="TypingTrainer.selectLesson(${idx})"
-                >
-                  <div class="tc-tile-top">
-                    <span class="tc-tile-num">#${String(idx + 1).padStart(2, '0')}</span>
-                    <span class="tc-tile-badge ${isGame ? 'badge-game' : ''}">${lesson.badge}</span>
-                  </div>
-                  <div class="tc-tile-keys">${lesson.keysBadge}</div>
-                  <div class="tc-tile-title">${lesson.title.replace(/^\d+\.\s*/, '')}</div>
-                  <div class="tc-tile-footer">
-                    <span class="tc-tile-stars">${this.renderStarsHtml(stars)}</span>
-                    ${p && p.wpm ? `<span class="tc-tile-wpm">${p.wpm} WPM</span>` : ''}
-                  </div>
-                </button>
-              `;
-            }).join('')}
-          </div>
-        </div>
+          ${unitsHtml}
+        </section>
       `;
     }).join('');
 
@@ -1095,21 +1355,21 @@ const TypingTrainer = {
       <div class="tc-map-shell">
         <div class="tc-map-header">
           <div>
-            <h2 class="tc-map-title">🌴 Typing Jungle • Canada Edition (20 Lessons)</h2>
-            <p class="tc-map-sub">Interactive lessons & arcade typing games starting right at Lesson 4!</p>
+            <h2 class="tc-map-title">🌴 Typing Jungle • Canada Edition (${this.lessons.length} Lessons)</h2>
+            <p class="tc-map-sub">Level 1 builds real 10-finger speed across ${totalPractice} guided drills • Level 2 unlocks ${totalGames} arcade typing games</p>
           </div>
           <div class="tc-map-header-right">
             <div class="tc-map-filters" role="tablist" aria-label="Filter lessons">
               <button type="button" class="tc-filter-btn ${this.mapFilter === 'all' ? 'active' : ''}" onclick="TypingTrainer.setMapFilter('all')">All (${this.lessons.length})</button>
-              <button type="button" class="tc-filter-btn ${this.mapFilter === 'games' ? 'active' : ''}" onclick="TypingTrainer.setMapFilter('games')">🎮 Games (${totalGames})</button>
-              <button type="button" class="tc-filter-btn ${this.mapFilter === 'practice' ? 'active' : ''}" onclick="TypingTrainer.setMapFilter('practice')">⌨️ Drills (${totalPractice})</button>
+              <button type="button" class="tc-filter-btn ${this.mapFilter === 'practice' ? 'active' : ''}" onclick="TypingTrainer.setMapFilter('practice')">⌨️ Level 1: Drills (${totalPractice})</button>
+              <button type="button" class="tc-filter-btn ${this.mapFilter === 'games' ? 'active' : ''}" onclick="TypingTrainer.setMapFilter('games')">🎮 Level 2: Games (${totalGames})</button>
             </div>
             <div class="tc-course-meter">
               <span>★ ${totalStarsEarned} / ${maxStars}</span>
             </div>
           </div>
         </div>
-        ${unitsHtml}
+        ${levelsHtml}
       </div>
     `;
   },
@@ -1121,8 +1381,11 @@ const TypingTrainer = {
 
     const lesson = this.lessons[this.activeLessonIndex];
     const isGame = this.isGameLesson(lesson);
+    const levelNum = lesson.level || (isGame ? 2 : 1);
+    const fontLabelMap = { sm: 'A-', md: 'Aa', lg: 'A+' };
+    const firstChar = this.targetText ? (this.targetText[0] === ' ' ? 'Space' : this.escapeHtml(this.targetText[0])) : '';
     const keysTagsHtml = (lesson.keysList || [])
-      .map(k => `<span class="tc-keycap-tag">${k}</span>`)
+      .map(k => `<span class="tc-keycap-tag">${this.escapeHtml(k)}</span>`)
       .join(' ');
 
     parent.innerHTML = `
@@ -1150,9 +1413,26 @@ const TypingTrainer = {
               <span>${this.viewMode === 'map' ? '⌨️ Back to Lesson' : '☰ Lessons'}</span>
             </button>
 
+            <div class="tc-step-nav">
+              <button
+                type="button"
+                class="tc-nav-step-btn"
+                onclick="TypingTrainer.prevLesson()"
+                ${this.activeLessonIndex === 0 ? 'disabled' : ''}
+                title="Previous Lesson"
+              >◀</button>
+              <button
+                type="button"
+                class="tc-nav-step-btn"
+                onclick="TypingTrainer.nextLesson()"
+                ${this.activeLessonIndex >= this.lessons.length - 1 ? 'disabled' : ''}
+                title="Next Lesson"
+              >▶</button>
+            </div>
+
             <div class="tc-lesson-badge ${isGame ? 'is-game-pill' : ''}">
-              <span class="tc-lesson-badge-num">Lesson ${this.activeLessonIndex + 1}/${this.lessons.length}</span>
-              <span>${lesson.title.replace(/^\d+\.\s*/, '')}</span>
+              <span class="tc-lesson-badge-num">L${levelNum} &bull; ${this.activeLessonIndex + 1}/${this.lessons.length}</span>
+              <span>${this.escapeHtml(lesson.title.replace(/^\d+\.\s*/, ''))}</span>
             </div>
           </div>
 
@@ -1165,6 +1445,9 @@ const TypingTrainer = {
           </div>
 
           <div class="tc-toolbar-actions">
+            <button type="button" id="typing-font-btn" class="tc-tool-btn" onclick="TypingTrainer.cycleFontSize()" title="Cycle prompt text size (A- / Aa / A+)">
+              ${fontLabelMap[this.fontSizeLevel] || 'Aa'}
+            </button>
             <button type="button" id="typing-sound-btn" class="tc-tool-btn ${this.soundEnabled ? 'is-on' : ''}" onclick="TypingTrainer.toggleSound()">
               ${this.soundEnabled ? '🔊 Sound' : '🔇 Muted'}
             </button>
@@ -1201,9 +1484,10 @@ const TypingTrainer = {
           <div id="typing-simulator-container" class="tc-stage-card ${!this.showHands ? 'tc-hands-hidden' : ''} ${!this.showKeyboard ? 'tc-kbd-hidden' : ''}">
             <div class="tc-intro-strip">
               <div class="tc-intro-keys">
-                <span>${isGame ? 'Arcade Keys:' : 'Focus Keys:'}</span>
+                <span>${isGame ? 'Arcade Keys:' : 'Focus:'}</span>
                 ${keysTagsHtml}
-                <span>• ${lesson.description}</span>
+                <span>&bull; 🎯 Goal: <strong>${lesson.targetWpm} WPM</strong></span>
+                ${!isGame ? `<span id="typing-char-progress" class="tc-char-count">0 / ${this.targetText.length} chars</span>` : ''}
               </div>
               <div class="typing-finger-hint" id="typing-finger-hint">
                 <span>👆</span>
@@ -1212,7 +1496,11 @@ const TypingTrainer = {
             </div>
 
             ${isGame ? '<div id="typing-game-slot"></div>' : `
-              <div class="typing-prompt-wrapper" id="typing-prompt-box">
+              <div class="tc-start-banner" id="tc-start-banner">
+                <span>🖐️ Place index fingers on <strong>F</strong> &amp; <strong>J</strong> bumps &bull; ${this.escapeHtml(lesson.description)}</span>
+                <span class="tc-start-key-cta">Type <strong>&ldquo;${firstChar}&rdquo;</strong> to begin</span>
+              </div>
+              <div class="typing-prompt-wrapper tc-font-${this.fontSizeLevel}" id="typing-prompt-box">
                 <div id="typing-prompt-inner" class="typing-prompt-inner"></div>
               </div>
             `}
@@ -1244,25 +1532,59 @@ const TypingTrainer = {
     const inner = document.getElementById('typing-prompt-inner');
     if (!inner) return;
 
-    let html = '';
-    for (let i = 0; i < this.targetText.length; i++) {
+    const renderCharSpan = (i) => {
       const char = this.targetText[i];
       const status = this.charStatuses[i] || 'pending';
-      const displayChar = char === ' '
-        ? (i === this.currentIndex ? '␣' : '<span class="t-space-glyph">·</span>')
-        : char;
+      const isSpace = char === ' ';
+      const displayChar = isSpace
+        ? (i === this.currentIndex ? '␣' : '<span class="t-space-glyph">&middot;</span>')
+        : this.escapeHtml(char);
+      const spaceCls = isSpace ? ' t-char-space' : '';
 
       if (i < this.currentIndex) {
         const cls = status === 'corrected' ? 't-char-corrected' : 't-char-correct';
-        html += `<span class="t-char ${cls}">${displayChar}</span>`;
-      } else if (i === this.currentIndex) {
+        return `<span class="t-char${spaceCls} ${cls}">${displayChar}</span>`;
+      }
+      if (i === this.currentIndex) {
         const errCls = this.currentHasError ? ' t-char-error' : '';
-        html += `<span class="t-char t-char-current${errCls}">${displayChar}</span>`;
+        return `<span id="tc-active-char" class="t-char${spaceCls} t-char-current${errCls}">${displayChar}</span>`;
+      }
+      return `<span class="t-char${spaceCls} t-char-pending">${displayChar}</span>`;
+    };
+
+    let html = '';
+    let idx = 0;
+    while (idx < this.targetText.length) {
+      if (this.targetText[idx] === ' ') {
+        html += renderCharSpan(idx);
+        idx++;
       } else {
-        html += `<span class="t-char t-char-pending">${displayChar}</span>`;
+        let wordHtml = '';
+        while (idx < this.targetText.length && this.targetText[idx] !== ' ') {
+          wordHtml += renderCharSpan(idx);
+          idx++;
+        }
+        html += `<span class="t-word">${wordHtml}</span>`;
       }
     }
     inner.innerHTML = html;
+
+    const charProgEl = document.getElementById('typing-char-progress');
+    if (charProgEl) {
+      charProgEl.textContent = `${this.currentIndex} / ${this.targetText.length} chars`;
+    }
+
+    const startBanner = document.getElementById('tc-start-banner');
+    if (startBanner && startBanner.classList) {
+      startBanner.classList.toggle('is-hidden', this.currentIndex > 0 || Boolean(this.startTime));
+    }
+
+    const promptBox = document.getElementById('typing-prompt-box');
+    const activeEl = document.getElementById('tc-active-char');
+    if (promptBox && activeEl && typeof activeEl.offsetTop === 'number') {
+      const viewH = promptBox.clientHeight || 150;
+      promptBox.scrollTop = Math.max(0, activeEl.offsetTop - Math.floor(viewH * 0.35));
+    }
   },
 
   setFingerReach(el, x, y) {

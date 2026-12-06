@@ -134,6 +134,12 @@
   padding: 0;
 }
 
+.am-heat-tile.is-game-slot:not(.is-pass):not(.is-review) {
+  border-color: #fde68a;
+  background: #fffdf5;
+  color: #b45309;
+}
+
 .am-heat-tile.is-pass {
   background: var(--green-50, #ecfdf5);
   color: var(--green-700, #047857);
@@ -539,6 +545,12 @@
   color: var(--slate-400, #94a3b8);
   cursor: default;
   transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.am-keyboard-tile.is-game-slot:not(.is-pass):not(.is-review) {
+  border-color: #fde68a;
+  background: #fffdf5;
+  color: #b45309;
 }
 
 .am-keyboard-tile.is-pass {

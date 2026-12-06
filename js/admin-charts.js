@@ -67,6 +67,14 @@ const AdminChartsView = {
   },
 
   getActivityKey(log) {
+    const modId = String((log && log.moduleId) || '').trim();
+    if (modId && typeof TypingTrainer !== 'undefined' && Array.isArray(TypingTrainer.lessons)) {
+      const norm = modId.toLowerCase();
+      const matched = TypingTrainer.lessons.find(
+        l => l && l.id && (`lab_typing_${l.id}`).toLowerCase() === norm
+      );
+      if (matched) return `Keyboard Lab: ${matched.title}`;
+    }
     return String((log && (log.moduleTitle || log.moduleId)) || 'Evaluation').trim();
   },
 

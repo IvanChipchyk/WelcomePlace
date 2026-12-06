@@ -846,7 +846,7 @@ const App = {
             </span>
           </div>
           <h3 class="module-title">Keyboard Typing Trainer</h3>
-          <p class="module-desc">Inspired by <strong>Stamina, Keybr & TypingClub</strong>. Interactive QWERTY keyboard with tactile bumps, live WPM, accuracy %, sound feedback, and 8 Canadian newcomer lessons.</p>
+          <p class="module-desc">Inspired by <strong>TypingClub &amp; Stamina</strong>. Level 1 offers 21 progressive 10-finger touch-typing drills with virtual hands &amp; audio clicks, followed by Level 2 with 9 arcade games.</p>
           <div class="module-features-chips">
             <span class="chip">🖐️ Home Row Foundations</span>
             <span class="chip">🇨🇦 Canadian Words & Capitals</span>
@@ -1891,7 +1891,8 @@ const App = {
         const q = this.adminMetricSearchQuery.toLowerCase();
         const matchesName = (log.studentName || '').toLowerCase().includes(q);
         const matchesMod = (log.moduleTitle || '').toLowerCase().includes(q);
-        if (!matchesName && !matchesMod) return false;
+        const matchesId = (log.moduleId || '').toLowerCase().includes(q);
+        if (!matchesName && !matchesMod && !matchesId) return false;
       }
       return true;
     };
