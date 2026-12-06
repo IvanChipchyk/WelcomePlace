@@ -1581,9 +1581,19 @@ const TypingTrainer = {
 
     const promptBox = document.getElementById('typing-prompt-box');
     const activeEl = document.getElementById('tc-active-char');
-    if (promptBox && activeEl && typeof activeEl.offsetTop === 'number') {
-      const viewH = promptBox.clientHeight || 150;
-      promptBox.scrollTop = Math.max(0, activeEl.offsetTop - Math.floor(viewH * 0.35));
+    if (promptBox) {
+      if (this.currentIndex === 0) {
+        promptBox.scrollTop = 0;
+      } else if (activeEl && typeof promptBox.getBoundingClientRect === 'function' && typeof activeEl.getBoundingClientRect === 'function') {
+        const boxRect = promptBox.getBoundingClientRect();
+        const activeRect = activeEl.getBoundingClientRect();
+        if (boxRect.height > 20 && activeRect.height > 0) {
+          const relTop = (activeRect.top - boxRect.top) + promptBox.scrollTop;
+          if (relTop < promptBox.scrollTop + 12 || relTop + activeRect.height > promptBox.scrollTop + boxRect.height - 16) {
+            promptBox.scrollTop = Math.max(0, Math.round(relTop - 16));
+          }
+        }
+      }
     }
   },
 

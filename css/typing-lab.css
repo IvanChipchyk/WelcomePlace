@@ -488,14 +488,16 @@
 
 /* ---------- White Typing Canvas (TypingClub Multi-Line Word-Token Sheet) ---------- */
 .typing-prompt-wrapper {
+  position: relative;
   background: #ffffff;
   border: 2px solid #e2e8f0;
   border-radius: var(--radius-lg);
-  padding: 1.15rem 1.7rem;
+  padding: 1rem 1.65rem;
   box-shadow: inset 0 1px 3px rgba(15, 23, 42, 0.04);
-  min-height: 118px;
-  max-height: 178px;
-  overflow-y: hidden;
+  min-height: 128px;
+  max-height: 220px;
+  overflow-y: auto;
+  scrollbar-width: thin;
   display: flex;
   align-items: flex-start;
   scroll-behavior: smooth;
@@ -504,7 +506,8 @@
 
 .typing-prompt-wrapper:focus-within,
 .typing-prompt-wrapper:hover { border-color: #bae6fd; }
-.lab-fullscreen-active .typing-prompt-wrapper { padding: 1.45rem 2.1rem; min-height: 142px; max-height: 214px; }
+.typing-prompt-wrapper.tc-font-lg { max-height: 256px; }
+.lab-fullscreen-active .typing-prompt-wrapper { padding: 1.45rem 2.1rem; min-height: 142px; max-height: 260px; }
 
 .prompt-shake-error { animation: shakePrompt 0.2s ease-in-out; border-color: #f87171 !important; }
 
@@ -517,13 +520,13 @@
 .typing-prompt-inner {
   font-family: var(--font-mono);
   font-size: 1.76rem;
-  line-height: 1.95;
+  line-height: 1.82;
   letter-spacing: 0.025em;
   width: 100%;
 }
-.tc-font-sm .typing-prompt-inner { font-size: 1.42rem; line-height: 1.85; }
-.tc-font-md .typing-prompt-inner { font-size: 1.76rem; line-height: 1.95; }
-.tc-font-lg .typing-prompt-inner { font-size: 2.12rem; line-height: 2.02; }
+.tc-font-sm .typing-prompt-inner { font-size: 1.42rem; line-height: 1.75; }
+.tc-font-md .typing-prompt-inner { font-size: 1.76rem; line-height: 1.82; }
+.tc-font-lg .typing-prompt-inner { font-size: 2.12rem; line-height: 1.9; }
 
 .lab-fullscreen-active .typing-prompt-inner { font-size: clamp(1.85rem, 2.25vw, 2.3rem); }
 .lab-fullscreen-active .tc-font-sm .typing-prompt-inner { font-size: clamp(1.5rem, 1.85vw, 1.88rem); }
