@@ -33,6 +33,7 @@ const MouseTrainer = {
   targetClicksNeeded: 5,
   currentClicks: 0,
   combo: 0,
+  scrollFoundTargets: new Set(),
   selectedText: '',
   draggedItem: null,
   activeDragState: null,
@@ -130,12 +131,12 @@ const MouseTrainer = {
       icon: '📜',
       color: '#ec4899',
       badge: 'Scavenger Hunt',
-      description: 'Use the scroll wheel or trackpad two-finger gesture to explore long pages & find targets',
+      description: 'Use the scroll wheel or trackpad two-finger gesture to explore tall interactive worlds',
       levels: [
-        { id: 'sw1', name: 'Maple Leaf Scavenger Hunt 🍁', icon: '🍁', targetCount: 1, hint: 'Scroll down through the Canadian forest trail to find the Golden Maple Leaf!' },
-        { id: 'sw2', name: 'Grocery Store Receipt 🛒', icon: '🛒', targetCount: 1, hint: 'Scroll down the long grocery list to find and click "Confirm Bread & Milk"!' },
-        { id: 'sw3', name: 'Coast-to-Coast Expedition 🇨🇦', icon: '🏔️', targetCount: 1, hint: 'Scroll from Atlantic St. John’s all the way to Pacific Vancouver!' },
-        { id: 'sw4', name: 'Terms of Service Agreement 📜', icon: '✅', targetCount: 1, hint: 'Scroll all the way to the bottom of the document to unlock the "I Agree" button!' }
+        { id: 'sw1', name: 'Space-to-Earth Scavenger Hunt 🌌', icon: '🌌', targetCount: 4, hint: 'Scroll through Space, Sky, Forest & Underground to find all 4 hidden items!' },
+        { id: 'sw2', name: 'Supermarket Aisle Shopper 🛒', icon: '🛒', targetCount: 3, hint: 'Scroll down the supermarket aisles to collect Fresh Bread, 2% Milk & Checkout!' },
+        { id: 'sw3', name: 'Coast-to-Coast Train Trip 🚂', icon: '🚂', targetCount: 3, hint: 'Scroll across Canada on the train and stamp Ottawa, Banff & Vancouver!' },
+        { id: 'sw4', name: 'Terms of Service Agreement 📜', icon: '✅', targetCount: 1, hint: 'Scroll all the way through the full agreement to unlock the "I Agree" button!' }
       ]
     }
   },
@@ -728,6 +729,7 @@ const MouseTrainer = {
     this.cleanupTimers();
     this.currentClicks = 0;
     this.sequenceNextExpected = 1;
+    this.scrollFoundTargets = new Set();
 
     switch (this.currentSkill) {
       case 'CLICK_PRECISION':
@@ -1883,113 +1885,336 @@ const MouseTrainer = {
   },
 
   // --------------------------------------------------------------------------
-  // 6. SCROLL WHEEL (Scavenger Hunt, Receipt, Provinces, Terms + Progress Rail)
+  // 6. SCROLL WHEEL (TechLit.tools Multi-Zone Worlds + Always-Visible Scrollbar)
   // --------------------------------------------------------------------------
   renderScrollWheel(container) {
-    const railHtml = `
+    this.scrollFoundTargets = new Set();
+
+    const headerBarHtml = (questChipsHtml, initialZoneLabel) => `
+      <div class="scroll-hud-bar">
+        <div class="scroll-quest-hud">
+          ${questChipsHtml}
+        </div>
+        <span class="scroll-zone-readout" id="scroll-zone-readout">${initialZoneLabel} • 0%</span>
+      </div>
       <div class="scroll-progress-rail" aria-hidden="true">
         <div class="scroll-progress-fill" id="scroll-progress-fill"></div>
       </div>
     `;
 
     if (this.currentLevel === 0) {
+      const questChips = [
+        { id: 'rocket', label: '🚀 Rocket' },
+        { id: 'balloon', label: '🎈 Balloon' },
+        { id: 'maple', label: '🍁 Maple Leaf' },
+        { id: 'crystal', label: '💎 Crystal' }
+      ].map(q => `<span class="scroll-quest-chip" id="sq-chip-${q.id}">${q.label}</span>`).join('');
+
       container.innerHTML = `
         <div class="stage-centered-panel">
-          ${this.renderStageHud('🍁 <strong>Scavenger Hunt:</strong> Scroll down the forest trail to find the Golden Maple Leaf!')}
+          ${this.renderStageHud('🌌 <strong>Space-to-Earth Hunt:</strong> Scroll down all 4 layers to find the Rocket, Balloon, Maple Leaf &amp; Crystal!')}
           <div class="scroll-scene-wrap">
-            ${railHtml}
-            <div class="scroll-trail-box" id="scroll-box-trail" onscroll="MouseTrainer.updateScrollProgress(this)">
-              <div class="trail-item">🌲 Pine Trees of Ontario</div>
-              <div class="trail-item">🦌 White-Tailed Deer Spot</div>
-              <div class="trail-item">🏕️ Algonquin Park Campsite</div>
-              <div class="trail-item">🦅 Bald Eagle Lookout Point</div>
-              <div class="trail-item">🛶 Canoe River Rapids</div>
-              <div class="trail-item">🦫 Beaver Dam on the Creek</div>
-              <div class="trail-item">🏔️ Rocky Mountain Foothills</div>
-              <div class="trail-secret-spot" onclick="MouseTrainer.clickSecretScrollTarget(this, event)">
-                <div style="font-size: 3rem;">🍁</div>
-                <div style="font-weight: 800; color: #b91c1c; font-size: 1.25rem;">YOU FOUND THE GOLDEN MAPLE LEAF!</div>
-                <div style="font-size: 0.88rem; color: #92400e;">Click to verify scroll achievement!</div>
+            ${headerBarHtml(questChips, '🌌 Outer Space')}
+            <div class="scroll-trail-box" id="scroll-box-trail" data-scroll-mode="world" onscroll="MouseTrainer.updateScrollProgress(this)">
+              <div class="scroll-world-canvas">
+                <section class="sw-zone sw-zone-space">
+                  <div class="sw-zone-banner">🌌 Zone 1: Outer Space &bull; 400 km Altitude</div>
+                  <p class="sw-zone-tip">Keep rolling your scroll wheel down! Watch for hidden space treasures.</p>
+                  <div class="sw-props-row"><span>🪐</span><span>✨</span><span>🛰️</span><span>🌙</span></div>
+                  <button
+                    type="button"
+                    class="sw-target-btn"
+                    onclick="MouseTrainer.collectScrollTarget('rocket', '🚀 Rocket Found!', this, event)"
+                  >
+                    <span class="sw-target-icon">🚀</span>
+                    <strong>Collect Golden Rocket</strong>
+                    <small>Target 1 of 4 • Click to collect</small>
+                  </button>
+                  <div class="sw-props-row"><span>☄️</span><span>⭐</span><span>🛸</span></div>
+                  <div class="sw-scroll-arrow">⬇️ Keep scrolling down into the clouds ⬇️</div>
+                </section>
+
+                <section class="sw-zone sw-zone-sky">
+                  <div class="sw-zone-banner">☁️ Zone 2: Canadian Sky &bull; 10,000 ft</div>
+                  <p class="sw-zone-tip">Gliding through bright Ontario clouds — spot the red hot-air balloon!</p>
+                  <div class="sw-props-row"><span>☁️</span><span>🦅</span><span>🌈</span><span>☁️</span></div>
+                  <button
+                    type="button"
+                    class="sw-target-btn"
+                    onclick="MouseTrainer.collectScrollTarget('balloon', '🎈 Balloon Found!', this, event)"
+                  >
+                    <span class="sw-target-icon">🎈</span>
+                    <strong>Collect Hot-Air Balloon</strong>
+                    <small>Target 2 of 4 • Click to collect</small>
+                  </button>
+                  <div class="sw-props-row"><span>☀️</span><span>🕊️</span><span>🌤️</span></div>
+                  <div class="sw-scroll-arrow">⬇️ Scroll lower down to the forest canopy ⬇️</div>
+                </section>
+
+                <section class="sw-zone sw-zone-forest">
+                  <div class="sw-zone-banner">🌲 Zone 3: Algonquin Forest &bull; Ground Level</div>
+                  <p class="sw-zone-tip">Welcome to the trail! Spot wildlife and click the Golden Maple Leaf.</p>
+                  <div class="sw-props-row"><span>🌲</span><span>🦌</span><span>🛶</span><span>🦫</span></div>
+                  <button
+                    type="button"
+                    class="sw-target-btn is-maple"
+                    onclick="MouseTrainer.collectScrollTarget('maple', '🍁 Maple Leaf Found!', this, event)"
+                  >
+                    <span class="sw-target-icon">🍁</span>
+                    <strong>Collect Golden Maple Leaf</strong>
+                    <small>Target 3 of 4 • Click to collect</small>
+                  </button>
+                  <div class="sw-props-row"><span>🏕️</span><span>🌲</span><span>🦉</span></div>
+                  <div class="sw-scroll-arrow">⬇️ Scroll deep underground below the roots ⬇️</div>
+                </section>
+
+                <section class="sw-zone sw-zone-underground">
+                  <div class="sw-zone-banner">⛏️ Zone 4: Underground Cavern &bull; -500 m Depth</div>
+                  <p class="sw-zone-tip">You reached the crystal cavern beneath Toronto’s subway tunnels!</p>
+                  <div class="sw-props-row"><span>🪨</span><span>🦴</span><span>🚇</span><span>🪨</span></div>
+                  <button
+                    type="button"
+                    class="sw-target-btn is-crystal"
+                    onclick="MouseTrainer.collectScrollTarget('crystal', '💎 Crystal Found!', this, event)"
+                  >
+                    <span class="sw-target-icon">💎</span>
+                    <strong>Collect Glowing Crystal</strong>
+                    <small>Target 4 of 4 • Final treasure!</small>
+                  </button>
+                  <div class="sw-props-row"><span>🔦</span><span>⛏️</span><span>✨</span></div>
+                </section>
               </div>
-              <div class="trail-item">🌲 Deep Boreal Forest End</div>
             </div>
           </div>
         </div>
       `;
     } else if (this.currentLevel === 1) {
+      const shopChips = [
+        { id: 'bread', label: '🥖 Fresh Bread' },
+        { id: 'milk', label: '🥛 2% Milk' },
+        { id: 'checkout', label: '💳 Express Checkout' }
+      ].map(q => `<span class="scroll-quest-chip" id="sq-chip-${q.id}">${q.label}</span>`).join('');
+
+      const aisles = [
+        {
+          title: 'Aisle 1 • Fresh Canadian Produce',
+          items: [
+            { icon: '🍎', name: 'Honeycrisp Apples', price: '$4.99' },
+            { icon: '🥕', name: 'Ontario Carrots', price: '$2.49' },
+            { icon: '🍌', name: 'Fresh Bananas', price: '$1.89' }
+          ]
+        },
+        {
+          title: 'Aisle 2 • Warm Bakery',
+          items: [
+            { icon: '🥐', name: 'Butter Croissants', price: '$4.29' },
+            { id: 'bread', label: '🥖 Bread Collected!', icon: '🥖', name: 'Fresh Whole Wheat Bread', price: '$3.49', isTarget: true },
+            { icon: '🥯', name: 'Montreal Bagels', price: '$4.59' }
+          ]
+        },
+        {
+          title: 'Aisle 3 • Dairy & Eggs',
+          items: [
+            { icon: '🧀', name: 'Aged Cheddar Block', price: '$5.99' },
+            { id: 'milk', label: '🥛 Milk Collected!', icon: '🥛', name: 'Canadian 2% Milk (2L)', price: '$4.79', isTarget: true },
+            { icon: '🥚', name: 'Free-Run Eggs (12)', price: '$4.39' }
+          ]
+        },
+        {
+          title: 'Aisle 4 • Pantry & Breakfast',
+          items: [
+            { icon: '🌾', name: 'Rolled Oatmeal', price: '$3.49' },
+            { icon: '🍚', name: 'Basmati Rice (5kg)', price: '$11.99' },
+            { icon: '🍯', name: 'Maple Syrup (Pure)', price: '$8.99' }
+          ]
+        },
+        {
+          title: 'Aisle 5 • Frozen & Winter Goods',
+          items: [
+            { icon: '🫐', name: 'Wild Blueberries', price: '$5.49' },
+            { icon: '🥟', name: 'Frozen Pierogies', price: '$4.99' },
+            { icon: '🍵', name: 'Peppermint Tea', price: '$3.29' }
+          ]
+        }
+      ];
+
       container.innerHTML = `
         <div class="stage-centered-panel">
-          ${this.renderStageHud('🛒 <strong>Receipt Finder:</strong> Scroll through the grocery receipt to confirm Milk & Bread!')}
+          ${this.renderStageHud('🛒 <strong>Supermarket Shopper:</strong> Scroll down the 6 aisles to grab Bread, Milk &amp; check out!')}
           <div class="scroll-scene-wrap">
-            ${railHtml}
-            <div class="scroll-trail-box" id="scroll-box-receipt" onscroll="MouseTrainer.updateScrollProgress(this)">
-              <div class="receipt-header">🛒 CANADIAN SUPERMARKET • RECEIPT</div>
-              ${['Apples (3lb) - $4.99', 'Oatmeal Cereal - $3.49', 'Eggs (Dozen) - $3.89', 'Cheddar Cheese - $5.99', 'Bananas - $1.89', 'Carrots (2lb) - $2.49', 'Orange Juice - $3.99', 'Rice (5kg) - $11.99', 'Olive Oil - $9.49', 'Yogurt Tub - $4.29'].map(it => `
-                <div class="receipt-item">${it}</div>
+            ${headerBarHtml(shopChips, '🛒 Aisle 1: Produce')}
+            <div class="scroll-trail-box" id="scroll-box-receipt" data-scroll-mode="aisles" onscroll="MouseTrainer.updateScrollProgress(this)">
+              <div class="receipt-header">🛒 WELCOMEPLACE SUPERMARKET • AISLE DIRECTORY</div>
+              ${aisles.map(aisle => `
+                <div class="scroll-aisle-card">
+                  <div class="scroll-aisle-title">${aisle.title}</div>
+                  <div class="scroll-shelf-grid">
+                    ${aisle.items.map(it => it.isTarget ? `
+                      <button
+                        type="button"
+                        class="scroll-shelf-item is-target"
+                        onclick="MouseTrainer.collectScrollTarget('${it.id}', '${it.label}', this, event)"
+                      >
+                        <span class="shelf-emoji">${it.icon}</span>
+                        <strong>${it.name}</strong>
+                        <span class="shelf-price">${it.price} • PICK UP</span>
+                      </button>
+                    ` : `
+                      <button
+                        type="button"
+                        class="scroll-shelf-item"
+                        onclick="MouseTrainer.clickScrollDecoy(this, event)"
+                      >
+                        <span class="shelf-emoji">${it.icon}</span>
+                        <span>${it.name}</span>
+                        <span class="shelf-price">${it.price}</span>
+                      </button>
+                    `).join('')}
+                  </div>
+                </div>
               `).join('')}
-              <div class="receipt-action-box" onclick="MouseTrainer.clickSecretScrollTarget(this, event)">
-                <div style="font-size: 2rem;">🥛 🍞</div>
-                <div style="font-weight: 800; color: #1e3a8a;">[CONFIRM MILK & BREAD PURCHASE]</div>
-                <div style="font-size: 0.82rem; color: #3b82f6;">Click button to verify</div>
+              <div class="scroll-aisle-card is-checkout-zone">
+                <div class="scroll-aisle-title">Aisle 6 • Front Registers</div>
+                <button
+                  type="button"
+                  class="sw-target-btn is-checkout"
+                  onclick="MouseTrainer.collectScrollTarget('checkout', '💳 Checked Out!', this, event)"
+                >
+                  <span class="sw-target-icon">💳</span>
+                  <strong>Tap Express Checkout to Finish!</strong>
+                  <small>Collect after picking up Bread &amp; Milk</small>
+                </button>
               </div>
             </div>
           </div>
         </div>
       `;
     } else if (this.currentLevel === 2) {
-      const provinces = [
-        'Newfoundland & Labrador (St. John’s)',
-        'Nova Scotia (Halifax)',
-        'Prince Edward Island (Charlottetown)',
-        'New Brunswick (Fredericton)',
-        'Quebec (Montreal & Quebec City)',
-        'Ontario (Toronto & Ottawa Capital)',
-        'Manitoba (Winnipeg)',
-        'Saskatchewan (Regina & Saskatoon)',
-        'Alberta (Calgary & Edmonton)',
-        'British Columbia (Vancouver & Victoria)'
+      const stopChips = [
+        { id: 'ottawa', label: '🏛️ Ottawa' },
+        { id: 'banff', label: '🏔️ Banff' },
+        { id: 'vancouver', label: '🌊 Vancouver' }
+      ].map(q => `<span class="scroll-quest-chip" id="sq-chip-${q.id}">${q.label}</span>`).join('');
+
+      const stations = [
+        { km: '0 km', name: 'Newfoundland & Labrador', city: "St. John's Harbor", icon: '⛵' },
+        { km: '720 km', name: 'Nova Scotia', city: 'Halifax Waterfront', icon: '⚓' },
+        { km: '980 km', name: 'Prince Edward Island', city: 'Charlottetown Coast', icon: '🏖️' },
+        { km: '1,240 km', name: 'New Brunswick', city: 'Saint John & Fredericton', icon: '🌉' },
+        { km: '1,780 km', name: 'Quebec', city: 'Quebec City & Montreal', icon: '🏰' },
+        { km: '2,040 km', name: 'Ontario — Capital Stop', city: 'Ottawa Parliament Hill', icon: '🏛️', targetId: 'ottawa', badge: 'STAMP TICKET: OTTAWA' },
+        { km: '2,490 km', name: 'Ontario — CN Tower', city: 'Toronto Lakefront', icon: '🏙️' },
+        { km: '3,450 km', name: 'Manitoba', city: 'Winnipeg Forks', icon: '🌾' },
+        { km: '4,020 km', name: 'Saskatchewan', city: 'Regina Prairie Skies', icon: '🌻' },
+        { km: '4,780 km', name: 'Alberta — Rockies', city: 'Calgary & Banff National Park', icon: '🏔️', targetId: 'banff', badge: 'STAMP TICKET: BANFF' },
+        { km: '5,150 km', name: 'Northwest & Yukon Trails', city: 'Northern Aurora Route', icon: '🌌' },
+        { km: '5,500 km', name: 'British Columbia — Pacific Ocean', city: 'Vancouver Harbor Terminus', icon: '🌊', targetId: 'vancouver', badge: 'FINAL STAMP: VANCOUVER' }
       ];
+
       container.innerHTML = `
         <div class="stage-centered-panel">
-          ${this.renderStageHud('🇨🇦 <strong>Coast-to-Coast:</strong> Scroll from East to West and click Vancouver at the Pacific Ocean!')}
+          ${this.renderStageHud('🚂 <strong>Coast-to-Coast Train:</strong> Scroll 5,500 km West and stamp Ottawa, Banff &amp; Vancouver!')}
           <div class="scroll-scene-wrap">
-            ${railHtml}
-            <div class="scroll-trail-box" id="scroll-box-provinces" onscroll="MouseTrainer.updateScrollProgress(this)">
-              ${provinces.map((prov, i) => `
-                <div class="province-row ${i === provinces.length - 1 ? 'province-goal' : ''}" ${i === provinces.length - 1 ? 'onclick="MouseTrainer.clickSecretScrollTarget(this, event)"' : ''}>
-                  <span style="font-weight: 800;">${i + 1}. ${prov}</span>
-                  ${i === provinces.length - 1 ? '<span class="click-goal-badge">CLICK PACIFIC GOAL! 🎯</span>' : '<span>➜</span>'}
-                </div>
-              `).join('')}
+            ${headerBarHtml(stopChips, '🚂 0 km • Atlantic Coast')}
+            <div class="scroll-trail-box" id="scroll-box-provinces" data-scroll-mode="rail" onscroll="MouseTrainer.updateScrollProgress(this)">
+              <div class="scroll-rail-track">
+                ${stations.map((st) => st.targetId ? `
+                  <button
+                    type="button"
+                    class="scroll-station-card is-checkpoint"
+                    onclick="MouseTrainer.collectScrollTarget('${st.targetId}', '🎫 ${st.city} Stamped!', this, event)"
+                  >
+                    <div class="station-km">${st.km}</div>
+                    <div class="station-main">
+                      <span class="station-icon">${st.icon}</span>
+                      <div>
+                        <strong>${st.name}</strong>
+                        <div class="station-city">${st.city}</div>
+                      </div>
+                    </div>
+                    <span class="click-goal-badge">${st.badge}</span>
+                  </button>
+                ` : `
+                  <div class="scroll-station-card">
+                    <div class="station-km">${st.km}</div>
+                    <div class="station-main">
+                      <span class="station-icon">${st.icon}</span>
+                      <div>
+                        <strong>${st.name}</strong>
+                        <div class="station-city">${st.city}</div>
+                      </div>
+                    </div>
+                    <span class="station-pass">🚂 Rolling West...</span>
+                  </div>
+                `).join('')}
+              </div>
             </div>
           </div>
         </div>
       `;
     } else {
+      const termsChips = `<span class="scroll-quest-chip" id="sq-chip-terms">📜 Read Full Agreement</span>`;
+      const sections = [
+        {
+          heading: 'Section 1 • Respectful Classroom Community',
+          clauses: [
+            '1. Treat all fellow newcomers, classmates, and instructors with kindness, patience, and respect.',
+            '2. Keep shared lab keyboards, mice, and workstations clean and tidy at the end of every session.',
+            '3. Ask instructors whenever a website popup or warning looks unfamiliar before clicking.'
+          ]
+        },
+        {
+          heading: 'Section 2 • Account Privacy & Passwords',
+          clauses: [
+            '4. Keep your personal WelcomePlace nickname and password private to protect your own learning record.',
+            '5. Always click Log Out completely before leaving any shared classroom or public library computer.',
+            '6. Never save personal banking passwords on a public computer or share your Social Insurance Number (SIN) online.',
+            '7. Verify official Government of Canada sites always end with .gc.ca or official provincial domains.'
+          ]
+        },
+        {
+          heading: 'Section 3 • Canadian Emergency & Community Support',
+          clauses: [
+            '8. Dial or type 911 strictly for urgent police, fire, or medical emergencies anywhere in Canada.',
+            '9. Remember 211 for local settlement, housing, food, and newcomer community help, and 811 for nurse health advice.',
+            '10. Keep your home address and postal code (example: K1A 0B1) handy when filling out clinic or school forms.'
+          ]
+        },
+        {
+          heading: 'Section 4 • Healthy Posture & Digital Habits',
+          clauses: [
+            '11. Rest index fingers lightly on F and J tactile bumps with relaxed wrists slightly lifted.',
+            '12. Keep your eyes on the screen rather than looking down at keys so muscle memory grows faster.',
+            '13. Take a short stretch break every 20 minutes to relax your shoulders, neck, and eyes.',
+            '14. Scroll all the way down to confirm you have reviewed every guideline below.'
+          ]
+        }
+      ];
+
       container.innerHTML = `
         <div class="stage-centered-panel">
-          ${this.renderStageHud('📜 <strong>Terms Agreement:</strong> Scroll to the bottom of the document to unlock the Agree button!')}
+          ${this.renderStageHud('📜 <strong>Terms Agreement:</strong> Scroll smoothly through all 4 sections to unlock the Agree button!')}
           <div class="scroll-scene-wrap">
-            ${railHtml}
-            <div class="scroll-trail-box" id="scroll-box-terms" onscroll="MouseTrainer.updateScrollProgress(this); MouseTrainer.checkTermsScroll(this)">
-              <h4 style="margin-top: 0;">WelcomePlace Digital Literacy Code of Conduct</h4>
-              <p>1. Respect all learners, teachers, and community members in the digital classroom.</p>
-              <p>2. Keep your personal account passwords private to protect your learning progress.</p>
-              <p>3. Practice computer skills with dedication and patience every session.</p>
-              <p>4. Always log out completely when using public library computers in Canada.</p>
-              <p>5. Never click suspicious email links or share your Social Insurance Number (SIN) unprompted.</p>
-              <p>6. Utilize official emergency numbers 911 and community support helpline 211 safely.</p>
-              <p>7. Verify government portals end in .gc.ca or official provincial domains.</p>
-              <p>8. Take regular screen breaks and maintain comfortable posture while typing.</p>
-              <div class="terms-unlock-box">
-                <button
-                  id="terms-agree-btn"
-                  class="btn-primary terms-agree-btn"
-                  disabled
-                  onclick="MouseTrainer.clickSecretScrollTarget(this, event)"
-                >
-                  🔒 Scroll to Bottom to Unlock Agreement
-                </button>
+            ${headerBarHtml(termsChips, '📜 Document Top')}
+            <div class="scroll-trail-box" id="scroll-box-terms" data-scroll-mode="terms" onscroll="MouseTrainer.updateScrollProgress(this); MouseTrainer.checkTermsScroll(this)">
+              <div class="terms-doc-wrap">
+                <h4 class="terms-doc-title">WelcomePlace Canada • Digital Citizenship &amp; Lab Agreement</h4>
+                ${sections.map(sec => `
+                  <section class="terms-section-card">
+                    <h5>${sec.heading}</h5>
+                    ${sec.clauses.map(c => `<p>${c}</p>`).join('')}
+                  </section>
+                `).join('')}
+                <div class="terms-unlock-box">
+                  <button
+                    id="terms-agree-btn"
+                    class="btn-primary terms-agree-btn"
+                    disabled
+                    onclick="MouseTrainer.clickSecretScrollTarget(this, event)"
+                  >
+                    🔒 Scroll to Bottom to Unlock Agreement
+                  </button>
+                </div>
               </div>
             </div>
           </div>
@@ -2001,10 +2226,60 @@ const MouseTrainer = {
   updateScrollProgress(el) {
     if (!el) return;
     const fill = document.getElementById('scroll-progress-fill');
-    if (!fill) return;
+    const readout = document.getElementById('scroll-zone-readout');
     const maxScroll = el.scrollHeight - el.clientHeight;
-    const pct = maxScroll > 0 ? Math.min(100, Math.round((el.scrollTop / maxScroll) * 100)) : 100;
-    fill.style.width = `${pct}%`;
+    const pct = maxScroll > 0 ? Math.min(100, Math.max(0, Math.round((el.scrollTop / maxScroll) * 100))) : 100;
+    if (fill) fill.style.width = `${pct}%`;
+
+    if (readout) {
+      const mode = (el.getAttribute && el.getAttribute('data-scroll-mode')) || '';
+      let label = 'Scrolling';
+      if (mode === 'world') {
+        label = pct < 25 ? '🌌 Outer Space' : (pct < 55 ? '☁️ Canadian Sky' : (pct < 82 ? '🌲 Forest Trail' : '⛏️ Underground'));
+      } else if (mode === 'aisles') {
+        label = pct < 22 ? '🛒 Aisle 1–2' : (pct < 55 ? '🛒 Aisle 3–4' : (pct < 85 ? '🛒 Aisle 5' : '💳 Registers'));
+      } else if (mode === 'rail') {
+        const km = Math.round((pct / 100) * 5500);
+        label = `🚂 ${km.toLocaleString('en-CA')} km`;
+      } else if (mode === 'terms') {
+        label = pct >= 90 ? '✅ End of Document' : '📜 Reading Clauses';
+      }
+      readout.textContent = `${label} • ${pct}%`;
+    }
+  },
+
+  collectScrollTarget(targetId, feedbackLabel, el, evt) {
+    if (!targetId) return;
+    if (!this.scrollFoundTargets) this.scrollFoundTargets = new Set();
+    if (this.scrollFoundTargets.has(targetId)) return;
+
+    this.scrollFoundTargets.add(targetId);
+    if (el) el.classList.add('is-collected');
+
+    const chip = document.getElementById(`sq-chip-${targetId}`);
+    if (chip) chip.classList.add('is-done');
+
+    const level = this.skills[this.currentSkill].levels[this.currentLevel];
+    this.currentClicks = this.scrollFoundTargets.size;
+    this.awardScore(evt, feedbackLabel || '🎯 Found!');
+    this.updateProgressUI();
+
+    if (this.currentClicks >= level.targetCount) {
+      this.playSound('success');
+      this.triggerConfetti();
+      setTimeout(() => this.completeLevelSuccess(), 550);
+    } else {
+      this.playSound('pop');
+    }
+  },
+
+  clickScrollDecoy(el, evt) {
+    this.playSound('error');
+    if (el) {
+      el.classList.add('is-decoy-shake');
+      setTimeout(() => el.classList.remove('is-decoy-shake'), 320);
+    }
+    this.spawnClickEffect(evt, 'Keep scrolling!', '#d97706');
   },
 
   checkTermsScroll(el) {
@@ -2014,6 +2289,8 @@ const MouseTrainer = {
         btn.disabled = false;
         btn.classList.add('unlocked');
         btn.innerHTML = '✅ I Read and Agree (Click to Complete)';
+        const chip = document.getElementById('sq-chip-terms');
+        if (chip) chip.classList.add('is-done');
         this.playSound('pop');
       }
     }
