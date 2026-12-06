@@ -537,6 +537,10 @@ const App = {
     if (labsNav) {
       labsNav.style.display = (isAuth && this.currentRole !== 'admin') ? 'flex' : 'none';
     }
+    const teacherChatBtn = document.getElementById('teacher-chat-header-btn');
+    if (teacherChatBtn) {
+      teacherChatBtn.style.display = (this.currentRole === 'teacher' && Boolean(activeTeacher)) ? 'inline-flex' : 'none';
+    }
 
     if (this.currentRole === 'student') {
       if (isStudentLogged) {
@@ -616,6 +620,13 @@ const App = {
       if (typeof MouseTrainer !== 'undefined') MouseTrainer.init(mainContainer);
     } else if (this.activeLab === 'typing') {
       if (typeof TypingTrainer !== 'undefined') TypingTrainer.init(mainContainer, 0);
+    } else if (this.activeLab === 'chat') {
+      if (!this.isTeacherAuthenticated()) {
+        this.activeLab = null;
+        this.renderModulesList(mainContainer);
+        return;
+      }
+      if (typeof StaffChat !== 'undefined') StaffChat.mount(mainContainer, { showBackButton: true });
     } else if (this.currentModule) {
       this.cleanupLabs();
       this.renderLessonView(mainContainer);
@@ -635,6 +646,9 @@ const App = {
       if (MouseTrainer.exitFullscreen) MouseTrainer.exitFullscreen();
       if (MouseTrainer.stopTimer) MouseTrainer.stopTimer();
       if (MouseTrainer.cleanupTimers) MouseTrainer.cleanupTimers();
+    }
+    if (typeof StaffChat !== 'undefined' && StaffChat.cleanup) {
+      StaffChat.cleanup();
     }
   },
 
@@ -664,6 +678,25 @@ const App = {
     if (container && typeof TypingTrainer !== 'undefined') {
       TypingTrainer.init(container, lessonIdx);
     }
+  },
+
+  openTeacherChat() {
+    if (!this.isTeacherAuthenticated()) {
+      if (typeof alert === 'function') {
+        alert('Staff Chat is available only for signed-in Teachers and the Administrator.');
+      }
+      return;
+    }
+    this.cleanupLabs();
+    this.currentModule = null;
+    this.activeLab = 'chat';
+    this.render();
+  },
+
+  closeTeacherChat() {
+    this.cleanupLabs();
+    this.activeLab = null;
+    this.renderModulesList();
   },
 
   // ==========================================
@@ -703,13 +736,22 @@ const App = {
                   </div>
                 </div>
               </div>
-              <button 
-                type="button" 
-                class="btn-secondary btn-pill" 
-                onclick="App.openModule('mod_mouse', 'teacher_notes')"
-              >
-                <span>📖 Open Teacher Script & Plan</span>
-              </button>
+              <div class="row row-wrap gap-sm">
+                <button 
+                  type="button" 
+                  class="btn-primary btn-pill" 
+                  onclick="App.openTeacherChat()"
+                >
+                  <span>💬 Staff Chat</span>
+                </button>
+                <button 
+                  type="button" 
+                  class="btn-secondary btn-pill" 
+                  onclick="App.openModule('mod_mouse', 'teacher_notes')"
+                >
+                  <span>📖 Open Teacher Script & Plan</span>
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -1738,6 +1780,7 @@ const App = {
     const logs = StorageService.getAllMetrics();
     const teachers = StorageService.getTeacherAccounts();
     const students = StorageService.getRegisteredStudents();
+    const chatMessages = typeof StorageService.getChatMessages === 'function' ? StorageService.getChatMessages() : [];
     const courseFiles = this.getAdminCourseFiles();
 
     let tabContentHtml = '';
@@ -1748,8 +1791,14 @@ const App = {
       tabContentHtml = this.renderAdminTeachersTab(teachers);
     } else if (this.adminActiveTab === 'students') {
       tabContentHtml = this.renderAdminStudentsTab(students);
+    } else if (this.adminActiveTab === 'chat') {
+      tabContentHtml = '<div id="admin-staff-chat-mount"></div>';
     } else if (this.adminActiveTab === 'files') {
       tabContentHtml = this.renderAdminFilesTab(courseFiles);
+    }
+
+    if (this.adminActiveTab !== 'chat' && typeof StaffChat !== 'undefined' && StaffChat.cleanup) {
+      StaffChat.cleanup();
     }
 
     container.innerHTML = `
@@ -1762,7 +1811,7 @@ const App = {
               <span>Administrator Center</span>
             </h2>
             <p>
-              Manage evaluation metrics, personalized teacher accounts, student profiles, and restricted file downloads
+              Manage evaluation metrics, personalized teacher accounts, student profiles, staff chat, and restricted file downloads
             </p>
           </div>
 
@@ -1794,6 +1843,14 @@ const App = {
             </button>
             <button 
               type="button" 
+              class="admin-tab-btn ${this.adminActiveTab === 'chat' ? 'active' : ''}" 
+              onclick="App.switchAdminTab('chat')"
+            >
+              <span>💬 Staff Chat</span>
+              <span class="badge-count" id="admin-chat-count-badge">${chatMessages.length}</span>
+            </button>
+            <button 
+              type="button" 
               class="admin-tab-btn ${this.adminActiveTab === 'files' ? 'active' : ''}" 
               onclick="App.switchAdminTab('files')"
             >
@@ -1807,6 +1864,11 @@ const App = {
         ${tabContentHtml}
       </div>
     `;
+
+    if (this.adminActiveTab === 'chat' && typeof StaffChat !== 'undefined') {
+      const chatMount = document.getElementById('admin-staff-chat-mount');
+      if (chatMount) StaffChat.mount(chatMount, { showBackButton: false });
+    }
   },
 
   renderAdminFilesTab(files = this.getAdminCourseFiles()) {

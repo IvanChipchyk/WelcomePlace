@@ -248,6 +248,79 @@ const SqliteService = {
   async clearAllMetrics() {
     const res = await this.execute('DELETE FROM metrics;');
     return !!res;
+  },
+
+  // ------------------------------------------
+  // Staff Chat (Teacher <-> Administrator) in SQLite
+  // ------------------------------------------
+  _chatTableReady: false,
+
+  async ensureChatTable() {
+    if (this._chatTableReady) return true;
+    const res = await this.execute(
+      'CREATE TABLE IF NOT EXISTS staff_chat_messages (' +
+      'id TEXT PRIMARY KEY, ' +
+      'sender_role TEXT NOT NULL, ' +
+      'sender_name TEXT NOT NULL, ' +
+      'sender_username TEXT, ' +
+      'message_text TEXT, ' +
+      'image_data TEXT, ' +
+      'image_name TEXT, ' +
+      'created_at TEXT NOT NULL);'
+    );
+    if (res) this._chatTableReady = true;
+    return !!res;
+  },
+
+  async fetchChatMessages(limit = 150) {
+    const ready = await this.ensureChatTable();
+    if (!ready) return null;
+    const res = await this.execute(
+      'SELECT id, sender_role, sender_name, sender_username, message_text, image_data, image_name, created_at ' +
+      'FROM staff_chat_messages ORDER BY created_at ASC LIMIT ?;',
+      [Number(limit) || 150]
+    );
+    if (!res) return null;
+    return res.rows.map(r => ({
+      id: r.id,
+      senderRole: r.sender_role === 'admin' ? 'admin' : 'teacher',
+      senderName: r.sender_name || 'Staff',
+      senderUsername: r.sender_username || '',
+      text: r.message_text || '',
+      imageData: r.image_data || '',
+      imageName: r.image_name || '',
+      createdAt: r.created_at || new Date().toISOString()
+    }));
+  },
+
+  async saveChatMessage(msg) {
+    if (!msg || !msg.id) return false;
+    const ready = await this.ensureChatTable();
+    if (!ready) return false;
+    const res = await this.execute(
+      'INSERT OR REPLACE INTO staff_chat_messages ' +
+      '(id, sender_role, sender_name, sender_username, message_text, image_data, image_name, created_at) ' +
+      'VALUES (?, ?, ?, ?, ?, ?, ?, ?);',
+      [
+        msg.id,
+        msg.senderRole === 'admin' ? 'admin' : 'teacher',
+        msg.senderName || 'Staff',
+        msg.senderUsername || '',
+        msg.text || '',
+        msg.imageData || '',
+        msg.imageName || '',
+        msg.createdAt || new Date().toISOString()
+      ]
+    );
+    return !!res;
+  },
+
+  async deleteChatMessage(id) {
+    if (!id) return false;
+    const ready = await this.ensureChatTable();
+    if (!ready) return false;
+    const res = await this.execute('DELETE FROM staff_chat_messages WHERE id = ?;', [id]);
+    return !!res;
   }
 };
 

@@ -12,7 +12,8 @@ const STORAGE_KEYS = {
   TEACHER_ACCOUNTS: 'wp_teacher_accounts',
   METRICS_LOGS: 'wp_metrics_logs',
   ADMIN_SESSION: 'wp_admin_session',
-  SETTINGS: 'wp_settings'
+  SETTINGS: 'wp_settings',
+  STAFF_CHAT_MESSAGES: 'wp_staff_chat_messages'
 };
 
 const StorageService = {
@@ -278,10 +279,11 @@ const StorageService = {
     if (typeof SqliteService === 'undefined') return false;
 
     try {
-      const [students, teachers, metrics] = await Promise.all([
+      const [students, teachers, metrics, chatMessages] = await Promise.all([
         SqliteService.fetchStudents(),
         SqliteService.fetchTeachers(),
-        SqliteService.fetchMetrics()
+        SqliteService.fetchMetrics(),
+        typeof SqliteService.fetchChatMessages === 'function' ? SqliteService.fetchChatMessages() : Promise.resolve(null)
       ]);
 
       if (Array.isArray(students)) {
@@ -315,6 +317,10 @@ const StorageService = {
           avatarId: avatarMap.get((m.studentName || '').trim().toLowerCase()) || m.avatarId || 'avatar_hijab_teal'
         }));
         localStorage.setItem(STORAGE_KEYS.METRICS_LOGS, JSON.stringify(enrichedMetrics));
+      }
+
+      if (Array.isArray(chatMessages)) {
+        this.saveChatMessagesCache(chatMessages);
       }
 
       return true;
@@ -579,7 +585,7 @@ const StorageService = {
       localStorage.removeItem(STORAGE_KEYS.ADMIN_SESSION);
       return;
     }
-    const validTabs = ['metrics', 'teachers', 'students', 'files'];
+    const validTabs = ['metrics', 'teachers', 'students', 'chat', 'files'];
     const existing = this.getAdminSession();
     const chosenTab = validTabs.includes(activeTab)
       ? activeTab
@@ -592,7 +598,7 @@ const StorageService = {
   },
 
   getAdminActiveTab() {
-    const validTabs = ['metrics', 'teachers', 'students', 'files'];
+    const validTabs = ['metrics', 'teachers', 'students', 'chat', 'files'];
     const session = this.getAdminSession();
     if (session && validTabs.includes(session.activeTab)) {
       return session.activeTab;
@@ -601,7 +607,7 @@ const StorageService = {
   },
 
   setAdminActiveTab(tabName) {
-    const validTabs = ['metrics', 'teachers', 'students', 'files'];
+    const validTabs = ['metrics', 'teachers', 'students', 'chat', 'files'];
     if (!this.isAdminLoggedIn() || !validTabs.includes(tabName)) return;
     this.setAdminSession(true, tabName);
   },
@@ -666,6 +672,95 @@ const StorageService = {
     if (typeof SqliteService !== 'undefined') {
       SqliteService.clearAllMetrics().catch(() => { });
     }
+  },
+
+  // ==========================================
+  // Staff Chat Messages (Teacher <-> Admin)
+  // ==========================================
+  getChatMessages() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEYS.STAFF_CHAT_MESSAGES);
+      if (!raw) return [];
+      const parsed = JSON.parse(raw);
+      if (!Array.isArray(parsed)) return [];
+      return parsed
+        .filter(m => m && m.id)
+        .slice()
+        .sort((a, b) => new Date(a.createdAt || 0) - new Date(b.createdAt || 0));
+    } catch (e) {
+      return [];
+    }
+  },
+
+  saveChatMessagesCache(messages) {
+    const sorted = (Array.isArray(messages) ? messages : [])
+      .filter(m => m && m.id)
+      .slice()
+      .sort((a, b) => new Date(a.createdAt || 0) - new Date(b.createdAt || 0));
+    try {
+      localStorage.setItem(STORAGE_KEYS.STAFF_CHAT_MESSAGES, JSON.stringify(sorted));
+    } catch (e) {
+      try {
+        const trimmed = sorted.slice(-40);
+        localStorage.setItem(STORAGE_KEYS.STAFF_CHAT_MESSAGES, JSON.stringify(trimmed));
+      } catch (err) {
+        try {
+          const textOnlyOlder = sorted.slice(-40).map((m, idx, arr) =>
+            idx < arr.length - 5 ? { ...m, imageData: '' } : m
+          );
+          localStorage.setItem(STORAGE_KEYS.STAFF_CHAT_MESSAGES, JSON.stringify(textOnlyOlder));
+        } catch (_) {}
+      }
+    }
+    return sorted;
+  },
+
+  addChatMessage({ senderRole, senderName, senderUsername, text, imageData, imageName }) {
+    const record = {
+      id: 'MSG_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+      senderRole: senderRole === 'admin' ? 'admin' : 'teacher',
+      senderName: String(senderName || 'Staff').trim() || 'Staff',
+      senderUsername: String(senderUsername || '').trim(),
+      text: String(text || '').trim(),
+      imageData: imageData || '',
+      imageName: String(imageName || '').trim(),
+      createdAt: new Date().toISOString()
+    };
+
+    const existing = this.getChatMessages();
+    existing.push(record);
+    this.saveChatMessagesCache(existing);
+
+    if (typeof SqliteService !== 'undefined' && typeof SqliteService.saveChatMessage === 'function') {
+      SqliteService.saveChatMessage(record).catch(err => {
+        console.warn('Could not save chat message to SQLite:', err);
+      });
+    }
+
+    return record;
+  },
+
+  deleteChatMessage(id) {
+    if (!id) return [];
+    const updated = this.getChatMessages().filter(m => m.id !== id);
+    this.saveChatMessagesCache(updated);
+
+    if (typeof SqliteService !== 'undefined' && typeof SqliteService.deleteChatMessage === 'function') {
+      SqliteService.deleteChatMessage(id).catch(() => {});
+    }
+    return updated;
+  },
+
+  async syncChatMessages() {
+    if (typeof SqliteService !== 'undefined' && typeof SqliteService.fetchChatMessages === 'function') {
+      try {
+        const remote = await SqliteService.fetchChatMessages();
+        if (Array.isArray(remote)) {
+          this.saveChatMessagesCache(remote);
+        }
+      } catch (e) {}
+    }
+    return this.getChatMessages();
   }
 };
 

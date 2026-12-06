@@ -1,0 +1,416 @@
+/* ==========================================================================
+   WelcomePlace Canada - Teacher & Administrator Messenger Chat
+   Distinct gold/amber styling for Administrator messages, clean white/sky
+   bubbles for Teachers, inline image thumbnails, and full-size lightbox.
+   ========================================================================== */
+
+.sc-shell {
+  max-width: 980px;
+  margin: 0 auto;
+  background: #ffffff;
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-md);
+  display: flex;
+  flex-direction: column;
+  height: clamp(500px, 72vh, 740px);
+  overflow: hidden;
+}
+
+.sc-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  padding: 0.95rem 1.25rem;
+  background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+  border-bottom: 1px solid var(--border-light);
+}
+
+.sc-header-left {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  flex-wrap: wrap;
+}
+
+.sc-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--navy-900);
+}
+
+.sc-subtitle {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-top: 0.2rem;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.sc-legend-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 2px 8px;
+  border-radius: var(--radius-full);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.sc-legend-teacher {
+  background: #e0f2fe;
+  color: #0369a1;
+  border: 1px solid #bae6fd;
+}
+
+.sc-legend-admin {
+  background: #fef3c7;
+  color: #92400e;
+  border: 1px solid #f59e0b;
+}
+
+.sc-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  flex-wrap: wrap;
+}
+
+.sc-sync-pill {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: #15803d;
+  background: #dcfce7;
+  border: 1px solid #bbf7d0;
+  border-radius: var(--radius-full);
+  padding: 0.24rem 0.7rem;
+}
+
+/* ---------- Scrollable Message Feed ---------- */
+.sc-messages-feed {
+  flex: 1;
+  overflow-y: auto;
+  padding: 1.15rem 1.25rem;
+  background: #f1f5f9;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.sc-date-divider {
+  display: flex;
+  justify-content: center;
+  margin: 0.35rem 0;
+}
+
+.sc-date-divider span {
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid #cbd5e1;
+  color: #475569;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 0.22rem 0.8rem;
+  border-radius: var(--radius-full);
+}
+
+.sc-msg-row {
+  display: flex;
+  width: 100%;
+}
+
+.sc-msg-other { justify-content: flex-start; }
+.sc-msg-mine { justify-content: flex-end; }
+
+.sc-bubble {
+  max-width: min(76%, 540px);
+  padding: 0.72rem 0.95rem;
+  border-radius: 16px;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+  display: flex;
+  flex-direction: column;
+  gap: 0.42rem;
+}
+
+.sc-msg-other .sc-bubble { border-top-left-radius: 4px; }
+.sc-msg-mine .sc-bubble { border-top-right-radius: 4px; }
+
+/* Teacher Bubbles */
+.sc-msg-teacher.sc-msg-other .sc-bubble {
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  color: #1e293b;
+}
+
+.sc-msg-teacher.sc-msg-mine .sc-bubble {
+  background: linear-gradient(135deg, #0284c7, #0369a1);
+  border: 1px solid #0369a1;
+  color: #ffffff;
+}
+
+.sc-msg-teacher.sc-msg-mine .sc-msg-time { color: rgba(255, 255, 255, 0.82); }
+.sc-msg-teacher.sc-msg-mine .sc-badge-teacher {
+  background: rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+}
+
+/* Administrator Bubbles — Distinct Amber/Gold Styling for All Viewers */
+.sc-msg-admin .sc-bubble {
+  background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+  border: 2px solid #d97706;
+  border-left: 5px solid #b45309;
+  color: #451a03;
+  box-shadow: 0 4px 14px rgba(217, 119, 6, 0.16);
+}
+
+.sc-bubble-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.sc-bubble-right-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.sc-role-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.73rem;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: var(--radius-full);
+}
+
+.sc-badge-teacher {
+  background: #e0f2fe;
+  color: #0369a1;
+}
+
+.sc-badge-admin {
+  background: linear-gradient(135deg, #92400e, #b45309);
+  color: #ffffff;
+}
+
+.sc-msg-time {
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: #64748b;
+}
+
+.sc-delete-btn {
+  background: transparent;
+  border: none;
+  padding: 0 2px;
+  font-size: 0.8rem;
+  cursor: pointer;
+  opacity: 0.6;
+  transition: opacity 0.12s ease, transform 0.12s ease;
+}
+
+.sc-delete-btn:hover { opacity: 1; transform: scale(1.1); }
+
+.sc-msg-text {
+  font-size: 0.94rem;
+  line-height: 1.48;
+  word-break: break-word;
+}
+
+.sc-img-btn {
+  border: none;
+  background: transparent;
+  padding: 0;
+  cursor: zoom-in;
+  align-self: flex-start;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.sc-msg-img {
+  display: block;
+  max-width: 280px;
+  max-height: 230px;
+  width: auto;
+  height: auto;
+  border-radius: 10px;
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  object-fit: cover;
+}
+
+/* ---------- Empty State & Access Guard ---------- */
+.sc-empty-state,
+.sc-access-denied {
+  margin: auto;
+  text-align: center;
+  max-width: 420px;
+  padding: 2rem 1.25rem;
+  color: var(--text-muted);
+}
+
+.sc-empty-icon,
+.sc-access-icon { font-size: 2.35rem; margin-bottom: 0.4rem; }
+
+/* ---------- Pending Image Preview & Composer ---------- */
+.sc-pending-preview {
+  padding: 0.55rem 1.15rem;
+  background: #f8fafc;
+  border-top: 1px solid var(--border-light);
+}
+
+.sc-pending-preview.is-hidden,
+.sc-lightbox.is-hidden {
+  display: none !important;
+}
+
+.sc-pending-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  background: #ffffff;
+  border: 1px solid #bae6fd;
+  border-radius: var(--radius-md);
+  padding: 0.42rem 0.7rem;
+}
+
+.sc-pending-thumb {
+  width: 46px;
+  height: 46px;
+  border-radius: 8px;
+  object-fit: cover;
+  border: 1px solid var(--border-light);
+}
+
+.sc-pending-info {
+  display: flex;
+  flex-direction: column;
+  font-size: 0.78rem;
+  color: var(--text-main);
+}
+
+.sc-pending-info span {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+.sc-composer {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.65rem;
+  padding: 0.85rem 1.15rem;
+  background: #ffffff;
+  border-top: 1px solid var(--border-light);
+}
+
+.sc-hidden-input { display: none; }
+
+.sc-attach-btn {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  border: 1px solid var(--border-light);
+  background: #f8fafc;
+  font-size: 1.2rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: var(--transition);
+  flex-shrink: 0;
+}
+
+.sc-attach-btn:hover { background: #e0f2fe; border-color: #7dd3fc; }
+
+.sc-textarea {
+  flex: 1;
+  min-height: 42px;
+  max-height: 112px;
+  resize: none;
+  padding: 0.62rem 0.9rem;
+  border: 1.5px solid var(--border-light);
+  border-radius: 12px;
+  font-family: var(--font-sans);
+  font-size: 0.93rem;
+  color: var(--text-main);
+  background: #f8fafc;
+  line-height: 1.4;
+}
+
+.sc-textarea:focus {
+  outline: none;
+  background: #ffffff;
+  border-color: #0284c7;
+  box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.12);
+}
+
+.sc-send-btn {
+  height: 42px;
+  padding: 0 1.1rem;
+  border-radius: 12px;
+  flex-shrink: 0;
+}
+
+/* ---------- Fullscreen Image Lightbox ---------- */
+.sc-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 3000;
+  background: rgba(15, 23, 42, 0.82);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+}
+
+.sc-lightbox-card {
+  position: relative;
+  max-width: min(92vw, 960px);
+  max-height: 88vh;
+  background: #0f172a;
+  border-radius: 14px;
+  padding: 0.85rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.sc-lightbox-card img {
+  max-width: 100%;
+  max-height: 76vh;
+  border-radius: 10px;
+  object-fit: contain;
+}
+
+.sc-lightbox-caption {
+  font-size: 0.82rem;
+  color: #e2e8f0;
+  font-weight: 600;
+}
+
+.sc-lightbox-close {
+  position: absolute;
+  top: -12px;
+  right: -12px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 2px solid #ffffff;
+  background: #ef4444;
+  color: #ffffff;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+@media (max-width: 720px) {
+  .sc-bubble { max-width: 90%; }
+  .sc-msg-img { max-width: 210px; }
+}
