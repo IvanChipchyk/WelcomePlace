@@ -744,6 +744,18 @@
 
 .submit-quiz-btn:hover { transform: translateY(-2px); box-shadow: 0 16px 28px -10px rgba(5, 150, 105, 0.8); }
 
+.btn-admin-panel-header {
+  background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+  border-color: #f59e0b;
+  color: #92400e;
+  font-weight: 800;
+}
+.btn-admin-panel-header:hover {
+  background: #fde68a;
+  border-color: #d97706;
+  color: #78350f;
+}
+
 /* ==========================================================================
    Responsive
    ========================================================================== */

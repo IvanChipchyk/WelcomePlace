@@ -204,9 +204,32 @@ const App = {
   // Student Profile & Sign In (Admin-Created Only)
   // ==========================================
   handleUserBadgeClick() {
-    if (this.currentRole === 'student') {
+    if (this.currentRole === 'admin') {
+      this.openAdminDashboard();
+    } else if (this.currentRole === 'student') {
       this.openStudentLoginModal();
+    } else if (this.currentRole === 'teacher' && !StorageService.getActiveTeacher()) {
+      this.openTeacherLoginModal();
     }
+  },
+
+  openAdminDashboard(tabName = null) {
+    if (!this.isAdminAuthenticated) {
+      this.pendingRoleSwitch = 'admin';
+      this.openPinModal('admin');
+      return;
+    }
+    this.cleanupLabs();
+    this.activeLab = null;
+    this.currentModule = null;
+    this.currentRole = 'admin';
+    StorageService.setCurrentRole('admin');
+    if (tabName) {
+      this.adminActiveTab = tabName;
+      StorageService.setAdminActiveTab(tabName);
+    }
+    this.updateRoleUI();
+    this.renderAdminDashboard();
   },
 
   openStudentLoginModal() {
@@ -333,6 +356,11 @@ const App = {
   // Role Authentication & Switching
   // ==========================================
   requestRoleChange(targetRole) {
+    if (targetRole === 'admin') {
+      this.openAdminDashboard();
+      return;
+    }
+
     if (targetRole === this.currentRole) return;
 
     if (targetRole === 'student') {
@@ -536,6 +564,16 @@ const App = {
 
     if (labsNav) {
       labsNav.style.display = (isAuth && this.currentRole !== 'admin') ? 'flex' : 'none';
+    }
+    const adminDashBtn = document.getElementById('admin-dashboard-header-btn');
+    if (adminDashBtn) {
+      adminDashBtn.style.display = this.isAdminAuthenticated ? 'inline-flex' : 'none';
+    }
+    const userBadge = document.getElementById('header-user-badge');
+    if (userBadge) {
+      userBadge.title = this.currentRole === 'admin'
+        ? 'Click to open Administrator Dashboard & Statistics'
+        : (this.currentRole === 'student' ? 'Click to view/edit student profile' : 'Instructor Session');
     }
     const teacherChatBtn = document.getElementById('teacher-chat-header-btn');
     if (teacherChatBtn) {
@@ -795,6 +833,42 @@ const App = {
                   <span>🚪 Log Out</span>
                 </button>
               </div>
+            </div>
+          </div>
+        </div>
+      `;
+    } else if (this.currentRole === 'admin' && this.isAdminAuthenticated) {
+      heroHtml = `
+        <div class="welcome-hero welcome-hero-teacher">
+          <div class="welcome-hero-content">
+            <div class="hero-pill">🛡️ Authenticated Administrator Session</div>
+            <h2>Welcome, Administrator!</h2>
+            <p>
+              Return anytime to the Administrator Dashboard to review student metrics, generate PDF certificates, manage accounts, or open Staff Chat.
+            </p>
+            <div class="hero-actions">
+              <button
+                type="button"
+                class="btn-hero-primary"
+                onclick="App.openAdminDashboard('metrics')"
+              >
+                <span>📊 Open Admin Dashboard</span>
+                <span>➜</span>
+              </button>
+              <button
+                type="button"
+                class="btn-hero-ghost"
+                onclick="App.openAdminDashboard('chat')"
+              >
+                <span>💬 Staff Chat</span>
+              </button>
+              <button
+                type="button"
+                class="btn-hero-ghost"
+                onclick="App.exitAdmin()"
+              >
+                <span>🚪 Exit Admin</span>
+              </button>
             </div>
           </div>
         </div>
