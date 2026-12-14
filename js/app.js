@@ -38,6 +38,10 @@ const App = {
     return this.currentRole === 'teacher' && Boolean(StorageService.getActiveTeacher());
   },
 
+  canAccessTeacherNotes() {
+    return this.isTeacherAuthenticated() || (this.currentRole === 'admin' && this.isAdminAuthenticated);
+  },
+
   isUserAuthenticated() {
     if (this.currentRole === 'admin') return this.isAdminAuthenticated;
     if (this.currentRole === 'teacher') return Boolean(StorageService.getActiveTeacher());
@@ -641,9 +645,11 @@ const App = {
         this.renderModulesList(mainContainer);
         return;
       }
-      this.cleanupLabs();
-      this.renderAdminDashboard(mainContainer);
-      return;
+      if (!this.currentModule && !this.activeLab) {
+        this.cleanupLabs();
+        this.renderAdminDashboard(mainContainer);
+        return;
+      }
     }
 
     if (!this.isUserAuthenticated()) {
@@ -1011,7 +1017,7 @@ const App = {
           </div>
 
           <button class="module-footer-btn">
-            <span>${!isAuth ? '🔒 Sign In to Open Module' : (isTeacher ? 'Inspect Module & Teacher Guide' : 'Start Learning Module')}</span>
+            <span>${!isAuth ? '🔒 Sign In to Open Module' : (this.canAccessTeacherNotes() ? 'Inspect Module & Teacher Guide' : 'Start Learning Module')}</span>
             <span>➜</span>
           </button>
         </div>
@@ -1027,7 +1033,7 @@ const App = {
       this.openStudentLoginModal();
       return;
     }
-    if (initialTab === 'teacher_notes' && !this.isTeacherAuthenticated()) {
+    if (initialTab === 'teacher_notes' && !this.canAccessTeacherNotes()) {
       initialTab = 'presentation';
     }
     this.cleanupLabs();
@@ -1051,9 +1057,9 @@ const App = {
     }
 
     const mod = this.currentModule;
-    const isTeacher = this.isTeacherAuthenticated();
+    const isTeacher = this.canAccessTeacherNotes();
 
-    // Never allow non-teacher to stay on teacher_notes tab
+    // Never allow non-teacher/non-admin to stay on teacher_notes tab
     if (this.activeLessonTab === 'teacher_notes' && !isTeacher) {
       this.activeLessonTab = 'presentation';
     }
@@ -1115,7 +1121,7 @@ const App = {
   },
 
   switchTab(tabKey) {
-    if (tabKey === 'teacher_notes' && !this.isTeacherAuthenticated()) {
+    if (tabKey === 'teacher_notes' && !this.canAccessTeacherNotes()) {
       return;
     }
     this.activeLessonTab = tabKey;
@@ -1135,7 +1141,7 @@ const App = {
 
     const mod = this.currentModule;
 
-    if (this.activeLessonTab === 'teacher_notes' && !this.isTeacherAuthenticated()) {
+    if (this.activeLessonTab === 'teacher_notes' && !this.canAccessTeacherNotes()) {
       this.activeLessonTab = 'presentation';
     }
 
@@ -1159,7 +1165,7 @@ const App = {
         QuizEngine.init(mod, viewport);
         break;
       case 'teacher_notes':
-        if (this.isTeacherAuthenticated()) {
+        if (this.canAccessTeacherNotes()) {
           this.renderTeacherNotesSlot(viewport, mod.teacherNotes);
         }
         break;
@@ -1600,8 +1606,8 @@ const App = {
   // Slot 5: Files, Presentations & Media Hub (Teacher doc hidden from Students!)
   renderFilesSlot(container, mod) {
     const materials = mod.studentMaterials || [];
-    const isTeacher = this.isTeacherAuthenticated();
-    const teacherDoc = (isTeacher && mod.teacherNotes && mod.teacherNotes.teacherExclusiveDoc)
+    const canViewTeacherDoc = this.canAccessTeacherNotes();
+    const teacherDoc = (canViewTeacherDoc && mod.teacherNotes && mod.teacherNotes.teacherExclusiveDoc)
       ? mod.teacherNotes.teacherExclusiveDoc
       : null;
 
@@ -1679,7 +1685,7 @@ const App = {
 
   // Slot 7: Teacher-Exclusive Notes & Full Verbatim Script
   renderTeacherNotesSlot(container, teacherData) {
-    if (!this.isTeacherAuthenticated()) {
+    if (!this.canAccessTeacherNotes()) {
       container.innerHTML = `
         <div class="presentation-card">
           <div class="empty-state">
