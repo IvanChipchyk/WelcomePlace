@@ -272,6 +272,19 @@
   - Для авторизованого адміністратора на головній сторінці замість банера блокування тепер відображається панель із швидкими кнопками **`📊 Open Admin Dashboard`**, **`💬 Staff Chat`** та **`🚪 Exit Admin`**.
 - [x] **Кеш і верифікація (`index.html`, Node Checks & VM):** версію кешу оновлено до `?v=4.4.2`; пройдено `node --check`, перевірку ліміту CSS (`< 900` рядків), `scratch/test_typing_hands.js` та VM-регресійні тести навігації адміністратора.
 
+---
+
+## Чекпойнт 30. Модуль 2 — Internet Browsing, Downloads & Email Safety (`mod_internet`)
+- [x] **Медіа-ресурси й 15 слайдів (`media/docs/`, `media/slides/mod2/`):**
+  - Додано 4 навчальні матеріали: `Browsing_and_Email_Visual_Primer.pdf` (15 сторінок), `Internet_Browsing_Essential_Web_Skills.pptx` (24 слайди), `Review_and_Quiz_Internet_Browsing_Email.docx` (Quick Review + 15 питань тесту) та учительський `Lesson_Plan_and_Teaching_Script_Internet_Browsing.docx`.
+  - Усі 15 сторінок `Browsing_Email.pdf` конвертовано у `media/slides/mod2/slide-01.png`..`slide-15.png`.
+- [x] **Повна структура Модуля 2 (`js/modules-data.js`):**
+  - Додано `mod_internet` (`MOD02_INTERNET`) з 15 візуальними слайдами + озвученням, 6 текстовими картками та шпаргалкою на 10 пунктів, 10 ESL-термінами вимови (`Audio`), 3 студентськими файлами, офіційним тестом із 15 питань та закритим учительським блоком (9 блоків сценарію, 4 місії практики та 4 кейси troubleshooting).
+  - Вкладку **`🎬 Video`** залишено активною, але з порожнім/очікуваним станом (`videoUrl: ''`, бейдж `🎬 Coming Soon` і пояснення про підготовку відео), оскільки відеолекцію ще не записано.
+- [x] **Підтримка рендерингу й обмежень доступу (`js/app.js`):**
+  - Розширено `renderTextSlot` (кастомні заголовки шпаргалки та динамічна кількість слайдів), `renderVideoSlot` (охайний порожній стан без `Duration: N/A`), `renderFilesSlot` і `renderTeacherNotesSlot` (заголовок треків і блок troubleshooting), а також інтеграцію файлів у `getAdminCourseFiles()`.
+- [x] **Кеш і верифікація (`index.html`, Node Checks & VM):** версію кешу оновлено до `?v=4.5.0`; пройдено `node --check`, перевірку ліміту CSS (`< 900` рядків), `scratch/test_typing_hands.js` та VM-тести (Секція 15 для Модуля 2).
+
 
 
 

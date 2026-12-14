@@ -1418,6 +1418,9 @@ const App = {
 
     let cheatSheetHtml = '';
     if (Array.isArray(textData.cheatSheet) && textData.cheatSheet.length > 0) {
+      const headers = Array.isArray(textData.cheatSheetHeaders) && textData.cheatSheetHeaders.length === 3
+        ? textData.cheatSheetHeaders
+        : ['Physical Action', 'Action Name', 'What It Does on Screen'];
       cheatSheetHtml = `
         <div class="cheat-sheet-wrap">
           <h3>📋 Master Visual Cheat Sheet — Quick Review</h3>
@@ -1426,9 +1429,9 @@ const App = {
               <table class="metrics-table cheat-sheet-table">
                 <thead>
                   <tr>
-                    <th>Physical Action</th>
-                    <th>Action Name</th>
-                    <th>What It Does on Screen</th>
+                    <th>${headers[0]}</th>
+                    <th>${headers[1]}</th>
+                    <th>${headers[2]}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -1447,6 +1450,10 @@ const App = {
       `;
     }
 
+    const slideCount = (this.currentModule && Array.isArray(this.currentModule.presentation) && this.currentModule.presentation.length)
+      ? this.currentModule.presentation.length
+      : 15;
+
     const downloadBannerHtml = textData.downloadUrl ? `
       <div class="handbook-download-banner">
         <div class="row">
@@ -1454,7 +1461,7 @@ const App = {
           <div>
             <div class="text-strong">Illustrated Student Handbook & Visual Primer</div>
             <div class="text-sm text-muted">
-              15-page illustrated visual guide available inside the Presentation viewer.
+              ${slideCount}-page illustrated visual guide available inside the Presentation viewer.
             </div>
           </div>
         </div>
@@ -1464,7 +1471,7 @@ const App = {
             class="btn-primary-sm"
             onclick="App.openModule(App.currentModule.id, 'presentation', 'deck')"
           >
-            <span>👁️ View 15-Page Slides</span>
+            <span>👁️ View ${slideCount}-Page Slides</span>
           </button>
         </div>
       </div>
@@ -1487,10 +1494,13 @@ const App = {
     `;
   },
 
-  // Slot 3: Video Player
+  // Slot 3: Video Player (supports intentional empty / coming-soon state)
   renderVideoSlot(container, videoData) {
     if (!videoData) return;
     const hasVideo = Boolean(videoData.videoUrl);
+    const durationBadge = hasVideo && videoData.duration
+      ? `<span class="meta-pill">⏱️ Duration: ${videoData.duration}</span>`
+      : `<span class="meta-pill">${videoData.duration ? `⏱️ Duration: ${videoData.duration}` : '🎬 Coming Soon'}</span>`;
 
     container.innerHTML = `
       <div class="media-section-card">
@@ -1499,9 +1509,7 @@ const App = {
             <h3 class="card-title">${videoData.title}</h3>
             <p class="card-subtitle">${videoData.description || ''}</p>
           </div>
-          <span class="meta-pill">
-            ⏱️ Duration: ${videoData.duration || 'N/A'}
-          </span>
+          ${durationBadge}
         </div>
 
         ${hasVideo ? `
@@ -1517,9 +1525,12 @@ const App = {
             </div>
           </div>
         ` : `
-          <div class="video-frame-container">
-            <div class="video-placeholder-icon">▶</div>
-            <p class="text-strong">Video demonstration slot</p>
+          <div class="video-frame-container" data-empty-video="true">
+            <div class="video-placeholder-icon">🎬</div>
+            <p class="text-strong">${videoData.emptyTitle || 'Video Lesson Coming Soon'}</p>
+            <p class="text-sm" style="opacity: 0.85; max-width: 480px; text-align: center; margin-top: 0.4rem; padding: 0 1rem;">
+              ${videoData.emptyNote || 'The video demonstration for this module has not been uploaded yet.'}
+            </p>
           </div>
         `}
       </div>
@@ -1634,7 +1645,7 @@ const App = {
               </div>
               <h3 class="media-file-title">${teacherDoc.title}</h3>
               <p class="media-file-desc">
-                Exclusive instructor manual with complete verbatim script, classroom timings, and offline MS Paint drills.
+                ${teacherDoc.description || 'Exclusive instructor manual with complete verbatim script, classroom timings, and offline MS Paint drills.'}
               </p>
               <div class="media-file-meta">📦 Size: ${teacherDoc.size} • Visible Only to Teachers</div>
               <div class="media-file-actions">
@@ -1743,7 +1754,7 @@ const App = {
     let tracksHtml = (teacherData.practiceTracks && teacherData.practiceTracks.length > 0) ? `
       <div class="mt-6">
         <h3 class="card-title mb-4">
-          🎮 Online & Offline Practice Tracks (Block 4)
+          ${teacherData.practiceTracksTitle || '🎮 Online & Offline Practice Tracks (Block 4)'}
         </h3>
         <div class="table-card">
           <div class="table-scroll">
@@ -1769,6 +1780,15 @@ const App = {
             </table>
           </div>
         </div>
+      </div>
+    ` : '';
+
+    let troubleshootingHtml = (teacherData.troubleshooting && teacherData.troubleshooting.length > 0) ? `
+      <div class="mt-6">
+        <h3 class="card-title mb-4">🛠️ Instructor Troubleshooting & Common Edge Cases</h3>
+        <ul class="teacher-tips-list">
+          ${teacherData.troubleshooting.map(item => `<li>${item}</li>`).join('')}
+        </ul>
       </div>
     ` : '';
 
@@ -1802,6 +1822,7 @@ const App = {
 
         ${scriptBlocksHtml}
         ${tracksHtml}
+        ${troubleshootingHtml}
       </div>
     `;
   },

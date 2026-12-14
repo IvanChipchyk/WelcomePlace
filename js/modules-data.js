@@ -447,6 +447,595 @@ const MODULES_DATA = [
         }
       ]
     }
+  },
+  {
+    id: 'mod_internet',
+    code: 'MOD02_INTERNET',
+    title: 'Internet Browsing, Downloads & Email Safety',
+    subtitle: 'Master web browsers, smart Google searches, bookmarks, safe file downloads, and everyday email communication & scam defense.',
+    icon: '🌐',
+    badge: 'Module 2 • Beginner',
+    tags: ['Web Browser', 'Search Skills', 'Downloads', 'Email Safety'],
+
+    presentationMeta: {
+      pptxUrl: 'media/docs/Internet_Browsing_Essential_Web_Skills.pptx',
+      pptxLabel: 'Internet Browsing: Mastering Essential Web Skills (.PPTX, 24 Slides)',
+      pdfUrl: 'media/docs/Browsing_and_Email_Visual_Primer.pdf',
+      pdfLabel: 'Browsing & Email Visual Primer (.PDF, 15 Slides)',
+      pdfPages: 15
+    },
+
+    // ==========================================
+    // 1. PRESENTATION (15 Visual Slides from Browsing_Email.pdf)
+    // ==========================================
+    presentation: [
+      {
+        slideNumber: 1,
+        image: 'media/slides/mod2/slide-01.png',
+        title: 'Internet Browsing & Essential Digital Skills',
+        speech: 'Slide 1: Internet Browsing and Essential Digital Skills. A visual masterclass and quick-reference guide to navigating the web safely. The Golden Rule: You cannot break the internet. You cannot break this computer. Everything you click today is safe.'
+      },
+      {
+        slideNumber: 2,
+        image: 'media/slides/mod2/slide-02.png',
+        title: 'Course Learning Roadmap',
+        speech: 'Slide 2: Course Learning Roadmap. Today we cover five practical skills: 1, Web Browsers, window anatomy and tab control. 2, Search Engines, keywords and finding facts. 3, Bookmarks, saving and organizing favorites. 4, Safe Downloads, file types and malware prevention. 5, Email and Safety, composing messages, attachments, and anti-phishing.'
+      },
+      {
+        slideNumber: 3,
+        image: 'media/slides/mod2/slide-03.png',
+        title: 'The Web Browser vs. The Search Engine',
+        speech: 'Slide 3: The Web Browser versus The Search Engine. The Web Browser is the vehicle you ride in to travel across the internet, such as Google Chrome, Microsoft Edge, or Apple Safari. The Search Engine is the specialized librarian that lives inside your browser, such as Google, Bing, or DuckDuckGo, scanning billions of pages to answer your questions.'
+      },
+      {
+        slideNumber: 4,
+        image: 'media/slides/mod2/slide-04.png',
+        title: 'Anatomy of a Browser Window',
+        speech: 'Slide 4: Anatomy of a Browser Window. Number 1 is the Address Bar, the steering wheel at the top where you type an exact website address and press Enter. Number 2 is the Back Arrow pointing left to return to your previous page. Number 3 is the circular Refresh arrow to reload a stuck page. Number 4 is Tabs at the very top edge so you can keep multiple pages open in one window.'
+      },
+      {
+        slideNumber: 5,
+        image: 'media/slides/mod2/slide-05.png',
+        title: 'Managing Tabs Efficiently',
+        speech: 'Slide 5: Managing Tabs Efficiently. Click the plus sign at the very top or press Control T to open a New Tab. Click the small X on a specific tab or press Control W to close it cleanly without closing the whole browser. And if you close a tab by mistake, press Control Shift T to restore it instantly.'
+      },
+      {
+        slideNumber: 6,
+        image: 'media/slides/mod2/slide-06.png',
+        title: 'Smart Search Query Transformation',
+        speech: 'Slide 6: Smart Search Query Transformation. Rule 1: Use keywords, not full sentences. Type winter boots Winnipeg sale instead of a long question. Rule 2: Put quotation marks around words to force an exact match, like Winnipeg public library hours. Rule 3: Include your city or neighborhood, like walk in clinic downtown.'
+      },
+      {
+        slideNumber: 7,
+        image: 'media/slides/mod2/slide-07.png',
+        title: 'Evaluating Search Results & Website Domains',
+        speech: 'Slide 7: Evaluating Search Results and Website Domains. Watch for the Sponsored label at the top of search results because companies pay for those ad spots. Scroll down past ads for authentic pages, and check domain endings: dot C A or dot G O V for official government institutions, dot O R G for non-profits, and dot C O M for commercial businesses.'
+      },
+      {
+        slideNumber: 8,
+        image: 'media/slides/mod2/slide-08.png',
+        title: 'Saving Favorite Websites with Bookmarks',
+        speech: 'Slide 8: Saving Favorite Websites with Bookmarks. When you stop reading a book, you use a bookmark so you never lose your place. Click the Star Icon on the right side of the address bar, click Done, and open your saved site with one click from the Bookmarks Bar. Pro-Tip: shorten long names to simple words like Bank or Weather.'
+      },
+      {
+        slideNumber: 9,
+        image: 'media/slides/mod2/slide-09.png',
+        title: 'Viewing vs. Downloading & Where Files Go',
+        speech: 'Slide 9: Viewing versus Downloading. Viewing is like looking at a painting in a museum, while Downloading saves a permanent copy on your computer, like a package delivered to your hallway closet. Right-click an image to choose Save image as, watch the downward arrow icon at the top right, and open the yellow folder on your taskbar to find everything inside Downloads.'
+      },
+      {
+        slideNumber: 10,
+        image: 'media/slides/mod2/slide-10.png',
+        title: 'Recognizing Safe vs. Hazardous File Types',
+        speech: 'Slide 10: Recognizing Safe versus Hazardous File Types. Green Zone files like dot P D F documents, forms, and dot J P G or dot P N G photos are safe to view and read. Red Zone files like dot E X E or dot B A T are executable installers that run software on your computer. Never click an E X E file unless you intentionally requested it from a verified trusted source.'
+      },
+      {
+        slideNumber: 11,
+        image: 'media/slides/mod2/slide-11.png',
+        title: 'Everyday Email: The Mailroom Metaphor',
+        speech: 'Slide 11: Everyday Email, The Mailroom Metaphor. 1, Inbox is your front door where incoming messages arrive, with unread letters shown in bold text. 2, Compose with the plus sign or pencil icon is your writing desk. 3, Sent Items is your permanent record book. 4, Drafts holds unfinished messages. 5, Spam and Trash hold junk mail and deleted messages.'
+      },
+      {
+        slideNumber: 12,
+        image: 'media/slides/mod2/slide-12.png',
+        title: 'Anatomy of a Message & Attachments',
+        speech: 'Slide 12: Anatomy of a Message and Attachments. Remember the 3 mandatory lines of an email: 1, Exact To address including the at symbol. 2, The Subject headline, 2 to 4 short words explaining your topic. 3, A polite message in the white Body area. To attach a safe P D F or photo from your Downloads folder, click the Paperclip icon.'
+      },
+      {
+        slideNumber: 13,
+        image: 'media/slides/mod2/slide-13.png',
+        title: 'Cyber Defense: The 3 Signs of a Fake Email (Phishing)',
+        speech: 'Slide 13: Cyber Defense, The 3 Signs of a Fake Email. Watch out for: 1, Fake Urgency telling you to act within 24 hours. 2, Mismatched Sender addresses where the real email ends in random letters. 3, Password or banking requests. Legitimate organizations never email asking for your password or card PIN. Action Rule: do not click any links, delete the email immediately.'
+      },
+      {
+        slideNumber: 14,
+        image: 'media/slides/mod2/slide-14.png',
+        title: 'Troubleshooting Common Glitches',
+        speech: 'Slide 14: Troubleshooting Common Glitches. Page frozen? Press the F5 key or click the circular Refresh arrow. Text too small? Hold Control and tap the plus key to zoom in, or Control zero to reset. Lost a page you visited yesterday? Press Control H to open your Browsing History.'
+      },
+      {
+        slideNumber: 15,
+        image: 'media/slides/mod2/slide-15.png',
+        title: 'Your Digital Toolkit: A Synthesis Cheat Sheet',
+        speech: 'Slide 15: Your Digital Toolkit Cheat Sheet. Use the Address Bar for exact sites, Refresh for stuck pages, Bookmarks Star for favorites, Downloads folder for saved files, P D F and J P G for safe documents, avoid unknown E X E files, and always include a 2 to 4 word Email Subject. Great job today!'
+      }
+    ],
+
+    // ==========================================
+    // 2. TEXT LESSON & ILLUSTRATED VISUAL PRIMER
+    // ==========================================
+    textLesson: {
+      heading: 'Internet Browsing, Downloads & Email Safety — Visual Primer & Study Guide',
+      summary: 'Complete illustrated handbook based on "Browsing & Email Visual Primer" (15 Pages), "Internet Browsing: Mastering Essential Web Skills" (24 Slides), and "Comprehensive Review & Quiz". Learn browsers vs. search engines, smart keywords, bookmarks, safe downloads, and phishing-safe email habits.',
+      downloadUrl: 'media/docs/Browsing_and_Email_Visual_Primer.pdf',
+      downloadLabel: 'Browsing & Email Visual Primer (.PDF, 11 MB, 15 Pages) — illustrated diagrams & cheat sheet',
+      reviewDocUrl: 'media/docs/Review_and_Quiz_Internet_Browsing_Email.docx',
+      cheatSheetHeaders: ['Control / Feature', 'Visual Indicator / Location', 'What It Does & How to Use It'],
+      sections: [
+        {
+          icon: '🌐',
+          subheading: '1. Web Browser vs. Search Engine & Window Anatomy',
+          body: '• Web Browser (Your Vehicle): Installed software on your computer (Google Chrome, Microsoft Edge, Apple Safari, Firefox) that opens and displays websites.\n• Search Engine (Your Librarian): A website tool inside your browser (Google, Bing, DuckDuckGo) that searches billions of pages when you do not know the exact website address.\n• 4 Key Browser Controls: (1) Address Bar at the top (type exact URLs & press Enter); (2) Back Arrow (←) to return to the previous page; (3) Circular Refresh Arrow (↻) or F5 to reload frozen pages; (4) Tabs (+) to keep multiple pages open in one window.'
+        },
+        {
+          icon: '📑',
+          subheading: '2. Managing Tabs & Useful Shortcuts',
+          body: '• Open a New Tab: Click the small (+) icon at the top tab strip (or press Ctrl + T).\n• Close One Tab: Click the tiny (x) on that tab (or press Ctrl + W). Warning: the big Red X in the top-right corner closes the entire browser program!\n• Restore Closed Tab: Press Ctrl + Shift + T to reopen a tab you closed by accident.\n• Zoom & History: Hold Ctrl + (+) to enlarge small text (Ctrl + 0 resets to 100%). Press Ctrl + H to find a website you visited yesterday.'
+        },
+        {
+          icon: '🔍',
+          subheading: '3. Smart Keyword Searching & Domain Trust',
+          body: '• Use Keywords, Not Full Sentences: Type short, direct words like "winter jackets Winnipeg sale" instead of long conversational questions.\n• Exact Quotes & Location: Put quotes around exact phrases (e.g., "Winnipeg public library hours") and add your city or neighborhood.\n• Spot Sponsored Results: The top 1–2 links labeled "Sponsored" or "Ad" are paid advertisements — scroll down to find official links.\n• Check Domain Endings: .ca and .gov = official Canadian & government institutions (most trustworthy); .org = community organizations & libraries; .com = commercial stores.'
+        },
+        {
+          icon: '⭐',
+          subheading: '4. Bookmarks & Saving Favorites',
+          body: '• Just like putting a paper bookmark inside a book, saving a Bookmark lets you revisit important websites (clinic, school, bus schedule, weather) with one click.\n• How to Save: Click the Star Icon (★) on the right side of the Address Bar (or press Ctrl + D), give it a short clear name like "Bank" or "Weather", and click Done.\n• Where It Lives: Your saved sites sit neatly on the horizontal Bookmarks Bar right underneath the Address Bar.'
+        },
+        {
+          icon: '📥',
+          subheading: '5. Viewing vs. Downloading & File Extension Safety',
+          body: '• Viewing vs. Downloading: Viewing shows a page temporarily on your screen (like admiring a painting in a museum). Downloading saves a permanent copy onto your computer (like a package delivered to your hallway closet).\n• Where Files Go: All saved forms, PDFs, and photos land automatically inside Windows’ yellow Folder icon → Downloads folder.\n• Green Zone (Safe Files): .pdf (documents, transit schedules, forms) and .jpg / .png (photos and images).\n• Red Zone (Caution Files): .exe / .bat / .vbs are executable installers/scripts. Never run an .exe or click bright flashing "DOWNLOAD NOW" ad buttons unless you trust the source.'
+        },
+        {
+          icon: '✉️',
+          subheading: '6. Everyday Email & Anti-Phishing Defense',
+          body: '• Core Mailboxes: Inbox (front door for incoming mail; bold = unread), Compose (writing desk), Sent Items (record book), Drafts (unfinished pile), Spam & Trash (junk/deleted).\n• 3 Mandatory Fields: (1) To — exact email address containing "@"; (2) Subject — short 2–4 word headline describing your topic (never leave blank!); (3) Body — polite greeting and message. Use the Paperclip icon to attach safe .pdf or .jpg files.\n• 3 Red Flags of Phishing Scams: (1) Fake urgency ("Account locked! Act within 24 hours!"); (2) Mismatched random sender email address; (3) Asking for passwords, PINs, or card numbers. Never click — delete immediately!'
+        }
+      ],
+      cheatSheet: [
+        { physical: 'Address Bar', name: 'Long white bar at top', intent: 'Type the exact website address here and press Enter.' },
+        { physical: 'Back Button', name: 'Arrow pointing Left (←)', intent: 'Takes you back to the previous web page. Your "undo" button.' },
+        { physical: 'Refresh', name: 'Circular Arrow (↻ / F5)', intent: 'Reloads the page if it gets stuck or doesn\'t open properly.' },
+        { physical: 'New Tab', name: 'Plus Sign (+) at very top', intent: 'Opens a fresh new page without losing your current website.' },
+        { physical: 'Bookmark', name: 'Star Icon (★) in address bar', intent: 'Saves the website to your bar so you can open it with one click anytime.' },
+        { physical: 'Link Pointer', name: 'Arrow turns into a Hand', intent: 'Means you can single-click this item to jump to a new page or document.' },
+        { physical: 'Downloads', name: 'Yellow folder → Downloads', intent: 'The place on your computer where all downloaded files are kept.' },
+        { physical: 'Safe File', name: '.pdf or .jpg / .png', intent: 'Standard documents and photos that are safe to view and read.' },
+        { physical: 'Warning File', name: '.exe or .bat', intent: 'An installation file. Do NOT download unless from a known, official source.' },
+        { physical: 'Email Subject', name: 'Field above email message', intent: 'Short 2–4 word title describing your email. Never leave blank!' }
+      ]
+    },
+
+    // ==========================================
+    // 3. VIDEO SLOT (Empty Placeholder — Video Not Recorded Yet)
+    // ==========================================
+    videoLesson: {
+      title: 'Internet Browsing & Email Video Walkthrough',
+      duration: '',
+      videoUrl: '',
+      description: 'The video walkthrough for Lecture 2 is not uploaded yet and will appear in this tab once recorded.',
+      emptyTitle: 'Video Walkthrough Coming Soon',
+      emptyNote: 'The video for Lecture 2 has not been recorded yet. Use the 15-Page Visual Presentation, Text Guide, Audio Vocabulary, and 15-Question Quiz to master every skill.',
+      subtitlesAvailable: false
+    },
+
+    // ==========================================
+    // 4. AUDIO SLOT (Audio Player / Pronunciation Slot)
+    // ==========================================
+    audioLesson: {
+      title: 'Pronunciation & Audio Guidance: Internet & Email Vocabulary',
+      duration: '2 min 05 sec',
+      audioUrl: '',
+      vocabulary: [
+        { word: 'Web Browser', phonetic: 'Web Brow-zer', meaning: 'Program like Chrome or Edge used to visit websites' },
+        { word: 'Search Engine', phonetic: 'Surch En-jin', meaning: 'Website librarian like Google that finds pages using keywords' },
+        { word: 'Address Bar', phonetic: 'Ad-dress Bar', meaning: 'Long bar at the top where you type a website URL' },
+        { word: 'Refresh', phonetic: 'Re-fresh', meaning: 'Circular arrow or F5 key to reload a frozen page' },
+        { word: 'Bookmark', phonetic: 'Book-mark', meaning: 'Star icon that saves favorite websites for one-click opening' },
+        { word: 'Downloading', phonetic: 'Down-load-ing', meaning: 'Saving a permanent copy of a file onto your computer' },
+        { word: 'Downloads Folder', phonetic: 'Down-loads Fol-der', meaning: 'Default Windows folder where saved files and PDFs are stored' },
+        { word: 'PDF File', phonetic: 'P-D-F File', meaning: 'Safe portable document format used for forms and schedules' },
+        { word: 'Email Subject', phonetic: 'E-mail Sub-jekt', meaning: 'Short 2 to 4 word headline explaining your email topic' },
+        { word: 'Phishing Scam', phonetic: 'Fish-ing Skam', meaning: 'Fake urgent message trying to steal passwords or banking info' }
+      ],
+      transcription: 'Listen carefully: "Web Browser", "Search Engine", "Address Bar", "Refresh", "Bookmark", "Downloading", "Downloads Folder", "PDF File", "Email Subject", "Phishing Scam". Practice repeating each word aloud.',
+      speechPrompt: 'Welcome to Lesson 2: Internet Browsing, Downloads, and Email Safety. Remember the Golden Rule: you cannot break the internet. Use your Web Browser as a car, type short keywords into your Search Engine, save favorite sites with the Bookmark star, check your Downloads folder for safe PDF documents, and delete suspicious phishing emails immediately.'
+    },
+
+    // ==========================================
+    // 5. STUDENT & LOGGED-IN USER MATERIALS (from media/docs/)
+    //    NOTE: Teacher-exclusive Lesson_Plan_and_Teaching_Script_Internet_Browsing.docx is NEVER listed here.
+    // ==========================================
+    studentMaterials: [
+      {
+        id: 'mat2_pptx',
+        type: 'presentation',
+        badge: 'PPTX Presentation • 24 Slides',
+        icon: '📊',
+        title: 'Internet Browsing: Mastering Essential Web Skills',
+        description: 'Official 24-slide classroom deck covering browsers, smart keywords, domains, bookmarks, downloads, and email defense.',
+        file: 'media/docs/Internet_Browsing_Essential_Web_Skills.pptx',
+        size: '1.2 MB',
+        previewTab: 'presentation',
+        previewMode: 'deck'
+      },
+      {
+        id: 'mat2_pdf',
+        type: 'pdf',
+        badge: 'Visual Primer PDF • 15 Pages',
+        icon: '📕',
+        title: 'Browsing & Email Visual Primer Handbook',
+        description: 'Full-color 15-page visual guide covering browser anatomy, tab shortcuts, domain trust, Downloads closet, and cyber defense.',
+        file: 'media/docs/Browsing_and_Email_Visual_Primer.pdf',
+        size: '11 MB',
+        previewTab: 'presentation',
+        previewMode: 'pdf'
+      },
+      {
+        id: 'mat2_review_docx',
+        type: 'docx',
+        badge: 'Review & Quiz DOCX',
+        icon: '📝',
+        title: 'Internet Browsing & Email Quick Review & Quiz',
+        description: '10-point quick review guide plus the 15-question student assessment with answer explanations.',
+        file: 'media/docs/Review_and_Quiz_Internet_Browsing_Email.docx',
+        size: '639 KB',
+        previewTab: 'text',
+        previewMode: 'cheatsheet'
+      }
+    ],
+
+    // ==========================================
+    // 6. QUIZ (15 Questions from Official Review DOCX)
+    // ==========================================
+    quiz: {
+      title: 'Module 2 Knowledge Check: Internet Browsing, Downloads & Email Safety',
+      timeLimitMinutes: 15,
+      questions: [
+        {
+          id: 'm2_q1_browser',
+          type: 'radio',
+          prompt: '1. Which program is an Internet Browser used to view web pages?',
+          options: [
+            { id: 'm2_1a', text: 'Google Chrome', icon: '🌐', isCorrect: true },
+            { id: 'm2_1b', text: 'Windows Calculator', icon: '🧮', isCorrect: false },
+            { id: 'm2_1c', text: 'Recycle Bin', icon: '🗑️', isCorrect: false },
+            { id: 'm2_1d', text: 'Notepad', icon: '🗒️', isCorrect: false }
+          ],
+          explanation: 'Google Chrome (along with Microsoft Edge, Firefox, and Apple Safari) is an internet browser used to view websites.'
+        },
+        {
+          id: 'm2_q2_diff',
+          type: 'radio',
+          prompt: '2. What is the difference between a Web Browser and a Search Engine?',
+          options: [
+            { id: 'm2_2a', text: 'The browser is your screen; the search engine is your keyboard', icon: '🖥️', isCorrect: false },
+            { id: 'm2_2b', text: 'The browser is the vehicle you travel in; the search engine is the librarian that finds information', icon: '🚗', isCorrect: true },
+            { id: 'm2_2c', text: 'There is no difference, they are identical', icon: '⚖️', isCorrect: false },
+            { id: 'm2_2d', text: 'The search engine only works when the computer is turned off', icon: '🔌', isCorrect: false }
+          ],
+          explanation: 'The browser is your tool/vehicle to view pages; the search engine is the librarian/index inside it.'
+        },
+        {
+          id: 'm2_q3_addressbar',
+          type: 'radio',
+          prompt: '3. Where do you type the address of a website when you want to visit it directly?',
+          options: [
+            { id: 'm2_3a', text: 'In the search box on desktop wallpaper', icon: '🖼️', isCorrect: false },
+            { id: 'm2_3b', text: 'In the Address Bar at the top of the browser window', icon: '📍', isCorrect: true },
+            { id: 'm2_3c', text: 'In the password box', icon: '🔑', isCorrect: false },
+            { id: 'm2_3d', text: 'Inside the mouse settings', icon: '🖱️', isCorrect: false }
+          ],
+          explanation: 'You type exact website URLs into the Address Bar at the top of the browser window and press Enter.'
+        },
+        {
+          id: 'm2_q4_back',
+          type: 'radio',
+          prompt: '4. What happens when you click the Back Arrow (←) button in your browser?',
+          options: [
+            { id: 'm2_4a', text: 'It deletes your computer files', icon: '🗑️', isCorrect: false },
+            { id: 'm2_4b', text: 'It returns you to the previous webpage you were looking at', icon: '⬅️', isCorrect: true },
+            { id: 'm2_4c', text: 'It shuts down the computer', icon: '⏻', isCorrect: false },
+            { id: 'm2_4d', text: 'It reboots the monitor', icon: '🖥️', isCorrect: false }
+          ],
+          explanation: 'The Back Arrow returns you to the previous webpage — it works like a digital "undo" button.'
+        },
+        {
+          id: 'm2_q5_refresh',
+          type: 'radio',
+          prompt: '5. What does the circular arrow button (↻) next to the address bar do?',
+          options: [
+            { id: 'm2_5a', text: 'Reloads (refreshes) the webpage if it is stuck or slow', icon: '↻', isCorrect: true },
+            { id: 'm2_5b', text: 'Turns the screen upside down', icon: '🙃', isCorrect: false },
+            { id: 'm2_5c', text: 'Prints the page on paper', icon: '🖨️', isCorrect: false },
+            { id: 'm2_5d', text: 'Closes your internet connection', icon: '📡', isCorrect: false }
+          ],
+          explanation: 'The circular Refresh button (or F5 key) reloads fresh content when a page freezes or updates.'
+        },
+        {
+          id: 'm2_q6_newtab',
+          type: 'radio',
+          prompt: '6. What should you click if you want to open a new website while keeping your current page open?',
+          options: [
+            { id: 'm2_6a', text: 'The Red X in the top right corner', icon: '❌', isCorrect: false },
+            { id: 'm2_6b', text: 'The New Tab button (the plus sign + at the top)', icon: '➕', isCorrect: true },
+            { id: 'm2_6c', text: 'The computer power button', icon: '⏻', isCorrect: false },
+            { id: 'm2_6d', text: 'The backspace key on your keyboard', icon: '⌫', isCorrect: false }
+          ],
+          explanation: 'The New Tab plus (+) button (or Ctrl + T) opens a fresh page without losing your active tab.'
+        },
+        {
+          id: 'm2_q7_keywords',
+          type: 'radio',
+          prompt: '7. When searching for information on Google, which query is best and most effective?',
+          options: [
+            { id: 'm2_7a', text: '"Hello computer please tell me where can I buy cheap winter jackets for my whole family in Winnipeg Canada"', icon: '💬', isCorrect: false },
+            { id: 'm2_7b', text: '"winter jackets Winnipeg sale"', icon: '🔍', isCorrect: true },
+            { id: 'm2_7c', text: '"I want to buy clothes today"', icon: '👕', isCorrect: false },
+            { id: 'm2_7d', text: '"Where is store"', icon: '❓', isCorrect: false }
+          ],
+          explanation: 'Short, clear keywords (including your city) give the most accurate search results.'
+        },
+        {
+          id: 'm2_q8_sponsored',
+          type: 'radio',
+          prompt: '8. In search results, what does the label "Sponsored" or "Ad" next to a link mean?',
+          options: [
+            { id: 'm2_8a', text: 'It is an official government message', icon: '🏛️', isCorrect: false },
+            { id: 'm2_8b', text: 'A company paid money to place their link at the very top of the results', icon: '💰', isCorrect: true },
+            { id: 'm2_8c', text: 'It is the only safe link on the page', icon: '🛡️', isCorrect: false },
+            { id: 'm2_8d', text: 'The link is broken and cannot be opened', icon: '🚫', isCorrect: false }
+          ],
+          explanation: '"Sponsored" indicates a paid advertisement. Scroll down past ads to find authentic non-paid pages.'
+        },
+        {
+          id: 'm2_q9_domains',
+          type: 'radio',
+          prompt: '9. Which website domain ending is commonly used by official Canadian government institutions?',
+          options: [
+            { id: 'm2_9a', text: '.com', icon: '🛒', isCorrect: false },
+            { id: 'm2_9b', text: '.ca or .gov', icon: '🇨🇦', isCorrect: true },
+            { id: 'm2_9c', text: '.biz', icon: '💼', isCorrect: false },
+            { id: 'm2_9d', text: '.fun', icon: '🎈', isCorrect: false }
+          ],
+          explanation: '.ca (Canada) and .gov (government) represent official, highly trusted institutions.'
+        },
+        {
+          id: 'm2_q10_bookmark',
+          type: 'radio',
+          prompt: '10. You found an important website (like your school or clinic) and want to save it to open easily tomorrow. What do you click?',
+          options: [
+            { id: 'm2_10a', text: 'The Bookmark Star icon (★) in the address bar', icon: '⭐', isCorrect: true },
+            { id: 'm2_10b', text: 'The Delete button on your keyboard', icon: '⌫', isCorrect: false },
+            { id: 'm2_10c', text: 'The Refresh button', icon: '↻', isCorrect: false },
+            { id: 'm2_10d', text: 'The Minimize minus button', icon: '➖', isCorrect: false }
+          ],
+          explanation: 'The Bookmark Star icon (★) saves the page to your Bookmarks Bar for one-click access anytime.'
+        },
+        {
+          id: 'm2_q11_download_vs_view',
+          type: 'radio',
+          prompt: '11. What is the difference between viewing a web page and downloading a file?',
+          options: [
+            { id: 'm2_11a', text: 'Viewing only displays information on screen; downloading saves a permanent copy to your computer', icon: '📥', isCorrect: true },
+            { id: 'm2_11b', text: 'Downloading turns off your internet connection', icon: '📡', isCorrect: false },
+            { id: 'm2_11c', text: 'Viewing saves the file to your desktop automatically', icon: '🖥️', isCorrect: false },
+            { id: 'm2_11d', text: 'There is no difference', icon: '⚖️', isCorrect: false }
+          ],
+          explanation: 'Downloading creates a permanent local copy stored on your computer, while viewing only shows it on screen.'
+        },
+        {
+          id: 'm2_q12_downloads_folder',
+          type: 'radio',
+          prompt: '12. When you download a PDF form or image from the internet, in which Windows folder will you find it?',
+          options: [
+            { id: 'm2_12a', text: 'Recycle Bin', icon: '🗑️', isCorrect: false },
+            { id: 'm2_12b', text: 'Downloads folder', icon: '📁', isCorrect: true },
+            { id: 'm2_12c', text: 'Windows System folder', icon: '⚙️', isCorrect: false },
+            { id: 'm2_12d', text: 'Screensaver folder', icon: '🖼️', isCorrect: false }
+          ],
+          explanation: 'Windows automatically places downloaded files into your Downloads folder.'
+        },
+        {
+          id: 'm2_q13_safe_filetype',
+          type: 'radio',
+          prompt: '13. Which of the following downloaded files is generally a safe document to read?',
+          options: [
+            { id: 'm2_13a', text: 'application_setup.exe', icon: '⚠️', isCorrect: false },
+            { id: 'm2_13b', text: 'unknown_program.bat', icon: '🚫', isCorrect: false },
+            { id: 'm2_13c', text: 'transit_schedule.pdf', icon: '📄', isCorrect: true },
+            { id: 'm2_13d', text: 'payment_script.vbs', icon: '🚨', isCorrect: false }
+          ],
+          explanation: '.pdf is a safe standard document format, while .exe, .bat, and .vbs can run executable software or scripts.'
+        },
+        {
+          id: 'm2_q14_subject',
+          type: 'radio',
+          prompt: '14. When writing an email, what should you always write in the "Subject" line?',
+          options: [
+            { id: 'm2_14a', text: 'Your secret password and username', icon: '🔑', isCorrect: false },
+            { id: 'm2_14b', text: 'A short 2 to 4 word summary describing the purpose of your email', icon: '✉️', isCorrect: true },
+            { id: 'm2_14c', text: 'Your credit card number', icon: '💳', isCorrect: false },
+            { id: 'm2_14d', text: 'The full text of your entire letter', icon: '📜', isCorrect: false }
+          ],
+          explanation: 'A concise 2–4 word Subject line immediately tells the recipient what your email is about.'
+        },
+        {
+          id: 'm2_q15_phishing',
+          type: 'radio',
+          prompt: '15. You receive an urgent email saying: "Your bank account is locked! Click here immediately to enter your password and card number." What should you do?',
+          options: [
+            { id: 'm2_15a', text: 'Click the link immediately and enter your banking details', icon: '⚠️', isCorrect: false },
+            { id: 'm2_15b', text: 'Forward it to your family members so they can click it too', icon: '📤', isCorrect: false },
+            { id: 'm2_15c', text: 'Do NOT click the link; delete the email or report it (it is a phishing scam!)', icon: '🛡️', isCorrect: true },
+            { id: 'm2_15d', text: 'Reply with your secret password', icon: '🔓', isCorrect: false }
+          ],
+          explanation: 'Real banks and government offices never email urgent links demanding passwords or card numbers — it is a phishing scam.'
+        }
+      ]
+    },
+
+    // ==========================================
+    // 7. TEACHER-EXCLUSIVE NOTES & FULL VERBATIM SCRIPT
+    //    (HIDDEN FROM STUDENTS! Rendered ONLY for authenticated Teachers & Admin downloads)
+    // ==========================================
+    teacherNotes: {
+      teacherExclusiveDoc: {
+        title: 'Lesson Plan & Comprehensive Teaching Script — Internet Browsing & Digital Communication (.DOCX)',
+        file: 'media/docs/Lesson_Plan_and_Teaching_Script_Internet_Browsing.docx',
+        size: '851 KB',
+        badge: 'Teacher-Exclusive Script',
+        description: 'Exclusive instructor manual with complete 9-block verbatim script, 4 guided lab missions, and troubleshooting edge cases.'
+      },
+      courseInfo: {
+        audience: 'Adult learners, newcomers & seniors with beginner/limited digital literacy (CLB 1–3 friendly)',
+        duration: '90–120 Minutes (45–50 mins guided demo + 45–60 mins hands-on lab missions)',
+        languageLevel: 'CLB 1–3 Friendly • Basic-to-Intermediate English',
+        equipment: 'Projector, Windows 10/11 PCs, stable internet, Chrome/Edge, training webmail accounts, printed cheat-sheets'
+      },
+      learningGoal: 'Demystify web browsing, search engines, bookmarks, safe file downloads, and email safety through real-world physical metaphors ("car & librarian", "hallway Downloads closet", "front door Inbox") so newcomers gain independent web confidence without fear.',
+      methodologyTips: [
+        'Say – Show – Do – Check Protocol: State the action in plain English, demonstrate it twice on the projector while highlighting the cursor, instruct students to do it, and scan the room to confirm before advancing.',
+        'Real-World Physical Metaphors: Web Browser = A car; Internet = Highway network; Search Engine = Library catalog; Web Address = Street postal address; Downloads = Packages delivered to your hallway closet.',
+        'Patience & Low-Stress Environment: Repeat reassuringly — "Nothing you click today can break the machine or the internet."',
+        'Hands Off the Student Mouse: Point with your finger or guide verbally. Never take over a student\'s mouse; building their own muscle memory is essential.'
+      ],
+      scriptBlocks: [
+        {
+          title: 'Block 1: Welcome, Comfort Check & Mental Reset',
+          duration: '10 Minutes',
+          objective: 'Establish psychological safety, review mouse confidence, and frame the day’s journey.',
+          script: '"Good morning, everyone! Welcome back to our computer class! Please make yourself comfortable. Adjust your chair so your arms rest easily on the desk. Shake out your hands. Last week, you mastered the computer mouse and keyboard. Today, we open the door to the entire world: The Internet. Before we touch a single key, remember our golden rule: You cannot break the internet. You cannot break this computer. Everything we do today is safe. If you ever get stuck or see a window you don’t recognize, do not panic. Raise your hand high, and I will be right there with a smile. Let us begin!"',
+          teacherActions: [
+            'Check posture and chair height across the room before launching browsers.',
+            'Reinforce the "raise your hand superpower" norm to remove performance anxiety.'
+          ]
+        },
+        {
+          title: 'Block 2: What is an Internet Browser? Anatomy of the Window',
+          duration: '18 Minutes',
+          objective: 'Distinguish the desktop from a browser program and identify Address Bar, Back Arrow, Refresh, Tabs, and Close.',
+          script: '"Look at my screen at the front. How do we visit a website in Toronto, read news from your home country, or check the weather? We need a special vehicle called a Web Browser — Google Chrome (red, yellow, green, blue circle) or Microsoft Edge. Point your arrow, freeze your hand, double-click Chrome! Now look at the 4 vital buttons: (1) Address Bar — the Steering Wheel at the top where you type a website address; (2) Back Arrow pointing left — your digital undo button to turn around; (3) Refresh circle — reloads a stuck page; (4) Tabs with the tiny plus (+) sign — open multiple rooms in one house!"',
+          teacherActions: [
+            'Red Flag: Students typing URLs into Windows desktop search instead of the browser Address Bar. Point directly to the white bar at the top.',
+            'Check: Contrast closing a single tab (tiny x on the tab) vs. closing the whole browser (big red X at top right).'
+          ]
+        },
+        {
+          title: 'Block 3: Search Engine vs. Web Browser',
+          duration: '15 Minutes',
+          objective: 'Clarify that Chrome/Edge is the viewer/vehicle, while Google/Bing is the search librarian inside it.',
+          script: '"Students always ask: Is Google Chrome the same thing as Google Search? No! Think of it like this: Google Chrome is your car — it drives you down the road. Google Search is the librarian sitting inside the library who knows where every book is kept. If you know the exact address, type it straight into the Address Bar. If you only have a question, click the big search box with the magnifying glass — your search librarian!"',
+          teacherActions: [
+            'Have every student left-click the Address Bar, navigate to a search engine, and wait until all screens match.',
+            'Emphasize the difference between typing a direct URL vs. asking a question.'
+          ]
+        },
+        {
+          title: 'Block 4: Finding Information & Evaluating Results',
+          duration: '15 Minutes',
+          objective: 'Search using concise keywords, spot Sponsored ads, recognize trusted domains (.ca/.gov/.org), and identify links.',
+          script: '"You do not need full sentences. Do not type: Hello please tell me where I can find cheap winter boots. Use Keywords — just the bricks! For example: winter boots Winnipeg sale. Let us try: Winnipeg public library hours. Now look at the top 1 or 2 results: see the tiny bold word Sponsored or Ad? A company paid to sit at the top. Scroll below ads to see real results: .ca or .gov are official Canadian government sites, .org are community organizations, and .com are stores. When your arrow turns into a pointing hand, single left-click once!"',
+          teacherActions: [
+            'Project live search results and circle the Sponsored/Ad badge so newcomers recognize paid placements.',
+            'Remind students that web links take one single tap (not a double-click).'
+          ]
+        },
+        {
+          title: 'Block 5: Managing Bookmarks & History',
+          duration: '12 Minutes',
+          objective: 'Save favorite pages with the Bookmark Star (★) and locate them on the Bookmarks Bar.',
+          script: '"When you stop reading a 500-page paper book to make dinner, you put a paper bookmark between the pages. Your browser does the same thing! Look at the top right of your Address Bar: see the small Star icon? Left-click the Star once, shorten the name if it is too long, and click Done. Tomorrow, one single click on your Bookmarks Bar brings you right back!"',
+          teacherActions: [
+            'Verify students know how to show the Bookmarks Bar and rename bookmarks cleanly (e.g., "Library" or "Bus").'
+          ]
+        },
+        {
+          title: 'Block 6: Saving vs. Downloading Information & File Safety',
+          duration: '15 Minutes',
+          objective: 'Differentiate viewing online from downloading locally, open Windows Downloads folder, and spot .pdf/.jpg vs. .exe/.bat.',
+          script: '"Reading news online is like looking at a painting in a museum. Downloading makes a permanent copy in your computer, like a package delivered to your hallway closet — the Windows Downloads folder! Click the yellow folder icon on the taskbar and open Downloads. Always check the last three letters of a file name: .pdf and .jpg or .png are SAFE documents and photos. .exe or .bat are software installers — NEVER download or run an .exe from an unknown website!"',
+          teacherActions: [
+            'Demonstrate right-clicking a photo ("Save image as...") and checking the top-right downward arrow tray.',
+            'Quiz students verbally on .pdf vs .exe before moving to email.'
+          ]
+        },
+        {
+          title: 'Block 7: Essential Email Usage & Scam/Phishing Defense',
+          duration: '15 Minutes',
+          objective: 'Understand Inbox, Compose, To, Subject, Body, and recognize the 3 phishing warning signs.',
+          script: '"Email is your digital mailbox. Inbox is your front door (bold text means unread). Compose is your writing desk. Every email needs 3 lines: To (exact address with @), Subject (a short 2–4 word headline, never empty!), and Body (your polite message). Be alert for Phishing scams: (1) Fake Urgency ("act within 24 hours!"), (2) Password or bank card requests (real organizations NEVER ask via email!), and (3) Strange mismatched sender addresses. If suspicious: do NOT click links — delete it!"',
+          teacherActions: [
+            'Show an example of hovering/inspecting a mismatched sender address.',
+            'Highlight the Paperclip icon for attaching safe .pdf or .jpg files (20–25 MB limit).'
+          ]
+        },
+        {
+          title: 'Block 8: Guided Interactive Lab Drills',
+          duration: '20–25 Minutes',
+          objective: 'Translate concepts into independent muscle memory across 4 structured real-world missions.',
+          script: '"Now it is your turn to drive! Complete these 4 missions step by step at your own pace: Mission 1 — check tomorrow’s weather in a new tab and close the tab. Mission 2 — search City of Winnipeg and bookmark the official .ca link. Mission 3 — download a sample PDF and locate it in your Windows Downloads folder. Mission 4 — compose and send a polite email with a Subject line to your instructor!"',
+          teacherActions: [
+            'Circulate silently without touching student mice; affirm each completed mission.',
+            'Pair early finishers to practice Ctrl + H (History) or Ctrl + Plus (Zoom).'
+          ]
+        },
+        {
+          title: 'Block 9: Wrap-Up, Q&A, and Positive Reinforcement',
+          duration: '10 Minutes',
+          objective: 'Celebrate digital independence, reinforce the Golden Rule, and preview next week’s lesson.',
+          script: '"Hands off your mice, everyone! Stretch your shoulders back and breathe in. Two hours ago, the internet felt like a confusing maze. Now you can open a browser, search with smart keywords, skip ads, bookmark favorites, find Downloads, and spot scam emails! You are becoming truly independent on the computer. Take your printed cheat-sheet home and be proud. Next week: online forms and strong passwords!"',
+          teacherActions: [
+            'Collect feedback questions and guide students to run the 15-question Quiz in WelcomePlace.'
+          ]
+        }
+      ],
+      practiceTracksTitle: '🧪 Guided Interactive Lab Missions (Block 8)',
+      practiceTracks: [
+        { track: 'Mission 1: The Weather Check', tool: 'Browser Tabs & Search Engine', skill: 'New Tab (+), Keyword Search, Close Tab (x)', focus: 'Open a new tab, search "weather tomorrow", read temperature, and close only that tab' },
+        { track: 'Mission 2: Bookmark the City', tool: 'Address Bar & Star Icon (★)', skill: 'Trusted .ca Domains & Bookmarks', focus: 'Search City of Winnipeg, verify official domain, click Star icon, confirm on Bookmarks Bar' },
+        { track: 'Mission 3: The Safe Download', tool: 'Browser Tray & Windows Downloads Folder', skill: 'Downloading & Locating .pdf Files', focus: 'Download a sample 1-page PDF schedule, open the yellow folder taskbar icon → Downloads' },
+        { track: 'Mission 4: The Polite Message', tool: 'Training Webmail (Compose)', skill: 'To, Subject (2–4 words) & Body', focus: 'Enter instructor email, write "Hello from Class" subject, type a 1-sentence greeting, and Send' }
+      ],
+      classroomExercises: [
+        'Block 1: Welcome, Comfort Check & Golden Rule Reset (10 min).',
+        'Block 2: Browser Anatomy — Address Bar, Back, Refresh, Tabs (18 min).',
+        'Block 3–4: Browser vs. Search Engine & Smart Keyword Queries (30 min).',
+        'Block 5–6: Bookmarks Bar & Downloads Closet + Safe vs. .exe File Types (27 min).',
+        'Block 7–8: Email Compose, Anti-Phishing 3 Red Flags & 4 Guided Missions (35–40 min).'
+      ],
+      troubleshooting: [
+        'Student typed search into Windows desktop search bar instead of the browser: Point to Chrome/Edge on the taskbar and remind — "Browser first, search second."',
+        'Accidental Full-Screen mode (F11 pressed): Address bar disappears. Show the F11 key to toggle window borders cleanly back.',
+        'Download blocked by browser security popup: Read the warning aloud together and teach clicking "Keep" only for verified known files.',
+        'Student double-clicked a web link: Remind them that desktop icons take a double-click, while web links only need one gentle single tap.'
+      ],
+      verbatimScriptHighlights: [
+        {
+          block: 'Block 1 — The Golden Rule',
+          quote: '"You cannot break the internet. You cannot break this computer. Everything we do today is safe."'
+        },
+        {
+          block: 'Block 3 — Car & Librarian Metaphor',
+          quote: '"Google Chrome is your car — it drives you down the road. Google Search is the librarian sitting inside who knows where every book is kept."'
+        },
+        {
+          block: 'Block 6 — Museum vs. Closet',
+          quote: '"Viewing online is looking at a painting in a museum. Downloading is delivering a permanent package to your hallway closet — the Downloads folder."'
+        }
+      ]
+    }
   }
 ];
 
