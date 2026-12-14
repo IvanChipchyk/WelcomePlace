@@ -1,9 +1,10 @@
 /**
  * WelcomePlace - Learning Modules & Template Data Structure
- * Contains Modules 1–3:
+ * Contains Modules 1–4:
  *  - Module 1: Introduction to Computers & Mouse Basics (mod_mouse)
  *  - Module 2: Internet Browsing, Downloads & Email Safety (mod_internet)
  *  - Module 3: Introduction to Email (mod_email)
+ *  - Module 4: Introduction to Microsoft Word (mod_word)
  */
 
 const MODULES_DATA = [
@@ -1607,6 +1608,584 @@ const MODULES_DATA = [
         {
           block: 'Block 6 — Golden Safety Rule',
           quote: '"DO NOT ever send private information—such as your Social Insurance Number (SIN), banking passwords, or credit card numbers—over email!"'
+        }
+      ]
+    }
+  },
+  {
+    id: 'mod_word',
+    code: 'MOD04_WORD',
+    title: 'Introduction to Microsoft Word',
+    subtitle: 'Your Digital Typewriter & Art Studio: blank documents, Save vs. Save As, Cut/Copy/Paste, Undo/Redo, formatting, spell check, page numbers, and printing.',
+    icon: '📝',
+    badge: 'Module 4 • Beginner',
+    tags: ['MS Word', 'Cut / Copy / Paste', 'Formatting', 'Spell Check & Print'],
+
+    presentationMeta: {
+      pptxUrl: 'media/docs/Microsoft_Word_Visual_Guide.pptx',
+      pptxLabel: 'Introduction to Microsoft Word — Visual Playbook (.PPTX, 13 Slides)',
+      pdfUrl: 'media/docs/Microsoft_Word_Visual_Guide.pdf',
+      pdfLabel: 'Introduction to Microsoft Word — Visual Primer (.PDF, 13 Pages)',
+      pdfPages: 13
+    },
+
+    // ==========================================
+    // 1. PRESENTATION (13 Visual Slides from Microsoft_Word_Visual_Guide)
+    // ==========================================
+    presentation: [
+      {
+        slideNumber: 1,
+        image: 'media/slides/mod4/slide-01.png',
+        title: 'Teaching Microsoft Word: The Instructor\'s Playbook',
+        speech: 'Slide 1: Teaching Microsoft Word. Welcome to Lesson 4: Introduction to Microsoft Word, a comprehensive visual guide to creating, formatting, and saving documents with zero stress.'
+      },
+      {
+        slideNumber: 2,
+        image: 'media/slides/mod4/slide-02.png',
+        title: 'Software to Real-World Mapping Matrix',
+        speech: 'Slide 2: Software to Real-World Mapping Matrix. Think of Microsoft Word as a digital typewriter and art studio where mistakes cost zero ink and zero wasted paper. The Ribbon tabs at the top work like labeled wooden tool drawers. And Undo and Redo act like a time machine dial turning backward and forward.'
+      },
+      {
+        slideNumber: 3,
+        image: 'media/slides/mod4/slide-03.png',
+        title: 'Anatomy of the Microsoft Word Window',
+        speech: 'Slide 3: Anatomy of the Microsoft Word Window. Callout 1 is The Tabs across the top, such as File, Home, Insert, and Review. Callout 2 is The Ribbon, holding the tools inside the opened drawer. Callout 3 is The Cursor, the blinking vertical line showing exactly where letters will appear when you type. Use the Enter key for a new line and the Arrow keys to move around words.'
+      },
+      {
+        slideNumber: 4,
+        image: 'media/slides/mod4/slide-04.png',
+        title: 'Document File Operations: Save As, Save & Open',
+        speech: 'Slide 4: Document File Operations. Use File, then Save As, the very first time you save a new document or want a second version with a new name on Desktop or Documents. Once your file has a name, click the floppy disk icon or press Control S to Save updates quickly. Tomorrow, click File then Open to return to your saved letter. Remember: save early, save often!'
+      },
+      {
+        slideNumber: 5,
+        image: 'media/slides/mod4/slide-05.png',
+        title: 'Text Editing Operations: Cut, Copy & Paste',
+        speech: 'Slide 5: Text Editing Operations, Cut, Copy, and Paste. Remember the critical rule: Highlight or select your words first by dragging across them. Cut, Control X, works like scissors, removing the original words to move them elsewhere. Copy, Control C, works like a photocopier, leaving the original intact and making a duplicate. Paste, Control V, works like glue, placing the stored text at your cursor.'
+      },
+      {
+        slideNumber: 6,
+        image: 'media/slides/mod4/slide-06.png',
+        title: 'Document Recovery: Undo & Redo Operations',
+        speech: 'Slide 6: Document Recovery, Undo and Redo Operations. If you accidentally delete a sentence or make a mistake, click the Undo curved arrow pointing left or press Control Z—your time machine backward. If you undid something by accident, click Redo or press Control Y to bring it right back.'
+      },
+      {
+        slideNumber: 7,
+        image: 'media/slides/mod4/slide-07.png',
+        title: 'Formatting Documents: Indenting, Lists & Alignment',
+        speech: 'Slide 7: Formatting Documents, Indenting, Lists, and Alignment. Press the Tab key on the left side of your keyboard to push the first line of a new paragraph neatly to the right. Under the Home tab, use Bullets for lists or Numbering for step-by-step instructions. Use Align Left for standard letters, Center for titles, Align Right for dates, and Justify for even newspaper-style edges.'
+      },
+      {
+        slideNumber: 8,
+        image: 'media/slides/mod4/slide-08.png',
+        title: 'Font Toolkit: Text Styling & Formatting',
+        speech: 'Slide 8: Font Toolkit, Text Styling and Formatting. Under the Home tab, change your font style such as Calibri and set font size to 12, the standard readable size for business letters and resumes. Click Bold B for thick dark headings, Italic I to slant words, Underline U for titles, Text Highlight Color to mark key phrases, and Font Color to change the ink color.'
+      },
+      {
+        slideNumber: 9,
+        image: 'media/slides/mod4/slide-09.png',
+        title: 'Document Editing: Find, Replace & Spell Check',
+        speech: 'Slide 9: Document Editing, Find, Replace, and Spell Check. Press Control F to Find any word inside your document, or Control H to Replace a word everywhere in one click. For Spell Check, a red wavy line marks a possible spelling mistake and a blue or green line marks a grammar suggestion. Right-click the word to choose the correction, or click Ignore for names.'
+      },
+      {
+        slideNumber: 10,
+        image: 'media/slides/mod4/slide-10.png',
+        title: 'The Insert Tab: Page Architecture & Printing',
+        speech: 'Slide 10: The Insert Tab, Page Architecture and Printing. Use the Insert tab to add a repeating Header at the top, a Footer at the bottom, and automatic Page Numbers—remember to click the red Close Header button when finished. Before printing, click File then Print and always check Print Preview on the right side so you avoid wasting paper and ink.'
+      },
+      {
+        slideNumber: 11,
+        image: 'media/slides/mod4/slide-11.png',
+        title: 'Troubleshooting: If This → Then That Diagnostic Decision Tree',
+        speech: 'Slide 11: Quick Troubleshooting Guide. If typing replaces highlighted text, press Undo Control Z immediately. If you cannot type in the main page because it looks faded grey, you are in Header mode—double-click the middle white area. If Ribbon buttons disappeared, click the Home tab and click the small pushpin icon. If a red line appears under your name, right-click and select Ignore All.'
+      },
+      {
+        slideNumber: 12,
+        image: 'media/slides/mod4/slide-12.png',
+        title: 'Mission Checklist',
+        speech: 'Slide 12: Hands-On Mission Checklist. Step 1: Open a Blank Document. Step 2: Save As to Desktop with your name. Step 3: Type your name in Bold, Size 18, Center Aligned, and Blue font. Step 4: Press Enter twice, switch to Align Left, Size 12, and Black. Step 5: Add a Bulleted list of three skills. Step 6: Fix a misspelled word by right-clicking. Step 7: Practice Copy, Paste, and Undo. Step 8: Insert Page Number at the bottom. Step 9: Check Print Preview and press Control S to save.'
+      },
+      {
+        slideNumber: 13,
+        image: 'media/slides/mod4/slide-13.png',
+        title: 'The Universal Student Cheat-Sheet',
+        speech: 'Slide 13: The Universal Student Cheat-Sheet. Remember your four core keyboard shortcuts: Control S to Save, Control X, C, and V for Cut, Copy, and Paste, Control Z for Undo, and Control F or H for Find and Replace. And use Save As, Alignment and Bullets, Bold, Italic, Underline, Spell Check, and Print Preview to create clean, professional documents.'
+      }
+    ],
+
+    // ==========================================
+    // 2. TEXT LESSON & ILLUSTRATED VISUAL PRIMER
+    // ==========================================
+    textLesson: {
+      heading: 'Introduction to Microsoft Word — Visual Primer & Study Guide',
+      summary: 'Complete illustrated handbook based on the 13-page Microsoft Word Visual Guide and "Comprehensive Review & Quiz: Introduction to Microsoft Word". Master blank documents, Save vs. Save As, Cut/Copy/Paste, Undo/Redo, formatting, spell check, Find & Replace, page numbers, headers/footers, and Print Preview.',
+      downloadUrl: 'media/docs/Microsoft_Word_Visual_Guide.pdf',
+      downloadLabel: 'Introduction to Microsoft Word — Visual Primer (.PDF, 11.8 MB, 13 Pages) — illustrated diagrams & cheat sheet',
+      reviewDocUrl: 'media/docs/Review_and_Quiz_Introduction_to_Microsoft_Word.docx',
+      cheatSheetHeaders: ['Tool / Shortcut', 'Location / Keys', 'What It Does & How To Use It'],
+      sections: [
+        {
+          icon: '📝',
+          subheading: '1. What Is Microsoft Word, Window Anatomy & Blank Documents',
+          body: '• Microsoft Word (MS Word): A word processing program made by Microsoft for creating, editing, formatting, and saving resumes, cover letters, school essays, and reports. Unlike paper, mistakes cost zero ink and zero wasted sheets.\n• Starting a Blank Page: Double-click the blue W icon, then click File -> New -> Blank document.\n• Tabs & The Ribbon: Top tabs (File, Home, Insert, Layout, Review, View) act like labeled tool drawers opening groups of buttons on the Ribbon.\n• Cursor & Navigation: The blinking vertical line is your Cursor — Enter moves down to a new line, and Arrow keys move around existing words.'
+        },
+        {
+          icon: '💾',
+          subheading: '2. Saving Your Work: Save As, Save & Open',
+          body: '• Why Save Often: Unless cloud auto-save is active, unsaved typing disappears if the computer turns off.\n• Save As (File -> Save As): Use the VERY FIRST time you save a document to pick a folder (Desktop or Documents) and file name, or when saving a second copy with a new name (e.g., "Resume_Version2").\n• Save (Floppy Disk Icon / Ctrl + S): Quickly updates your already-named file with new changes.\n• Open (File -> Open): Reopens a saved document tomorrow so you can keep working.'
+        },
+        {
+          icon: '✂️',
+          subheading: '3. Editing Essentials: Highlight, Cut, Copy, Paste & Undo/Redo',
+          body: '• Highlight (Select) First: Hold down the left mouse button and drag across words until they turn grey/blue before editing.\n• Copy (Ctrl + C): Photocopier — keeps original words in place and duplicates them to memory.\n• Cut (Ctrl + X): Scissors — removes original words from their spot so you can move them.\n• Paste (Ctrl + V): Glue — click your new target location and insert the copied or cut text.\n• Undo (Ctrl + Z) & Redo (Ctrl + Y): Left curved arrow (Undo) reverses your last mistake immediately; right curved arrow (Redo) restores what you undid.'
+        },
+        {
+          icon: '📐',
+          subheading: '4. Paragraph Structure: Tab/Indent, Bullets/Numbering & Alignment',
+          body: '• Tab & Indent: Press the Tab key once to indent the first line of a paragraph, or use Increase/Decrease Indent on the Home tab.\n• Bullets & Numbering (Home -> Paragraph): Use Bullets (•) for resumes or grocery lists, and Numbering (1, 2, 3) for ordered step-by-step instructions.\n• Text Alignment (Home -> Paragraph): Align Left (standard letters), Center (document titles), Align Right (dates on formal letters), and Justify (straight newspaper-style left and right edges).'
+        },
+        {
+          icon: '🎨',
+          subheading: '5. Styling Text: Fonts, Size 12 pt, Bold/Italic/Underline, Highlight & Color',
+          body: '• Font Family & Size (Home -> Font): Pick a clean handwriting style (such as Calibri or Times New Roman). Size 12 pt is the standard readable size for business letters and resumes.\n• Bold (B): Makes letters thicker and darker for headings.\n• Italic (I): Slants letters sideways for emphasis.\n• Underline (U): Draws a clean line underneath words.\n• Text Highlight Color & Font Color: Highlight paints bright yellow (or another color) behind text; Font Color ("A" with colored bar) changes the ink color itself.'
+        },
+        {
+          icon: '🖨️',
+          subheading: '6. Proofing, Page Layout & Printing: Spell Check, Find/Replace & Print Preview',
+          body: '• Spell Check: Red wavy underline = possible spelling mistake; blue or green line = grammar/spacing suggestion. Right-click the underlined word to choose a fix (or click "Ignore All" for names).\n• Find & Replace: Press Ctrl + F to locate any word; press Ctrl + H to swap a word across the whole document in one click.\n• Insert Tab (Page Numbers, Headers & Footers): Insert repeating top Headers, bottom Footers, and automatic Page Numbers, then click "Close Header and Footer" (or double-click the main white page) to return.\n• Print Preview (File -> Print): Always inspect how pages look on screen before printing to avoid wasting paper and ink.'
+        }
+      ],
+      cheatSheet: [
+        { physical: 'Blank Document', name: 'File -> New -> Blank document', intent: 'Starts a fresh white page for typing.' },
+        { physical: 'Save As', name: 'File -> Save As', intent: 'Saves a new file with a name and folder location for the first time.' },
+        { physical: 'Save', name: 'Floppy Disk icon / Ctrl + S', intent: 'Updates changes to an already named file.' },
+        { physical: 'Cut / Copy / Paste', name: 'Ctrl + X / Ctrl + C / Ctrl + V', intent: 'Moves (Cut), duplicates (Copy), and inserts (Paste) highlighted text.' },
+        { physical: 'Undo / Redo', name: 'Curved Arrows top-left / Ctrl + Z', intent: 'Reverses (Undo) or restores (Redo) your last action.' },
+        { physical: 'Tab / Indent', name: 'Tab key / Increase Indent icon', intent: 'Moves the first line or entire paragraph away from the left margin.' },
+        { physical: 'Bullets & Numbers', name: 'Home Tab -> Paragraph section', intent: 'Creates neat bulleted (•) or numbered (1, 2, 3) lists.' },
+        { physical: 'B / I / U', name: 'Home Tab -> Font section', intent: 'Makes highlighted text Bold, Italic, or Underlined.' },
+        { physical: 'Text Alignment', name: 'Home Tab -> Paragraph section', intent: 'Aligns text Left, Center, Right, or Justified (even edges).' },
+        { physical: 'Spell Check', name: 'Right-click red/blue line', intent: 'Suggests correct spelling and grammar fixes.' },
+        { physical: 'Find & Replace', name: 'Ctrl + F / Ctrl + H', intent: 'Searches for a word (Find) or swaps it throughout the document (Replace).' },
+        { physical: 'Page Number & Header', name: 'Insert Tab', intent: 'Adds automatic page numbers and repeating top/bottom text.' },
+        { physical: 'Print Preview', name: 'File -> Print', intent: 'Shows how your document will look on paper before printing.' }
+      ]
+    },
+
+    // ==========================================
+    // 3. VIDEO SLOT (Empty Placeholder — Video Not Recorded Yet)
+    // ==========================================
+    videoLesson: {
+      title: 'Introduction to Microsoft Word Video Walkthrough',
+      duration: '',
+      videoUrl: '',
+      description: 'The video walkthrough for Lecture 4 is not uploaded yet and will appear in this tab once recorded.',
+      emptyTitle: 'Video Walkthrough Coming Soon',
+      emptyNote: 'The video for Lecture 4 has not been recorded yet. Use the 13-Page Visual Presentation, Text Guide, Audio Vocabulary, and 15-Question Quiz to master every skill.',
+      subtitlesAvailable: false
+    },
+
+    // ==========================================
+    // 4. AUDIO SLOT (Audio Player / Pronunciation Slot)
+    // ==========================================
+    audioLesson: {
+      title: 'Pronunciation & Audio Guidance: Microsoft Word Vocabulary',
+      duration: '2 min 15 sec',
+      audioUrl: '',
+      vocabulary: [
+        { word: 'Microsoft Word', phonetic: 'My-kro-soft Wurd', meaning: 'Word processing program used to type and save resumes, letters, and essays' },
+        { word: 'The Ribbon', phonetic: 'The Rib-bon', meaning: 'Top strip of tool buttons organized under tabs like Home, Insert, and Review' },
+        { word: 'Cursor', phonetic: 'Cur-sor', meaning: 'Blinking vertical line showing where typed letters will appear on the page' },
+        { word: 'Save As', phonetic: 'Sayv Az', meaning: 'Command used the first time to give a file its name and folder location' },
+        { word: 'Cut and Paste', phonetic: 'Kut and Payst', meaning: 'Control X and Control V to remove highlighted text and move it elsewhere' },
+        { word: 'Copy', phonetic: 'Kop-ee', meaning: 'Control C to duplicate highlighted text without removing the original' },
+        { word: 'Undo', phonetic: 'Un-doo', meaning: 'Control Z or left curved arrow that immediately reverses your last mistake' },
+        { word: 'Indent', phonetic: 'In-dent', meaning: 'Pressing the Tab key to push the first line of a paragraph to the right' },
+        { word: 'Bullets', phonetic: 'Bul-lets', meaning: 'Dots or symbols in the Paragraph group used to organize clear lists' },
+        { word: 'Alignment', phonetic: 'A-lyne-ment', meaning: 'Positioning text Left, Center, Right, or Justified between page margins' },
+        { word: 'Spell Check', phonetic: 'Spel Chek', meaning: 'Red wavy underlines showing spelling mistakes; right-click to fix' },
+        { word: 'Print Preview', phonetic: 'Print Pree-vyoo', meaning: 'Screen under File Print showing how pages will look on paper before printing' }
+      ],
+      transcription: 'Listen carefully: "Microsoft Word", "The Ribbon", "Cursor", "Save As", "Cut and Paste", "Copy", "Undo", "Indent", "Bullets", "Alignment", "Spell Check", "Print Preview". Practice repeating each word aloud.',
+      speechPrompt: 'Welcome to Lesson 4: Introduction to Microsoft Word, your digital typewriter and art studio. Remember: mistakes cost zero ink. Use Save As the first time you name a document, and Control S to save updates. Highlight words before using Cut, Copy, and Paste, press Control Z to Undo mistakes, set business documents to size 12, right-click red wavy lines to fix spelling, and always check Print Preview before printing.'
+    },
+
+    // ==========================================
+    // 5. STUDENT & LOGGED-IN USER MATERIALS (from media/docs/)
+    //    NOTE: Teacher-exclusive Lesson_Plan_and_Teaching_Guide_Introduction_to_Microsoft_Word.docx is NEVER listed here.
+    // ==========================================
+    studentMaterials: [
+      {
+        id: 'mat4_pptx',
+        type: 'presentation',
+        badge: 'PPTX Presentation • 13 Slides',
+        icon: '📊',
+        title: 'Introduction to Microsoft Word — Visual Playbook',
+        description: 'Official 13-slide visual deck covering Word window anatomy, Save vs. Save As, Cut/Copy/Paste, Undo/Redo, formatting, spell check, and printing.',
+        file: 'media/docs/Microsoft_Word_Visual_Guide.pptx',
+        size: '12.9 MB',
+        previewTab: 'presentation',
+        previewMode: 'deck'
+      },
+      {
+        id: 'mat4_pdf',
+        type: 'pdf',
+        badge: 'Visual Primer PDF • 13 Pages',
+        icon: '📕',
+        title: 'Introduction to Microsoft Word — Visual Primer Handbook',
+        description: 'Full-color 13-page illustrated visual guide with keyboard shortcuts, alignment diagrams, troubleshooting decision tree, and universal cheat sheet.',
+        file: 'media/docs/Microsoft_Word_Visual_Guide.pdf',
+        size: '11.8 MB',
+        previewTab: 'presentation',
+        previewMode: 'pdf'
+      },
+      {
+        id: 'mat4_review_docx',
+        type: 'docx',
+        badge: 'Review & Quiz DOCX',
+        icon: '📝',
+        title: 'Introduction to Microsoft Word: Quick Review & Quiz',
+        description: '11-point quick review guide plus the 15-question student assessment with complete answer explanations.',
+        file: 'media/docs/Review_and_Quiz_Introduction_to_Microsoft_Word.docx',
+        size: '843 KB',
+        previewTab: 'text',
+        previewMode: 'cheatsheet'
+      }
+    ],
+
+    // ==========================================
+    // 6. QUIZ (15 Questions from Official Review DOCX)
+    // ==========================================
+    quiz: {
+      title: 'Module 4 Knowledge Check: Introduction to Microsoft Word',
+      timeLimitMinutes: 15,
+      questions: [
+        {
+          id: 'm4_q1_word',
+          type: 'radio',
+          prompt: '1. What is Microsoft Word primarily used for?',
+          options: [
+            { id: 'm4_1a', text: 'Browsing websites on the internet', icon: '🌐', isCorrect: false },
+            { id: 'm4_1b', text: 'Creating, editing, and saving text documents like resumes, letters, and essays', icon: '📝', isCorrect: true },
+            { id: 'm4_1c', text: 'Cleaning viruses off the hard drive', icon: '🛡️', isCorrect: false },
+            { id: 'm4_1d', text: 'Sending instant text messages to a cell phone', icon: '📱', isCorrect: false }
+          ],
+          explanation: 'Microsoft Word is a word processor for creating, formatting, and saving text documents.'
+        },
+        {
+          id: 'm4_q2_blank_doc',
+          type: 'radio',
+          prompt: '2. How do you start a brand-new empty page in Microsoft Word?',
+          options: [
+            { id: 'm4_2a', text: 'Click File -> New -> Blank document', icon: '📄', isCorrect: true },
+            { id: 'm4_2b', text: 'Press the Escape key five times', icon: '⌨️', isCorrect: false },
+            { id: 'm4_2c', text: 'Click the Recycle Bin', icon: '🗑️', isCorrect: false },
+            { id: 'm4_2d', text: 'Turn off the monitor', icon: '🖥️', isCorrect: false }
+          ],
+          explanation: 'File -> New -> Blank document opens a clean working page in Microsoft Word.'
+        },
+        {
+          id: 'm4_q3_save_vs_save_as',
+          type: 'radio',
+          prompt: '3. What is the difference between "Save" and "Save As"?',
+          options: [
+            { id: 'm4_3a', text: 'There is no difference at all', icon: '⚖️', isCorrect: false },
+            { id: 'm4_3b', text: '"Save As" lets you choose a new file name or location (or save a second version); "Save" updates your existing file', icon: '💾', isCorrect: true },
+            { id: 'm4_3c', text: '"Save" deletes your document permanently', icon: '🗑️', isCorrect: false },
+            { id: 'm4_3d', text: '"Save As" prints the document on paper', icon: '🖨️', isCorrect: false }
+          ],
+          explanation: '"Save As" names a new file or creates a separate version; "Save" (Ctrl + S) updates the current file.'
+        },
+        {
+          id: 'm4_q4_copy',
+          type: 'radio',
+          prompt: '4. Which keyboard shortcut copies highlighted text without removing the original?',
+          options: [
+            { id: 'm4_4a', text: 'Ctrl + X (Cut)', icon: '✂️', isCorrect: false },
+            { id: 'm4_4b', text: 'Ctrl + C (Copy)', icon: '📋', isCorrect: true },
+            { id: 'm4_4c', text: 'Ctrl + Z (Undo)', icon: '↩️', isCorrect: false },
+            { id: 'm4_4d', text: 'Ctrl + P (Print)', icon: '🖨️', isCorrect: false }
+          ],
+          explanation: 'Ctrl + C copies highlighted text to the clipboard while leaving the original text in place.'
+        },
+        {
+          id: 'm4_q5_cut',
+          type: 'radio',
+          prompt: '5. Which action removes highlighted text from its original spot so you can move it somewhere else?',
+          options: [
+            { id: 'm4_5a', text: 'Copy (Ctrl + C)', icon: '📋', isCorrect: false },
+            { id: 'm4_5b', text: 'Cut (Ctrl + X)', icon: '✂️', isCorrect: true },
+            { id: 'm4_5c', text: 'Bold (Ctrl + B)', icon: '𝐁', isCorrect: false },
+            { id: 'm4_5d', text: 'Spell Check', icon: '✅', isCorrect: false }
+          ],
+          explanation: 'Cut (Ctrl + X) removes the selected text from its spot so it can be pasted elsewhere.'
+        },
+        {
+          id: 'm4_q6_undo',
+          type: 'radio',
+          prompt: '6. You accidentally deleted a whole paragraph! Which button or shortcut brings it right back?',
+          options: [
+            { id: 'm4_6a', text: 'The Undo button (curved arrow pointing left / Ctrl + Z)', icon: '↩️', isCorrect: true },
+            { id: 'm4_6b', text: 'The Spacebar', icon: '␣', isCorrect: false },
+            { id: 'm4_6c', text: 'The Caps Lock key', icon: '🔠', isCorrect: false },
+            { id: 'm4_6d', text: 'File -> Close', icon: '❌', isCorrect: false }
+          ],
+          explanation: 'Undo (Ctrl + Z) reverses your last typing or deletion action immediately.'
+        },
+        {
+          id: 'm4_q7_tab_indent',
+          type: 'radio',
+          prompt: '7. How do you indent the first line of a new paragraph in Microsoft Word?',
+          options: [
+            { id: 'm4_7a', text: 'Press the Tab key on your keyboard', icon: '⇥', isCorrect: true },
+            { id: 'm4_7b', text: 'Press the Shift key ten times', icon: '⇧', isCorrect: false },
+            { id: 'm4_7c', text: 'Click the Font Color button', icon: '🎨', isCorrect: false },
+            { id: 'm4_7d', text: 'Turn the mouse upside down', icon: '🖱️', isCorrect: false }
+          ],
+          explanation: 'The Tab key creates a standard first-line paragraph indent.'
+        },
+        {
+          id: 'm4_q8_bullets',
+          type: 'radio',
+          prompt: '8. Where do you go to add bullet points or numbers to a list?',
+          options: [
+            { id: 'm4_8a', text: 'The Paragraph section under the Home tab', icon: '📌', isCorrect: true },
+            { id: 'm4_8b', text: 'The Windows Start Menu', icon: '🪟', isCorrect: false },
+            { id: 'm4_8c', text: 'The Calculator program', icon: '🧮', isCorrect: false },
+            { id: 'm4_8d', text: 'The power cord', icon: '🔌', isCorrect: false }
+          ],
+          explanation: 'Bullets and Numbering are located in the Paragraph group on the Home tab.'
+        },
+        {
+          id: 'm4_q9_font_size',
+          type: 'radio',
+          prompt: '9. What is the standard font size commonly used for business letters and resumes?',
+          options: [
+            { id: 'm4_9a', text: 'Size 4', icon: '🔎', isCorrect: false },
+            { id: 'm4_9b', text: 'Size 12', icon: '🔤', isCorrect: true },
+            { id: 'm4_9c', text: 'Size 48', icon: '📢', isCorrect: false },
+            { id: 'm4_9d', text: 'Size 72', icon: '🪧', isCorrect: false }
+          ],
+          explanation: 'Size 12 is the standard readable size for formal documents, business letters, and resumes.'
+        },
+        {
+          id: 'm4_q10_bold',
+          type: 'radio',
+          prompt: '10. What does the "B" button in the Font section do to highlighted words?',
+          options: [
+            { id: 'm4_10a', text: 'Makes the letters Bold (thicker and darker)', icon: '𝐁', isCorrect: true },
+            { id: 'm4_10b', text: 'Slants the letters sideways', icon: '𝐼', isCorrect: false },
+            { id: 'm4_10c', text: 'Draws a line under the letters', icon: 'U̲', isCorrect: false },
+            { id: 'm4_10d', text: 'Erases the words', icon: '🧹', isCorrect: false }
+          ],
+          explanation: 'Bold (B) makes selected text thicker and darker so headings stand out.'
+        },
+        {
+          id: 'm4_q11_spellcheck',
+          type: 'radio',
+          prompt: '11. In Microsoft Word, what does a red wavy line underneath a word indicate?',
+          options: [
+            { id: 'm4_11a', text: 'The word is a clickable internet link', icon: '🔗', isCorrect: false },
+            { id: 'm4_11b', text: 'A possible spelling mistake', icon: '〰️', isCorrect: true },
+            { id: 'm4_11c', text: 'Your printer is out of paper', icon: '🖨️', isCorrect: false },
+            { id: 'm4_11d', text: 'The document is locked', icon: '🔒', isCorrect: false }
+          ],
+          explanation: 'Red wavy underlines flag potential spelling errors; blue/green lines flag grammar or spacing suggestions.'
+        },
+        {
+          id: 'm4_q12_center',
+          type: 'radio',
+          prompt: '12. Which alignment button moves your document title straight to the middle of the page?',
+          options: [
+            { id: 'm4_12a', text: 'Align Left', icon: '⬅️', isCorrect: false },
+            { id: 'm4_12b', text: 'Center', icon: '↔️', isCorrect: true },
+            { id: 'm4_12c', text: 'Align Right', icon: '➡️', isCorrect: false },
+            { id: 'm4_12d', text: 'Decrease Indent', icon: '⇤', isCorrect: false }
+          ],
+          explanation: 'Center alignment positions titles in the middle between the left and right page margins.'
+        },
+        {
+          id: 'm4_q13_find_replace',
+          type: 'radio',
+          prompt: '13. You want to replace the word "email" with "electronic mail" across an entire 10-page document. Which tool should you use?',
+          options: [
+            { id: 'm4_13a', text: 'Find and Replace (Ctrl + H)', icon: '🔍', isCorrect: true },
+            { id: 'm4_13b', text: 'Page Number', icon: '#️⃣', isCorrect: false },
+            { id: 'm4_13c', text: 'Highlight Color', icon: '🖍️', isCorrect: false },
+            { id: 'm4_13d', text: 'Redo', icon: '↪️', isCorrect: false }
+          ],
+          explanation: 'Find and Replace (Ctrl + H) swaps words across the whole document at once.'
+        },
+        {
+          id: 'm4_q14_insert_tab',
+          type: 'radio',
+          prompt: '14. Under which tab can you insert automatic Page Numbers, Headers, and Footers?',
+          options: [
+            { id: 'm4_14a', text: 'The Insert tab', icon: '➕', isCorrect: true },
+            { id: 'm4_14b', text: 'The Review tab', icon: '📝', isCorrect: false },
+            { id: 'm4_14c', text: 'The View tab', icon: '👁️', isCorrect: false },
+            { id: 'm4_14d', text: 'The Mailings tab', icon: '✉️', isCorrect: false }
+          ],
+          explanation: 'Page Number, Header, and Footer tools are found under the Insert tab.'
+        },
+        {
+          id: 'm4_q15_print_preview',
+          type: 'radio',
+          prompt: '15. Before clicking Print, why is it helpful to look at the Print Preview screen?',
+          options: [
+            { id: 'm4_15a', text: 'It cleans the printer ink cartridges', icon: '🧽', isCorrect: false },
+            { id: 'm4_15b', text: 'It lets you see exactly how the pages will look on paper so you avoid wasting paper and ink', icon: '🖨️', isCorrect: true },
+            { id: 'm4_15c', text: 'It changes your font to another language', icon: '🌐', isCorrect: false },
+            { id: 'm4_15d', text: 'It saves the file to your email inbox', icon: '📧', isCorrect: false }
+          ],
+          explanation: 'Print Preview shows the final page layout on screen before printing so you catch mistakes first.'
+        }
+      ]
+    },
+
+    // ==========================================
+    // 7. TEACHER-EXCLUSIVE NOTES & FULL VERBATIM SCRIPT
+    //    (HIDDEN FROM STUDENTS! Rendered ONLY for authenticated Teachers & Admin)
+    // ==========================================
+    teacherNotes: {
+      teacherExclusiveDoc: {
+        title: 'Lesson Plan & Teaching Guide — Introduction to Microsoft Word (.DOCX)',
+        file: 'media/docs/Lesson_Plan_and_Teaching_Guide_Introduction_to_Microsoft_Word.docx',
+        size: '849 KB',
+        badge: '🔒 Teacher-Exclusive Script',
+        description: 'Exclusive instructor handbook with 8-block verbatim delivery script, cognitive metaphors, 9-step Word practice mission, and 5 troubleshooting scenarios.'
+      },
+      courseInfo: {
+        audience: 'Adult learners, newcomers, and seniors with beginner digital literacy and developing English proficiency (CLB 1–3 friendly).',
+        duration: '90–120 Minutes (45–50 mins guided interactive demonstration / 45–60 mins hands-on practical lab drills).',
+        languageLevel: 'CLB 1–3 Friendly • Plain, calm English with overhead Ribbon cues',
+        equipment: 'Instructor projector, individual Windows computers with Microsoft Word installed, sample practice text file, printed student reference cheat-sheets.'
+      },
+      learningGoal: 'Equip learners to open blank Word documents, understand Tabs & Ribbon navigation, distinguish Save vs. Save As vs. Open, edit text with Cut/Copy/Paste and Undo/Redo, format paragraphs and fonts (Tab, Bullets, Alignment, Size 12, B/I/U, Highlight/Color), proofread with Spell Check and Find & Replace, insert Page Numbers/Headers, and verify Print Preview.',
+      methodologyTips: [
+        'The "Say – Show – Do – Check" Protocol: State the goal in plain, calm English, demonstrate the click or shortcut twice on the overhead projector while pointing to the Ribbon landmark, instruct students to do it, and scan every screen before advancing.',
+        'Universal Cognitive Anchors & Metaphors: Microsoft Word = digital typewriter & magic eraser/art studio (mistakes cost zero ink); The Ribbon & Tabs = labeled wooden tool drawers; Clipboard Cut/Copy/Paste = Scissors, Photocopier, and Glue; Save vs. Save As = updating an existing notebook vs. creating a brand-new second notebook; Undo/Redo = Time Machine backward & forward.',
+        'Low-Stress Environment: Remind learners regularly — "You cannot break Microsoft Word or damage the computer by clicking the wrong button."',
+        'Instructor Etiquette: Keep hands off the student\'s mouse — point with a finger or pen and guide verbally so learners build independent muscle memory.'
+      ],
+      scriptBlocks: [
+        {
+          title: 'Block 1: Welcome, What is MS Word & Opening a Blank Document',
+          duration: '12 Minutes',
+          objective: 'Understand what Microsoft Word is used for, open a blank document, and identify the Ribbon tabs and cursor navigation.',
+          script: '"Good morning, everyone! Welcome back to computer class at Welcome Place! Adjust your chair so your wrists rest comfortably on the desk. Shake out your hands. Today we learn one of the most important office programs in the world: Microsoft Word (often called MS Word). People use it every day to type resumes, cover letters, school essays, flyers, and reports. Look for the blue icon with a white letter W on your desktop or taskbar, double-click it, and click Blank document (or File -> New -> Blank document). See that blinking vertical line? That is your Cursor—it shows where your letters appear. Remember: Enter moves to a new line, and Arrow keys move around words you already typed. Look at the top strip: File, Home, Insert, Design, Layout, References, Review, View—these Tabs open different tools on the Ribbon below!"',
+          teacherActions: [
+            'Point to the blinking vertical I-beam cursor on the projector before students start typing.',
+            'Verify everyone has a full white page open (not backstage menu or collapsed ribbon).'
+          ]
+        },
+        {
+          title: 'Block 2: Saving Your Work — Save, Save As & Open',
+          duration: '12 Minutes',
+          objective: 'Master the critical difference between Save and Save As, and know how to reopen a saved file.',
+          script: '"In Microsoft Word, your work is NOT saved automatically unless cloud sync is turned on. If the power goes out before you save, your typing disappears! So we save early and save often. Use Save As the VERY FIRST time you save a new document, or when you want a second copy with a different name (like Resume_Version1 and Resume_Version2): click File -> Save As, choose Desktop or Documents, type a clear file name, and click Save. Once your file already has a name, just click the small Floppy Disk icon in the top-left corner or press Ctrl + S to Save updates quickly. Tomorrow, click File -> Open to continue working on your letter."',
+          teacherActions: [
+            'Check that students choose Desktop or Documents rather than leaving an unclear folder.',
+            'Remind students not to create 5 duplicate files with Save As once the file already has a name.'
+          ]
+        },
+        {
+          title: 'Block 3: Editing Essentials — Cut, Copy, Paste & Undo/Redo',
+          duration: '15 Minutes',
+          objective: 'Highlight text and execute Cut (Ctrl+X), Copy (Ctrl+C), Paste (Ctrl+V), Undo, and Redo.',
+          script: '"Imagine you typed a sentence at the bottom of your page and want to move it to the top without typing it again! First, you must Highlight (Select) the words: hold down your left mouse button and drag across them until they turn grey or blue. Then choose your tool: Copy (Ctrl + C) is like a photocopier—it keeps the original words and copies them to memory. Cut (Ctrl + X) is like scissors—it removes the original words so you can move them somewhere else. Paste (Ctrl + V) is like glue—click where you want the words to go and press Ctrl + V. And if you make a mistake? Click the curved arrow pointing Left at the top-left—Undo (Ctrl + Z)! Right next to it, Redo (Ctrl + Y) brings back anything you undid by accident."',
+          teacherActions: [
+            'Emphasize the rule: "You must select before you affect!"',
+            'Practice deliberately deleting a line and rescuing it with Ctrl + Z.'
+          ]
+        },
+        {
+          title: 'Block 4: Paragraph Structure — Indenting, Tab, Bullets & Alignment',
+          duration: '15 Minutes',
+          objective: 'Use Tab and Increase/Decrease Indent, create Bulleted and Numbered lists, and align text Left, Center, Right, or Justify.',
+          script: '"Let us look at the Paragraph section under the Home tab. (1) Indenting & Tab: press the Tab key once to push the first line of a new paragraph neatly to the right, or click Increase Indent on the ribbon. (2) Bullets & Numbering: click Bullets (three dots with lines) for a resume or grocery list, or Numbering (1, 2, 3) for step-by-step instructions. (3) Text Alignment: Align Left is the standard starting edge for letters; Center moves your title straight to the middle of the page; Align Right pushes text to the right edge (great for dates); Justify makes both left and right edges straight like a newspaper!"',
+          teacherActions: [
+            'Have students press Tab once (not Spacebar 5 times!) to indent.',
+            'Demonstrate toggling Center on a title and returning to Align Left for body paragraphs.'
+          ]
+        },
+        {
+          title: 'Block 5: Styling Text — Fonts, Sizes, B/I/U, Highlight & Color',
+          duration: '15 Minutes',
+          objective: 'Customize font family, font size (12 pt standard), Bold, Italic, Underline, Text Highlight Color, and Font Color.',
+          script: '"Look at the Font section under the Home tab. Next to Calibri (Body), click the dropdown arrow to change the handwriting style. Next to it is the size number—in business letters and resumes, 12 is the standard readable size! Bold (B) makes letters thick and dark for headings. Italic (I) slants letters sideways for emphasis. Underline (U) draws a neat line beneath words. Text Highlight Color (the marker icon) paints bright yellow behind text, and Font Color (the letter A with a red bar) changes the ink color itself!"',
+          teacherActions: [
+            'Remind students to highlight existing text before clicking Bold, Size 12, or Font Color.',
+            'Show how to turn Bold off before typing the next normal paragraph.'
+          ]
+        },
+        {
+          title: 'Block 6: Proofing & Navigation — Spell Check and Find & Replace',
+          duration: '12 Minutes',
+          objective: 'Fix red/blue/green spellcheck underlines and use Find (Ctrl+F) and Replace (Ctrl+H).',
+          script: '"Microsoft Word automatically checks your spelling and grammar. A red wavy line means a spelling mistake; a blue or green line means a grammar or spacing suggestion. To fix it, Right-Click directly on the underlined word and click the correct spelling—or if a name is spelled correctly, click Ignore! Now imagine you wrote a 5-page report and accidentally typed \'email\' instead of \'electronic mail\' twenty times: press Ctrl + F to Find any word, or press Ctrl + H to open Replace, type the old word on top and the new word below, and click Replace All. Word fixes all twenty copies in one second!"',
+          teacherActions: [
+            'Confirm students right-click (not left-click) the red wavy underline to open spelling suggestions.',
+            'Walk through a live Ctrl + H Replace example on the projector.'
+          ]
+        },
+        {
+          title: 'Block 7: Document Layout & Finishing — Page Numbers, Headers/Footers & Printing',
+          duration: '12 Minutes',
+          objective: 'Insert automatic Page Numbers, add Headers/Footers, and check Print Preview before printing.',
+          script: '"Go to the Insert tab at the top. Click Page Number, choose Top of Page or Bottom of Page, and pick a style—Word automatically numbers every page! A Header repeats at the very top of every page (like your name or document title), and a Footer repeats at the very bottom. When finished typing in a Header or Footer, click the red Close Header and Footer button on the ribbon (or double-click the middle white page)! Finally, click File -> Print and always look at Print Preview on the right side first so you check how the page looks before wasting paper and ink!"',
+          teacherActions: [
+            'Watch for students stuck in faded-grey Header/Footer mode; show double-clicking the white body.',
+            'Point out the Print Preview pane on the right side of File -> Print.'
+          ]
+        },
+        {
+          title: 'Block 8: Guided Hands-On Student Lab Mission',
+          duration: '25–30 Minutes',
+          objective: 'Independent practice combining all core MS Word skills.',
+          script: '"Now let us combine every skill! Step 1: Open Microsoft Word and start a Blank document. Step 2: Save it immediately using File -> Save As on Desktop as [Your Name] - Word Practice. Step 3: Type your full name at the top, highlight it, make it Bold, Size 18, Center Aligned, and dark blue Font Color. Step 4: Press Enter twice, switch back to Align Left, Size 12, Black font, and turn off Bold. Step 5: Click Bullets and list 3 skills you are learning in computer class. Step 6: Intentionally misspell one word (e.g. compter), right-click the red underline, and fix it. Step 7: Test Copy (Ctrl+C), Paste (Ctrl+V), and Undo (Ctrl+Z). Step 8: Go to Insert -> Page Number -> Bottom of Page. Step 9: Check File -> Print Preview, then press Ctrl + S to save your final changes!"',
+          teacherActions: [
+            'Circulate silently without grabbing student mice; give gentle verbal cues.',
+            'Verify each student finishes with a saved file on Desktop and Ctrl + S.'
+          ]
+        }
+      ],
+      practiceTracksTitle: '🧪 Guided Hands-On Student Lab Mission: Word Practice (Block 8)',
+      practiceTracks: [
+        { track: 'Phase 1: Create & Save As', tool: 'MS Word & File -> Save As', skill: 'Blank Doc & First-Time Naming', focus: 'Open Blank document and Save As on Desktop as "[Your Name] - Word Practice"' },
+        { track: 'Phase 2: Heading & Font Styling', tool: 'Home -> Font & Paragraph', skill: 'Bold, Size 18/12, Center & Color', focus: 'Style full name (Bold, Size 18, Center, Blue), then reset body to Align Left, Size 12, Black' },
+        { track: 'Phase 3: Bullets, Proofing & Edit', tool: 'Bullets, Right-Click, Ctrl+C/V/Z', skill: 'Lists, Spell Check & Clipboard', focus: 'List 3 skills with Bullets, fix "compter" via right-click, test Copy/Paste & Undo' },
+        { track: 'Phase 4: Page Numbers & Preview', tool: 'Insert -> Page Number & File -> Print', skill: 'Layout & Final Save (Ctrl+S)', focus: 'Insert Bottom Page Number, inspect Print Preview, and press Ctrl + S to save' }
+      ],
+      classroomExercises: [
+        'Block 1: Welcome, What is MS Word & Opening a Blank Document (12 min) — Blue W icon, Tabs, Ribbon & Cursor.',
+        'Block 2: Saving Your Work (12 min) — Save As vs. Save (Ctrl + S) & File -> Open.',
+        'Block 3: Editing Essentials (15 min) — Highlight first, Cut (Ctrl+X), Copy (Ctrl+C), Paste (Ctrl+V), Undo/Redo.',
+        'Block 4: Paragraph Structure (15 min) — Tab indent, Bullets & Numbering, Left/Center/Right/Justify alignment.',
+        'Block 5: Styling Text (15 min) — Font family, Size 12 pt standard, Bold, Italic, Underline, Highlight & Font Color.',
+        'Block 6: Proofing & Navigation (12 min) — Red/blue spellcheck underlines & Find/Replace (Ctrl+F / Ctrl+H).',
+        'Block 7: Document Layout & Printing (12 min) — Page Numbers, Headers/Footers & File -> Print Preview.',
+        'Block 8: Guided Hands-On Student Lab Mission (25–30 min) — 9-step Word Practice document.'
+      ],
+      troubleshooting: [
+        'Typing replaces highlighted text unexpectedly: Text was selected when student pressed a key — Click the Undo arrow (Ctrl + Z) immediately in the top-left corner.',
+        'Student cannot type inside the main body of the page: Header or Footer editing mode is still open (main body looks faded grey) — Double-click in the middle white area of the page, or click the red Close Header and Footer button on the ribbon.',
+        'Ribbon buttons disappeared: Ribbon collapsed by double-clicking a tab — Single-click the Home tab and click the small pushpin icon on the far right of the ribbon to lock it open.',
+        '"Save" vs. "Save As" confusion: Student keeps creating duplicate files every time they save — Explain: Use Save As once at the beginning to name the file; use the floppy disk icon (Ctrl + S) for all updates after that.',
+        'Red line appears under student\'s own non-English name: Word\'s English dictionary doesn\'t recognize the name — Right-click the name and select "Ignore All" or "Add to Dictionary".'
+      ],
+      verbatimScriptHighlights: [
+        {
+          block: 'Block 3 — Selection Rule',
+          quote: '"First, you must Highlight (Select) the words: hold down your left mouse button and drag across the words until they turn grey/blue. You must select before you affect."'
+        },
+        {
+          block: 'Block 3 — Clipboard Metaphor',
+          quote: '"Copy (Ctrl + C) is like a photocopier! Cut (Ctrl + X) is like scissors! Paste (Ctrl + V) is like glue!"'
+        },
+        {
+          block: 'Block 7 — Print Preview Rule',
+          quote: '"Always look at the Print Preview on the right side of the screen first so you can check how the page looks before wasting paper and ink!"'
         }
       ]
     }

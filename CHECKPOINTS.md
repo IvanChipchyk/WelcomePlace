@@ -305,6 +305,18 @@
   - Вкладку **`🎬 Video`** налаштовано з порожнім/очікуваним станом (`videoUrl: ''`, бейдж `🎬 Coming Soon`), оскільки відеолекцію ще не записано.
 - [x] **Кеш і верифікація (`index.html`, Node Checks & VM):** версію кешу оновлено до `?v=4.6.0` (24 посилання); пройдено `node --check` для всіх файлів `js/*.js`, перевірку ліміту CSS (`< 900` рядків), `scratch/test_typing_hands.js` та VM-тести для `mod_email` (ролі Student, Teacher, Admin, відповідність ключів тесту та перевірка існування всіх медіафайлів на диску).
 
+---
+
+## Чекпойнт 33. Модуль 4 — Introduction to Microsoft Word (`mod_word`)
+- [x] **Медіа-ресурси й 13 слайдів (`media/docs/`, `media/slides/mod4/`):**
+  - Додано 4 навчальні матеріали з папки Google Drive `Introduction to Microsoft Word`: `Microsoft_Word_Visual_Guide.pdf` (13 сторінок, 11.8 MB), `Microsoft_Word_Visual_Guide.pptx` (13 слайдів, 12.9 MB), `Review_and_Quiz_Introduction_to_Microsoft_Word.docx` (Quick Review + 15 питань тесту, 843 KB) та учительський `Lesson_Plan_and_Teaching_Guide_Introduction_to_Microsoft_Word.docx` (849 KB).
+  - Усі 13 слайдів презентації збережено як `media/slides/mod4/slide-01.png`..`slide-13.png` (1344×756).
+- [x] **Повна структура Модуля 4 (`js/modules-data.js`):**
+  - Додано `mod_word` (`MOD04_WORD`) з 13 візуальними слайдами + озвученням, 6 текстовими картками та шпаргалкою на 13 пунктів, 12 ESL-термінами вимови (`Audio`), 3 студентськими файлами, офіційним тестом із 15 питань та закритим учительським блоком (8 блоків сценарію, 4 етапи практичної місії «Word Practice» та 5 кейсів troubleshooting).
+  - Вкладку **`🎬 Video`** налаштовано з порожнім/очікуваним станом (`videoUrl: ''`, бейдж `🎬 Coming Soon`), оскільки відеолекцію ще не записано.
+- [x] **Кеш, верифікація та публікація (`index.html`, Node Checks & VM):** версію кешу оновлено до `?v=4.7.0` (24 посилання); пройдено `node --check`, перевірку ліміту CSS (`< 900` рядків), `scratch/test_typing_hands.js` та VM-тести для `mod_word` (ролі Student, Teacher, Admin, відповідність ключів тесту `B,A,B,B,B,A,A,A,B,A,B,B,A,A,B` та перевірка всіх файлів на диску).
+
+
 
 
 
