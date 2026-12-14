@@ -1,7 +1,9 @@
 /**
  * WelcomePlace - Learning Modules & Template Data Structure
- * Enriched with official Module 1 curriculum, 12-slide PPTX deck, 15-page Visual Primer PDF,
- * printable Review & Quiz DOCX, MP4 walkthrough, and Teacher-Exclusive Lesson Plan & Verbatim Script.
+ * Contains Modules 1–3:
+ *  - Module 1: Introduction to Computers & Mouse Basics (mod_mouse)
+ *  - Module 2: Internet Browsing, Downloads & Email Safety (mod_internet)
+ *  - Module 3: Introduction to Email (mod_email)
  */
 
 const MODULES_DATA = [
@@ -1033,6 +1035,578 @@ const MODULES_DATA = [
         {
           block: 'Block 6 — Museum vs. Closet',
           quote: '"Viewing online is looking at a painting in a museum. Downloading is delivering a permanent package to your hallway closet — the Downloads folder."'
+        }
+      ]
+    }
+  },
+  {
+    id: 'mod_email',
+    code: 'MOD03_EMAIL',
+    title: 'Introduction to Email',
+    subtitle: 'Your Digital Post Office: email addresses, creating an account, mailbox folders, replying, CC/BCC, attachments, and email safety.',
+    icon: '📧',
+    badge: 'Module 3 • Beginner',
+    tags: ['Email Basics', 'Inbox & Folders', 'CC / BCC', 'Email Safety'],
+
+    presentationMeta: {
+      pptxUrl: 'media/docs/Beginner_Email_Guide.pptx',
+      pptxLabel: 'Your Digital Post Office: Beginner Email Guide (.PPTX, 14 Slides)',
+      pdfUrl: 'media/docs/Beginner_Email_Guide.pdf',
+      pdfLabel: 'Beginner Email Guide — Visual Primer (.PDF, 14 Pages)',
+      pdfPages: 14
+    },
+
+    // ==========================================
+    // 1. PRESENTATION (14 Visual Slides from Beginner_Email_Guide.pptx / .pdf)
+    // ==========================================
+    presentation: [
+      {
+        slideNumber: 1,
+        image: 'media/slides/mod3/slide-01.png',
+        title: 'Your Digital Post Office',
+        speech: 'Slide 1: Your Digital Post Office. A beginner\'s visual guide to mastering email. Welcome to Lesson 3: Introduction to Email.'
+      },
+      {
+        slideNumber: 2,
+        image: 'media/slides/mod3/slide-02.png',
+        title: 'What is Electronic Mail?',
+        speech: 'Slide 2: What is Electronic Mail? Email stands for Electronic Mail. Instead of waiting days for a postal truck, your digital letter, photo, video, or document travels anywhere in the world in just one second. Major free email providers include Gmail, Outlook or Hotmail, and Yahoo.'
+      },
+      {
+        slideNumber: 3,
+        image: 'media/slides/mod3/slide-03.png',
+        title: 'Reading a Digital Home Address',
+        speech: 'Slide 3: Reading a Digital Home Address. Look at Annasmith at hotmail dot com. Every email address has three parts and no spaces: first, Annasmith is the username; second, the at symbol connects the person to their building, typed by holding Shift and pressing 2; third, hotmail dot com is the email provider.'
+      },
+      {
+        slideNumber: 4,
+        image: 'media/slides/mod3/slide-04.png',
+        title: 'Setting Up Your Account',
+        speech: 'Slide 4: Setting Up Your Account. Step 1: Click Create Account and enter your First Name, Last Name, and Birthdate. Step 2: Choose a unique email username. Step 3: Create a strong password by mixing letters with numbers and special characters like exclamation mark or hashtag, and write it down in a private notebook at home. Step 4: Verify your cell phone number with the security PIN sent by text message.'
+      },
+      {
+        slideNumber: 5,
+        image: 'media/slides/mod3/slide-05.png',
+        title: 'The Folder Ecosystem',
+        speech: 'Slide 5: The Folder Ecosystem. Number 1 is Inbox, where all new incoming messages arrive, with a bold number showing unread mail. Number 2 is Drafts, saving unfinished messages you haven\'t sent yet. Number 3 is Sent, keeping a copy of every delivered email. Number 4 is Spam or Junk, catching ads and suspicious mail—check it occasionally for important school or work emails. Number 5 is Trash, holding deleted messages for about 30 days.'
+      },
+      {
+        slideNumber: 6,
+        image: 'media/slides/mod3/slide-06.png',
+        title: 'The Response Matrix: How to Answer Mail',
+        speech: 'Slide 6: The Response Matrix, How to Answer Mail. Reply answers only the single person who sent the message. Reply All answers every person included on the original message—be careful and only use Reply All when everyone in the group needs your answer. Forward sends a copy of a received message to someone brand new, such as sharing a job posting with a friend.'
+      },
+      {
+        slideNumber: 7,
+        image: 'media/slides/mod3/slide-07.png',
+        title: 'Writing a New Letter (Compose)',
+        speech: 'Slide 7: Writing a New Letter, Compose. Click the plus Compose button at the top left to open a blank message. In To, type the exact email address. In Subject, write a short 2 to 4 word title and never leave it blank. In Message Body, start with a polite greeting, write your message, and sign your name. Then click the blue Send button.'
+      },
+      {
+        slideNumber: 8,
+        image: 'media/slides/mod3/slide-08.png',
+        title: 'Including Extra People: CC vs. BCC',
+        speech: 'Slide 8: Including Extra People, CC versus BCC. CC stands for Carbon Copy, like an open group postcard: everyone on the email chain can see that person\'s email address. BCC stands for Blind Carbon Copy, like a private whisper: the added person\'s email address stays completely hidden from everyone else.'
+      },
+      {
+        slideNumber: 9,
+        image: 'media/slides/mod3/slide-09.png',
+        title: 'Attaching Files & Photos',
+        speech: 'Slide 9: Attaching Files and Photos. You can send saved files, resumes, or pictures along with your message. Step 1: Click the Paperclip icon at the top or bottom of your message. Step 2: Choose your saved picture or PDF from your Desktop or Downloads folder. Step 3: Wait a moment for the file to load, then click Send.'
+      },
+      {
+        slideNumber: 10,
+        image: 'media/slides/mod3/slide-10.png',
+        title: 'Recognizing the "Phishing" Scam',
+        speech: 'Slide 10: Recognizing the Phishing Scam. Phishing refers to fake emails pretending to be your bank, Canada Post, or the government, designed to trick you. Watch for three red flags: Red Flag 1, a strange or unknown sender address; Red Flag 2, fake urgency like Your account is locked asking for private information; Red Flag 3, a mysterious link or unexpected attachment.'
+      },
+      {
+        slideNumber: 11,
+        image: 'media/slides/mod3/slide-11.png',
+        title: 'The Golden Rules of Email Safety',
+        speech: 'Slide 11: The Golden Rules of Email Safety. Do not open emails or unexpected attachments from unknown senders to prevent viruses. Do not click links if you are unsure where they go. Do not reply to spam with your credit card number. And never send private information such as your Social Insurance Number, banking passwords, or credit card numbers over email.'
+      },
+      {
+        slideNumber: 12,
+        image: 'media/slides/mod3/slide-12.png',
+        title: 'Quick Troubleshooting Guide',
+        speech: 'Slide 12: Quick Troubleshooting Guide. If an email bounces back with Address not found, open Sent and check spelling for spaces, commas, or a missing at symbol. Cannot find the at symbol? Hold Shift and press 2. Missing an important email? Check your Spam folder and click Not Spam. Cannot find your saved picture after clicking the Paperclip? Click Downloads or Desktop on the left side of the popup window.'
+      },
+      {
+        slideNumber: 13,
+        image: 'media/slides/mod3/slide-13.png',
+        title: 'Hands-On Mission: Send a Picture',
+        speech: 'Slide 13: Hands-On Mission, Send a Picture. Step 1: Open Google Images and search for flower. Step 2: Right-click a picture, choose Save image as, name it flower, and save to Desktop or Downloads. Step 3: Switch to Email and click Compose. Step 4: Type your instructor\'s address in To. Step 5: Type Flower Practice and your name in Subject. Step 6: Click the Paperclip to attach the flower picture. Step 7: Write a polite greeting and your name. Step 8: Double-check everything and click Send!'
+      },
+      {
+        slideNumber: 14,
+        image: 'media/slides/mod3/slide-14.png',
+        title: 'Master Cheat-Sheet: Your Digital Desk',
+        speech: 'Slide 14: Master Cheat-Sheet, Your Digital Desk. Remember: name at provider dot com with no spaces; Inbox, Sent, and Drafts; Compose to write a new letter; To and Subject; CC for open copy and BCC for hidden copy; Paperclip to attach files; Reply, Reply All, and Forward; and the Safety Rule: never share your SIN or passwords over email.'
+      }
+    ],
+
+    // ==========================================
+    // 2. TEXT LESSON & ILLUSTRATED VISUAL PRIMER
+    // ==========================================
+    textLesson: {
+      heading: 'Introduction to Email — Visual Primer & Study Guide',
+      summary: 'Complete illustrated handbook based on "Beginner Email Guide: Your Digital Post Office" (14-Page Visual Primer) and "Comprehensive Review & Quiz: Introduction to Email". Learn email anatomy, account setup & strong passwords, mailbox folders, Reply/Reply All/Forward, CC/BCC & attachments, and anti-phishing safety rules.',
+      downloadUrl: 'media/docs/Beginner_Email_Guide.pdf',
+      downloadLabel: 'Beginner Email Guide — Visual Primer (.PDF, 15.6 MB, 14 Pages) — illustrated diagrams & cheat sheet',
+      reviewDocUrl: 'media/docs/Review_and_Quiz_Introduction_to_Email.docx',
+      cheatSheetHeaders: ['Term / Button', 'Where to Find It', 'What It Does & How To Use It'],
+      sections: [
+        {
+          icon: '📧',
+          subheading: '1. What Is Email & Reading a Digital Home Address',
+          body: '• Electronic Mail (Email): Instant digital letters that let you exchange messages, photos, videos, resumes, and documents over the internet in seconds instead of waiting days for a postal truck.\n• Popular Free Providers: Gmail (google.com), Outlook / Hotmail (microsoft.com), and Yahoo (yahoo.com).\n• 3 Parts of an Email Address (Annasmith@hotmail.com): (1) Username (Annasmith) — usually your first and last name; (2) The "@" ("at") symbol — the bridge connecting the person to their email company (press Shift + 2); (3) Provider (hotmail.com) — the apartment building where your digital mailbox lives.\n• Golden Formatting Rule: NEVER put spaces in an email address!'
+        },
+        {
+          icon: '🔐',
+          subheading: '2. Creating an Account, Strong Passwords & Phone Verification',
+          body: '• Step 1 — Sign Up Form: Click "Create Account" or "Sign Up" and fill in your First Name, Last Name, and Birthdate.\n• Step 2 — Choose Your Username: Pick a clear, unique email username you can spell easily.\n• Step 3 — Strong Password ("The Padlock"): Mix letters with numbers and special characters (like ! or #) so strangers cannot guess it. Avoid weak passwords like "password" or "123456", and write yours down in a safe, private notebook at home.\n• Step 4 — Phone Verification ("The Key"): Email providers send a security Account Key / PIN to your cell phone by text message to unlock and protect your account.'
+        },
+        {
+          icon: '🗂️',
+          subheading: '3. Navigating Your Mailbox Folders',
+          body: '• Inbox: Your front-door mailbox where all new incoming messages arrive. Bold text with a number like "Inbox (1)" shows unread mail.\n• Sent: Keeps a copy of every email you have already delivered — check here to confirm "Did my email really go through?"\n• Drafts: Stores unfinished messages you started writing and saved to finish later.\n• Spam / Junk: Automatically catches unwelcome advertisements and suspicious mail. Tip: Check Spam occasionally because important emails from a school or employer sometimes land there by mistake!\n• Trash & Custom Folders: Trash holds deleted messages temporarily (usually 30 days) so you can rescue accidents. You can also create custom folders like "Jobs", "School", or "Bank".'
+        },
+        {
+          icon: '↩️',
+          subheading: '4. Reading & Responding: Reply, Reply All & Forward',
+          body: '• Reply (Single Arrow): Sends your answer ONLY to the one person who sent you the message.\n• Reply All (Double Arrow): Sends your answer to EVERYONE included on the original email. Warning: Be careful! Only use Reply All when everyone in the group needs to read your response.\n• Forward (Right Arrow): Sends a copy of a received email to someone brand new who was not on the original message (for example, sharing a job posting with a friend).'
+        },
+        {
+          icon: '✍️',
+          subheading: '5. Composing Messages: To, CC, BCC, Subject & Attachments',
+          body: '• + Compose / New Message: Click top-left to open a blank email letter.\n• To, CC & BCC: "To" is the main receiver. "CC" (Carbon Copy) is an open group postcard where everyone sees the added person\'s email address. "BCC" (Blind Carbon Copy) is a private whisper where the added person\'s address stays completely hidden.\n• Subject & Body: Write a short 2–4 word Subject title (e.g., "Flower Picture - Ivan") — never leave Subject blank! In the large white Message Body, write a polite greeting, your message, and sign your name.\n• Attaching Files (Paperclip 📎): Click the Paperclip icon, select a saved photo or PDF from Desktop or Downloads, wait for it to load, and click the blue Send button.'
+        },
+        {
+          icon: '🛡️',
+          subheading: '6. Email Safety: Spam, Phishing & Viruses',
+          body: '• Key Terms: Spam = unwelcome junk ads; Phishing = fake emails pretending to be your bank, Canada Post, or the government to trick you into clicking bad links or giving away passwords; Virus = harmful software often hidden in suspicious attachments.\n• 3 Phishing Red Flags: (1) Strange or mismatched sender address; (2) Fake emergency ("Your account is locked!"); (3) Mysterious link or unexpected attachment.\n• 4 Golden DO NOT Rules: (1) DO NOT open emails or unexpected attachments from unknown senders; (2) DO NOT click links if unsure where they go; (3) DO NOT reply to spam or buy what it advertises; (4) NEVER send private details — Social Insurance Number (SIN), banking passwords, or credit card numbers — over email!'
+        }
+      ],
+      cheatSheet: [
+        { physical: 'Email Address', name: 'name@provider.com', intent: 'Your unique digital address. Never put spaces in an email address!' },
+        { physical: 'Inbox', name: 'Left sidebar menu', intent: 'Where all new incoming messages arrive (bold = unread).' },
+        { physical: 'Compose', name: 'Top-left button (+)', intent: 'Opens a blank message window to write a new email.' },
+        { physical: 'Sent / Drafts', name: 'Left sidebar menu', intent: 'Sent shows emails you sent; Drafts holds unfinished messages.' },
+        { physical: 'Spam / Trash', name: 'Left sidebar menu', intent: 'Spam holds junk mail; Trash holds deleted emails temporarily.' },
+        { physical: 'Reply', name: 'Single curved arrow', intent: 'Answers ONLY the person who sent you the email.' },
+        { physical: 'Reply All', name: 'Double curved arrow', intent: 'Answers EVERYONE who received the original email.' },
+        { physical: 'Forward', name: 'Right-pointing arrow', intent: 'Sends a copy of an email to a brand-new person.' },
+        { physical: 'To / CC / BCC', name: 'Top lines of Compose box', intent: 'To: main recipient; CC: visible copy; BCC: hidden private copy.' },
+        { physical: 'Subject', name: 'Line above message box', intent: 'Short 2–4 word title explaining your email topic.' },
+        { physical: 'Paperclip Icon', name: 'Bottom/top of Compose box', intent: 'Attaches a photo, PDF, or Word document to your email.' },
+        { physical: 'Email Safety', name: 'Security Rule', intent: 'Never click unknown links, open strange attachments, or email your SIN/passwords.' }
+      ]
+    },
+
+    // ==========================================
+    // 3. VIDEO SLOT (Empty Placeholder — Video Not Recorded Yet)
+    // ==========================================
+    videoLesson: {
+      title: 'Introduction to Email Video Walkthrough',
+      duration: '',
+      videoUrl: '',
+      description: 'The video walkthrough for Lecture 3 is not uploaded yet and will appear in this tab once recorded.',
+      emptyTitle: 'Video Walkthrough Coming Soon',
+      emptyNote: 'The video for Lecture 3 has not been recorded yet. Use the 14-Page Visual Presentation, Text Guide, Audio Vocabulary, and 15-Question Quiz to master every skill.',
+      subtitlesAvailable: false
+    },
+
+    // ==========================================
+    // 4. AUDIO SLOT (Audio Player / Pronunciation Slot)
+    // ==========================================
+    audioLesson: {
+      title: 'Pronunciation & Audio Guidance: Email Vocabulary',
+      duration: '2 min 10 sec',
+      audioUrl: '',
+      vocabulary: [
+        { word: 'Electronic Mail', phonetic: 'E-lek-tron-ik Mayl', meaning: 'Digital letters, photos, and documents sent instantly over the internet' },
+        { word: 'At Symbol (@)', phonetic: 'At Sim-bol', meaning: 'Connects your username to your email provider; type with Shift plus 2' },
+        { word: 'Inbox', phonetic: 'In-boks', meaning: 'Main mailbox folder where all new incoming messages arrive' },
+        { word: 'Drafts', phonetic: 'Drafts', meaning: 'Folder storing unfinished emails you started writing but have not sent' },
+        { word: 'Sent Folder', phonetic: 'Sent Fol-der', meaning: 'Record of every email you have already delivered' },
+        { word: 'Spam', phonetic: 'Spam', meaning: 'Junk advertising folder; check occasionally for misplaced school or job mail' },
+        { word: 'Reply All', phonetic: 'Re-ply Awl', meaning: 'Sends your answer to every person included on the original email' },
+        { word: 'Forward', phonetic: 'For-ward', meaning: 'Sends a copy of a received email to someone brand new' },
+        { word: 'CC and BCC', phonetic: 'See-See and Bee-See-See', meaning: 'CC adds a visible recipient; BCC adds a hidden private recipient' },
+        { word: 'Attachment', phonetic: 'At-tach-ment', meaning: 'Saved photo or PDF file added to your email using the Paperclip icon' },
+        { word: 'Subject Line', phonetic: 'Sub-jekt Line', meaning: 'Short 2 to 4 word title explaining what your email is about' },
+        { word: 'Phishing', phonetic: 'Fish-ing', meaning: 'Fake scam emails pretending to be a bank or government to steal passwords' }
+      ],
+      transcription: 'Listen carefully: "Electronic Mail", "At Symbol", "Inbox", "Drafts", "Sent Folder", "Spam", "Reply All", "Forward", "CC and BCC", "Attachment", "Subject Line", "Phishing". Practice repeating each word aloud.',
+      speechPrompt: 'Welcome to Lesson 3: Introduction to Email, your digital post office. Every email address has a username, the at symbol, and a provider with no spaces. Check your Inbox for new messages, click Compose to write a letter with a short Subject, use the Paperclip icon to attach files, and never send your passwords or Social Insurance Number over email.'
+    },
+
+    // ==========================================
+    // 5. STUDENT & LOGGED-IN USER MATERIALS (from media/docs/)
+    //    NOTE: Teacher-exclusive Lesson_Plan_and_Teaching_Guide_Introduction_to_Email.docx is NEVER listed here.
+    // ==========================================
+    studentMaterials: [
+      {
+        id: 'mat3_pptx',
+        type: 'presentation',
+        badge: 'PPTX Presentation • 14 Slides',
+        icon: '📊',
+        title: 'Your Digital Post Office: Beginner Email Guide',
+        description: 'Official 14-slide classroom deck covering email anatomy, account setup, folders, Reply/Forward, CC/BCC, attachments, and email safety.',
+        file: 'media/docs/Beginner_Email_Guide.pptx',
+        size: '17 MB',
+        previewTab: 'presentation',
+        previewMode: 'deck'
+      },
+      {
+        id: 'mat3_pdf',
+        type: 'pdf',
+        badge: 'Visual Primer PDF • 14 Pages',
+        icon: '📕',
+        title: 'Beginner Email Guide — Visual Primer Handbook',
+        description: 'Full-color 14-page illustrated visual guide with mailbox metaphors, compose diagrams, troubleshooting table, and master cheat sheet.',
+        file: 'media/docs/Beginner_Email_Guide.pdf',
+        size: '15.6 MB',
+        previewTab: 'presentation',
+        previewMode: 'pdf'
+      },
+      {
+        id: 'mat3_review_docx',
+        type: 'docx',
+        badge: 'Review & Quiz DOCX',
+        icon: '📝',
+        title: 'Introduction to Email: Quick Review & Quiz',
+        description: '9-point quick review guide plus the 15-question student assessment with complete answer explanations.',
+        file: 'media/docs/Review_and_Quiz_Introduction_to_Email.docx',
+        size: '843 KB',
+        previewTab: 'text',
+        previewMode: 'cheatsheet'
+      }
+    ],
+
+    // ==========================================
+    // 6. QUIZ (15 Questions from Official Review DOCX)
+    // ==========================================
+    quiz: {
+      title: 'Module 3 Knowledge Check: Introduction to Email',
+      timeLimitMinutes: 15,
+      questions: [
+        {
+          id: 'm3_q1_email',
+          type: 'radio',
+          prompt: '1. What does the word "Email" stand for?',
+          options: [
+            { id: 'm3_1a', text: 'Easy Mail', icon: '✉️', isCorrect: false },
+            { id: 'm3_1b', text: 'Electronic Mail', icon: '📧', isCorrect: true },
+            { id: 'm3_1c', text: 'Express Magazine', icon: '📰', isCorrect: false },
+            { id: 'm3_1d', text: 'Emergency Message', icon: '🚨', isCorrect: false }
+          ],
+          explanation: 'Email stands for Electronic Mail — sending digital messages, photos, and files over the internet.'
+        },
+        {
+          id: 'm3_q2_at_symbol',
+          type: 'radio',
+          prompt: '2. In the email address "Annasmith@hotmail.com", what does the "@" symbol stand for?',
+          options: [
+            { id: 'm3_2a', text: '"And"', icon: '➕', isCorrect: false },
+            { id: 'm3_2b', text: '"At" — connecting the person\'s name to their email provider', icon: '🌉', isCorrect: true },
+            { id: 'm3_2c', text: '"Around"', icon: '🔄', isCorrect: false },
+            { id: 'm3_2d', text: '"Account"', icon: '👤', isCorrect: false }
+          ],
+          explanation: 'The "@" symbol means "at" and links the username to the email provider (press Shift + 2 to type it).'
+        },
+        {
+          id: 'm3_q3_valid_address',
+          type: 'radio',
+          prompt: '3. Which of the following is a valid, properly written email address?',
+          options: [
+            { id: 'm3_3a', text: 'anna smith @ gmail . com', icon: '🚫', isCorrect: false },
+            { id: 'm3_3b', text: 'annasmith@gmail.com', icon: '✅', isCorrect: true },
+            { id: 'm3_3c', text: 'annasmith#gmail', icon: '#️⃣', isCorrect: false },
+            { id: 'm3_3d', text: 'www.annasmith.com', icon: '🌐', isCorrect: false }
+          ],
+          explanation: 'Valid email addresses have no spaces and follow the format username@provider.com.'
+        },
+        {
+          id: 'm3_q4_password',
+          type: 'radio',
+          prompt: '4. When creating a new email password, what makes it strong and safe?',
+          options: [
+            { id: 'm3_4a', text: 'Using the word "password" or "123456"', icon: '🔓', isCorrect: false },
+            { id: 'm3_4b', text: 'Combining letters with numbers and special characters that you can remember', icon: '🔐', isCorrect: true },
+            { id: 'm3_4c', text: 'Leaving the password box empty', icon: '⬜', isCorrect: false },
+            { id: 'm3_4d', text: 'Sharing your password with strangers', icon: '⚠️', isCorrect: false }
+          ],
+          explanation: 'Strong passwords mix letters, numbers, and special characters (such as ! or #) so strangers cannot guess them.'
+        },
+        {
+          id: 'm3_q5_inbox',
+          type: 'radio',
+          prompt: '5. Which folder holds all the new messages that people send to you?',
+          options: [
+            { id: 'm3_5a', text: 'Sent', icon: '📤', isCorrect: false },
+            { id: 'm3_5b', text: 'Inbox', icon: '📥', isCorrect: true },
+            { id: 'm3_5c', text: 'Drafts', icon: '📝', isCorrect: false },
+            { id: 'm3_5d', text: 'Trash', icon: '🗑️', isCorrect: false }
+          ],
+          explanation: 'New incoming emails arrive in your Inbox — bold text indicates unread messages.'
+        },
+        {
+          id: 'm3_q6_sent',
+          type: 'radio',
+          prompt: '6. Where can you look to check if an email you wrote was actually sent out?',
+          options: [
+            { id: 'm3_6a', text: 'The Sent folder', icon: '📤', isCorrect: true },
+            { id: 'm3_6b', text: 'The Spam folder', icon: '🚫', isCorrect: false },
+            { id: 'm3_6c', text: 'The Recycle Bin', icon: '🗑️', isCorrect: false },
+            { id: 'm3_6d', text: 'The Calculator', icon: '🧮', isCorrect: false }
+          ],
+          explanation: 'The Sent folder keeps a copy of every delivered message so you can confirm it went through.'
+        },
+        {
+          id: 'm3_q7_drafts',
+          type: 'radio',
+          prompt: '7. What is stored in the "Drafts" folder?',
+          options: [
+            { id: 'm3_7a', text: 'Unfinished messages you started writing but have not sent yet', icon: '📝', isCorrect: true },
+            { id: 'm3_7b', text: 'Unwelcome junk advertisements', icon: '📢', isCorrect: false },
+            { id: 'm3_7c', text: 'Deleted messages from last year', icon: '🗑️', isCorrect: false },
+            { id: 'm3_7d', text: 'Pictures from Google Images', icon: '🖼️', isCorrect: false }
+          ],
+          explanation: 'Drafts stores unfinished messages saved automatically so you can finish and send them later.'
+        },
+        {
+          id: 'm3_q8_spam',
+          type: 'radio',
+          prompt: '8. Why is it a good idea to check your "Spam" folder occasionally?',
+          options: [
+            { id: 'm3_8a', text: 'Because important emails (from a school or employer) sometimes get placed there by mistake', icon: '🏫', isCorrect: true },
+            { id: 'm3_8b', text: 'To buy everything advertised in junk mail', icon: '🛒', isCorrect: false },
+            { id: 'm3_8c', text: 'To delete your computer\'s operating system', icon: '💻', isCorrect: false },
+            { id: 'm3_8d', text: 'Spam is where new contacts live', icon: '📒', isCorrect: false }
+          ],
+          explanation: 'Legitimate messages from schools, clinics, or employers can occasionally be filtered into Spam by mistake.'
+        },
+        {
+          id: 'm3_q9_reply_vs_all',
+          type: 'radio',
+          prompt: '9. What is the difference between "Reply" and "Reply All"?',
+          options: [
+            { id: 'm3_9a', text: '"Reply" sends your answer only to the original sender; "Reply All" sends your answer to everyone on the message', icon: '↩️', isCorrect: true },
+            { id: 'm3_9b', text: '"Reply All" deletes the email', icon: '🗑️', isCorrect: false },
+            { id: 'm3_9c', text: '"Reply" forwards the email to your bank', icon: '🏦', isCorrect: false },
+            { id: 'm3_9d', text: 'There is no difference', icon: '⚖️', isCorrect: false }
+          ],
+          explanation: 'Reply goes only to the original sender, whereas Reply All sends your answer to every recipient on the thread.'
+        },
+        {
+          id: 'm3_q10_forward',
+          type: 'radio',
+          prompt: '10. Which button do you click if you want to send an email you received to a brand-new person?',
+          options: [
+            { id: 'm3_10a', text: 'Forward', icon: '➡️', isCorrect: true },
+            { id: 'm3_10b', text: 'Drafts', icon: '📝', isCorrect: false },
+            { id: 'm3_10c', text: 'Spam', icon: '🚫', isCorrect: false },
+            { id: 'm3_10d', text: 'Undo', icon: '↩️', isCorrect: false }
+          ],
+          explanation: 'Forward sends a copy of a received message to a new recipient who was not part of the original email.'
+        },
+        {
+          id: 'm3_q11_cc_bcc',
+          type: 'radio',
+          prompt: '11. When composing a new email, what is the difference between "CC" and "BCC"?',
+          options: [
+            { id: 'm3_11a', text: 'In CC, everyone can see the added person\'s email address; in BCC, the added person\'s address stays hidden', icon: '👥', isCorrect: true },
+            { id: 'm3_11b', text: 'CC sends a paper letter; BCC sends a text message', icon: '✉️', isCorrect: false },
+            { id: 'm3_11c', text: 'BCC deletes the attachment', icon: '📎', isCorrect: false },
+            { id: 'm3_11d', text: 'CC is only for bank passwords', icon: '🔑', isCorrect: false }
+          ],
+          explanation: 'CC (Carbon Copy) is visible to everyone on the message; BCC (Blind Carbon Copy) hides the recipient\'s email address.'
+        },
+        {
+          id: 'm3_q12_subject',
+          type: 'radio',
+          prompt: '12. What should you type into the "Subject" box when writing a new email?',
+          options: [
+            { id: 'm3_12a', text: 'A short description (2–4 words) telling the receiver what the email is about', icon: '🏷️', isCorrect: true },
+            { id: 'm3_12b', text: 'Your Social Insurance Number (SIN)', icon: '🚫', isCorrect: false },
+            { id: 'm3_12c', text: 'Your home street address and phone PIN', icon: '🏠', isCorrect: false },
+            { id: 'm3_12d', text: 'Nothing—always leave it empty', icon: '⬜', isCorrect: false }
+          ],
+          explanation: 'The Subject line gives a brief 2–4 word headline explaining the purpose of your email.'
+        },
+        {
+          id: 'm3_q13_paperclip',
+          type: 'radio',
+          prompt: '13. Which icon do you click to add a saved photo or PDF document to your email?',
+          options: [
+            { id: 'm3_13a', text: 'The Paperclip icon (Attach)', icon: '📎', isCorrect: true },
+            { id: 'm3_13b', text: 'The Trash Can icon', icon: '🗑️', isCorrect: false },
+            { id: 'm3_13c', text: 'The Magnifying Glass icon', icon: '🔍', isCorrect: false },
+            { id: 'm3_13d', text: 'The Volume Speaker icon', icon: '🔊', isCorrect: false }
+          ],
+          explanation: 'The Paperclip icon attaches saved photos, PDFs, or documents from your computer.'
+        },
+        {
+          id: 'm3_q14_phishing',
+          type: 'radio',
+          prompt: '14. What is "Phishing"?',
+          options: [
+            { id: 'm3_14a', text: 'An outdoor sport at the lake', icon: '🎣', isCorrect: false },
+            { id: 'm3_14b', text: 'Fake emails designed to trick you into clicking a bad link or giving away private information like passwords', icon: '🚨', isCorrect: true },
+            { id: 'm3_14c', text: 'Organizing your inbox into folders', icon: '📁', isCorrect: false },
+            { id: 'm3_14d', text: 'Signing out of your email account', icon: '🚪', isCorrect: false }
+          ],
+          explanation: 'Phishing is a deceptive scam email pretending to be a trusted organization to steal passwords or sensitive details.'
+        },
+        {
+          id: 'm3_q15_safety',
+          type: 'radio',
+          prompt: '15. Which of the following is an important Email Safety rule?',
+          options: [
+            { id: 'm3_15a', text: 'Never give private information like your banking password or Social Insurance Number (SIN) over email', icon: '🛡️', isCorrect: true },
+            { id: 'm3_15b', text: 'Always click every link in emails from strangers', icon: '⚠️', isCorrect: false },
+            { id: 'm3_15c', text: 'Open every unexpected attachment right away', icon: '🦠', isCorrect: false },
+            { id: 'm3_15d', text: 'Reply to junk emails with your credit card number', icon: '💳', isCorrect: false }
+          ],
+          explanation: 'Never share SIN numbers, passwords, or banking details over email — real institutions never ask for them that way.'
+        }
+      ]
+    },
+
+    // ==========================================
+    // 7. TEACHER-EXCLUSIVE NOTES & FULL VERBATIM SCRIPT
+    //    (HIDDEN FROM STUDENTS! Rendered ONLY for authenticated Teachers & Admin)
+    // ==========================================
+    teacherNotes: {
+      teacherExclusiveDoc: {
+        title: 'Lesson Plan & Teaching Guide — Introduction to Email (.DOCX)',
+        file: 'media/docs/Lesson_Plan_and_Teaching_Guide_Introduction_to_Email.docx',
+        size: '849 KB',
+        badge: '🔒 Teacher-Exclusive Script',
+        description: 'Exclusive instructor handbook with 7-block verbatim delivery script, cognitive metaphors, hands-on picture attachment lab, and 5 troubleshooting scenarios.'
+      },
+      courseInfo: {
+        audience: 'Adult learners, newcomers, and seniors with beginner digital literacy and developing English proficiency (CLB 1–3 friendly).',
+        duration: '90–120 Minutes (45–50 mins guided interactive demonstration / 45–60 mins hands-on practical lab drills).',
+        languageLevel: 'CLB 1–3 Friendly • Plain, supportive English with projector modeling',
+        equipment: 'Instructor projector, individual Windows computers with internet access, training email accounts (or cell phones if creating personal accounts), printed student reference cheat-sheets.'
+      },
+      learningGoal: 'Guide learners to understand Electronic Mail and providers (Gmail, Outlook, Yahoo), read the three parts of an email address (name@provider.com), navigate Inbox/Sent/Drafts/Spam/Trash/Folders, distinguish Reply vs. Reply All vs. Forward, compose emails with To/CC/BCC/Subject/Attachments, and practice core anti-phishing safety rules.',
+      methodologyTips: [
+        'The "Say – Show – Do – Check" Protocol: State the task in simple English, demonstrate the click twice on the overhead projector while pointing clearly to the UI element, instruct students to do it, and walk around immediately to check every screen before advancing.',
+        'Universal Cognitive Anchors & Metaphors: Email = instant digital letters; Email address (annasmith@hotmail.com) = person\'s name + "@" bridge + apartment building; Inbox/Drafts/Sent/Trash/Spam = front door mailbox, desk notepad, receipt box, wastebasket, and junk flyer bin; CC = open group postcard vs. BCC = private whisper.',
+        'Low-Stress Environment: Reassure learners — "You cannot break the email system by clicking the wrong folder."',
+        'Instructor Etiquette: Keep hands off the student\'s mouse — point with a finger or pen and guide verbally so learners build independent muscle memory.'
+      ],
+      scriptBlocks: [
+        {
+          title: 'Block 1: Welcome, What is Email & Email Address Anatomy',
+          duration: '12 Minutes',
+          objective: 'Understand what Email is, recognize major providers, and read the three parts of an email address.',
+          script: '"Good morning, everyone! Welcome back to computer class at Welcome Place! Make yourself comfortable and relax your hands. Today we learn how to send and receive messages anywhere in the world in just one second: Email (which stands for Electronic Mail). With email, you can send messages, photos, videos, and important documents like resumes or government forms. Popular free email providers include Gmail, Outlook (Hotmail), and Yahoo. Look at Annasmith@hotmail.com: (1) Annasmith is the username; (2) @ is pronounced \'at\' and connects the person to their email company; (3) hotmail.com is the email provider. Every email address has NO spaces anywhere—if you miss even one letter or dot, the letter cannot be delivered!"',
+          teacherActions: [
+            'Write the three parts of Annasmith@hotmail.com clearly on the board or projector.',
+            'Show students how to hold Shift + 2 to type the @ symbol.'
+          ]
+        },
+        {
+          title: 'Block 2: Creating an Email Account & Strong Passwords',
+          duration: '15 Minutes',
+          objective: 'Understand the registration steps, strong password rules, and cell phone verification (Account Key / PIN).',
+          script: '"When you sign up for a new email account (for example on Yahoo, Gmail, or Outlook): 1. Click Mail and then click Sign Up (or Create Account). 2. Fill in First name, Last name, your Email address username, and Birth Month, Day, Year. 3. Create a Strong Password: choose a password you will remember, and include numbers or special characters (like ! or #) so strangers cannot guess it. Write it down in a safe private notebook at home! 4. Verify Your Phone Number: email companies send a security Account Key / PIN by text message. Type that PIN into the verification box, click Let\'s get started, and click Skip setup if asked to connect social media accounts."',
+          teacherActions: [
+            'If students already use pre-created Welcome Place training accounts, walk through these slides as a visual guide for creating personal or family accounts at home.',
+            'Remind learners never to share passwords aloud or leave them on sticky notes in the classroom.'
+          ]
+        },
+        {
+          title: 'Block 3: Navigating Your Mailbox Folders',
+          duration: '15 Minutes',
+          objective: 'Identify and understand Inbox, Drafts, Sent, Spam, Trash, and custom Folders.',
+          script: '"Look at the left side of the email screen on my projector. (1) Inbox: Your main mailbox! Every new message arrives here. Bold text like Inbox (1) shows unread mail. (2) Sent: Keeps a copy of every email you have already sent out—great for checking \'Did my email really go through?\' (3) Drafts: Saves unfinished messages you started writing but haven\'t sent yet. (4) Trash: Any deleted message moves here temporarily (usually 30 days) before disappearing forever, so you can rescue accidents! (5) Spam (or Junk): Unwelcome ads or suspicious messages—check Spam occasionally in case an important email from a school or employer landed there by mistake! (6) Folders: Create your own labeled folders like Jobs, School, or Bank."',
+          teacherActions: [
+            'Demonstrate opening a bold unread message and returning to Inbox.',
+            'Highlight where Spam/Junk sits in the left menu (sometimes under "More").'
+          ]
+        },
+        {
+          title: 'Block 4: Reading & Responding — Reply, Reply All & Forward',
+          duration: '12 Minutes',
+          objective: 'Distinguish between Reply, Reply All, and Forward.',
+          script: '"Once you open a message and read it, look at the three arrow buttons at the bottom or top of the message: Reply sends your answer ONLY to the single person who sent you the message. Reply All sends your answer to EVERY person included on the original message—be careful: only use Reply All when everyone in the group needs to read your answer! Forward sends a copy of the message to someone new who was not part of the original email (for example, forwarding a job posting to a friend)."',
+          teacherActions: [
+            'Point out the single arrow (Reply) vs. double arrow (Reply All) vs. right arrow (Forward).',
+            'Give a concrete classroom example of when NOT to press Reply All.'
+          ]
+        },
+        {
+          title: 'Block 5: Composing & Sending a New Email — To, CC, BCC, Subject & Attachments',
+          duration: '18 Minutes',
+          objective: 'Write and send a complete email with To, CC/BCC, Subject, Body, and a file/picture attachment.',
+          script: '"Ready to write a brand-new message? Click the Compose (or New Message) button in the top-left corner. (1) To: type the exact email address of the receiver. (2) CC / BCC (Optional): CC (Carbon Copy) adds another person and everyone can see their email address; BCC (Blind Carbon Copy) sends a copy whose address stays hidden from everyone else! (3) Subject: type a short 2–4 word description like \'Flower Picture - Ivan\' or \'Class Question\'—never leave Subject blank! (4) Message Body: click the large white space, type a polite greeting like \'Hello,\', your message, and your name. (5) Paperclip icon: click it to attach a saved picture or PDF, wait for it to load, and click the blue Send button!"',
+          teacherActions: [
+            'Check that every student types a Subject line before hitting Send.',
+            'Wait until the attachment progress bar finishes before clicking Send.'
+          ]
+        },
+        {
+          title: 'Block 6: Email Safety — Spam, Phishing & Viruses',
+          duration: '15 Minutes',
+          objective: 'Protect personal data by recognizing Spam, Phishing scams, and dangerous attachments.',
+          script: '"Email is wonderful, but we must stay safe from online scams. Spam is unwelcome junk email advertising or selling something. Phishing is fake emails pretending to be your bank, Canada Post, or the government, designed to trick you into clicking a link or giving away passwords or money. A Virus is a harmful computer program hidden inside suspicious attachments. Remember the Golden Rules — DO NOT: (1) DO NOT open suspicious emails from unknown senders; (2) DO NOT click links if you are unsure where they go; (3) DO NOT open unexpected attachments; (4) DO NOT ever send private information—such as your Social Insurance Number (SIN), banking passwords, or credit card numbers—over email!"',
+          teacherActions: [
+            'Show Red Flag 1 (strange sender), Red Flag 2 (false urgency "Account locked!"), and Red Flag 3 (mysterious link/attachment).',
+            'Have students repeat the rule about never emailing SIN or banking PINs.'
+          ]
+        },
+        {
+          title: 'Block 7: Guided Hands-On Student Lab Practice — Send a Picture',
+          duration: '25–30 Minutes',
+          objective: 'Practice saving an image from the web and sending it as an email attachment.',
+          script: '"Now it is your turn! Step 1: Open your browser, go to Google Images, and search for flower. Step 2: Right-click a flower picture you like, click Save image as..., choose Desktop or Downloads, name it flower, and click Save. Step 3: Switch to your Email tab and click Compose. Step 4: Type the instructor\'s email address in To. Step 5: In Subject, type Flower Practice - [Your Name]. Step 6: Click the Paperclip (Attach) icon, find your flower picture on Desktop or Downloads, and attach it. Step 7: Type a polite greeting and your full name in the message body. Step 8: Double-check the address, subject, and attachment, then click Send!"',
+          teacherActions: [
+            'Write the classroom instructor email address clearly on the whiteboard (e.g., ajuangco@hotmail.com or class instructor address).',
+            'Verify each student attaches the file successfully without taking over their mouse.'
+          ]
+        }
+      ],
+      practiceTracksTitle: '🧪 Guided Hands-On Student Lab Mission: Send a Picture (Block 7)',
+      practiceTracks: [
+        { track: 'Phase 1: Find & Save Image', tool: 'Web Browser & Google Images', skill: 'Search, Right-Click & Save As', focus: 'Search "flower" in Google Images, right-click a photo, choose Save image as..., save as "flower" to Desktop or Downloads' },
+        { track: 'Phase 2: Compose & Address', tool: 'Email Compose Window', skill: 'To & Subject (2–4 Words)', focus: 'Switch to Email tab, click Compose, enter instructor address in To, type "Flower Practice - [Your Name]" in Subject' },
+        { track: 'Phase 3: Attach Photo', tool: 'Paperclip Icon (📎)', skill: 'File Picker Navigation', focus: 'Click Paperclip, select Desktop or Downloads in left sidebar, attach "flower" image and wait for upload' },
+        { track: 'Phase 4: Greeting, Review & Send', tool: 'Message Body & Send Button', skill: 'Polite Formatting & Verification', focus: 'Type a polite greeting and full name, double-check To/Subject/Attachment, and click Send' }
+      ],
+      classroomExercises: [
+        'Block 1: Welcome, What is Email & Email Address Anatomy (12 min) — Providers & username@provider.com.',
+        'Block 2: Creating an Email Account & Strong Passwords (15 min) — Sign-up form, strong passwords, SMS PIN verification.',
+        'Block 3: Navigating Your Mailbox Folders (15 min) — Inbox, Sent, Drafts, Trash, Spam, and custom Folders.',
+        'Block 4: Reading & Responding (12 min) — Reply vs. Reply All vs. Forward.',
+        'Block 5: Composing & Sending a New Email (18 min) — To, CC vs. BCC, Subject, Body & Paperclip attachments.',
+        'Block 6: Email Safety (15 min) — Spam, Phishing red flags, Viruses & Golden DO NOT rules.',
+        'Block 7: Guided Hands-On Student Lab Practice (25–30 min) — 8-step "Send a Picture" flower attachment mission.'
+      ],
+      troubleshooting: [
+        '"Address not found" bounce-back error: Student typed a space, comma instead of a dot, or forgot @ — Open the Sent folder, check the spelling of the To address character-by-character, and resend.',
+        'Student cannot find the @ symbol on keyboard: Unfamiliar with Shift + number key — Point to the Shift key (hold down) + the number 2 key at the top of the keyboard.',
+        'Student accidentally clicked "Reply All" on a group email: Confusion between Reply and Reply All — Point out the single arrow (Reply) vs. double arrow (Reply All) and explain when to use each.',
+        'Attachment button cannot locate the saved flower picture: Picture saved to Downloads instead of Desktop — In the file picker popup window, click Downloads (or Desktop) on the left sidebar to find the image.',
+        'Important class email is missing from Inbox: Filtered automatically into Spam/Junk — Click Spam (or More -> Spam) on the left menu, open the message, and click "Not Spam".'
+      ],
+      verbatimScriptHighlights: [
+        {
+          block: 'Block 1 — Email Address Rule',
+          quote: '"Every email address has three parts—and NO spaces anywhere! If you miss even one letter or dot in an email address, the letter cannot be delivered!"'
+        },
+        {
+          block: 'Block 5 — CC vs. BCC Metaphor',
+          quote: '"CC is an open group postcard where everyone sees everyone\'s address; BCC is a private whisper where hidden recipients stay invisible to everyone else."'
+        },
+        {
+          block: 'Block 6 — Golden Safety Rule',
+          quote: '"DO NOT ever send private information—such as your Social Insurance Number (SIN), banking passwords, or credit card numbers—over email!"'
         }
       ]
     }

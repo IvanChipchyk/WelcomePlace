@@ -294,6 +294,18 @@
   - Додано хелпер `App.canAccessTeacherNotes()`, який дозволяє авторизованим викладачам та адміністратору переглядати вкладку `🧑‍🏫 Teacher Guide` і картку сценарію у `Files & Media` (для студентів доступ залишається суворо закритим).
 - [x] **Кеш і верифікація (`index.html`, Node Checks & VM):** версію кешу оновлено до `?v=4.5.1`; пройдено `node --check`, перевірку ліміту CSS (`< 900` рядків), `scratch/test_typing_hands.js` та розширено VM-тести для перевірки відкриття лекцій і `Teacher Guide` з ролі адміністратора.
 
+---
+
+## Чекпойнт 32. Модуль 3 — Introduction to Email (`mod_email`)
+- [x] **Медіа-ресурси й 14 слайдів (`media/docs/`, `media/slides/mod3/`):**
+  - Додано 4 навчальні матеріали з папки Google Drive `Introduction to Email`: `Beginner_Email_Guide.pdf` (14 сторінок, 15.6 MB), `Beginner_Email_Guide.pptx` (14 слайдів, 17 MB), `Review_and_Quiz_Introduction_to_Email.docx` (Quick Review + 15 питань тесту, 843 KB) та учительський `Lesson_Plan_and_Teaching_Guide_Introduction_to_Email.docx` (849 KB).
+  - Усі 14 слайдів презентації збережено як `media/slides/mod3/slide-01.png`..`slide-14.png` (1344×756).
+- [x] **Повна структура Модуля 3 (`js/modules-data.js`):**
+  - Додано `mod_email` (`MOD03_EMAIL`) з 14 візуальними слайдами + озвученням, 6 текстовими картками та шпаргалкою на 12 пунктів, 12 ESL-термінами вимови (`Audio`), 3 студентськими файлами, офіційним тестом із 15 питань та закритим учительським блоком (7 блоків сценарію, 4 етапи практичної місії «Send a Picture» та 5 кейсів troubleshooting).
+  - Вкладку **`🎬 Video`** налаштовано з порожнім/очікуваним станом (`videoUrl: ''`, бейдж `🎬 Coming Soon`), оскільки відеолекцію ще не записано.
+- [x] **Кеш і верифікація (`index.html`, Node Checks & VM):** версію кешу оновлено до `?v=4.6.0` (24 посилання); пройдено `node --check` для всіх файлів `js/*.js`, перевірку ліміту CSS (`< 900` рядків), `scratch/test_typing_hands.js` та VM-тести для `mod_email` (ролі Student, Teacher, Admin, відповідність ключів тесту та перевірка існування всіх медіафайлів на диску).
+
+
 
 
 
